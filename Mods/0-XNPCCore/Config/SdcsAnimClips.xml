@@ -139,9 +139,9 @@
        in at a waist high or taller one with her feet kept. Each plays in,
        then the loop until the rummage ends, then out; the out holds her
        still for its length (busy), as the craft outs do. -->
-  <clip id="loot_low_in"    bundle="SdcsGestureClips.unity3d" name="HumanM_Loot01_Begin" femaleName="HumanF_Loot01_Begin" profile="work" loop="false"/>
-  <clip id="loot_low_loop"  bundle="SdcsGestureClips.unity3d" name="HumanM_Loot01_Loop" femaleName="HumanF_Loot01_Loop" profile="work" loop="true" maxSeconds="60"/>
-  <clip id="loot_low_out"   bundle="SdcsGestureClips.unity3d" name="HumanM_Loot01_Stop" femaleName="HumanF_Loot01_Stop" profile="work" loop="false" busy="true"/>
+  <clip id="loot_low_in"    bundle="SdcsGestureClips.unity3d" name="HumanM_Loot01_Begin" femaleName="HumanF_Loot01_Begin" profile="work" loop="false" hand="empty"/>
+  <clip id="loot_low_loop"  bundle="SdcsGestureClips.unity3d" name="HumanM_Loot01_Loop" femaleName="HumanF_Loot01_Loop" profile="work" loop="true" maxSeconds="60" hand="empty"/>
+  <clip id="loot_low_out"   bundle="SdcsGestureClips.unity3d" name="HumanM_Loot01_Stop" femaleName="HumanF_Loot01_Stop" profile="work" loop="false" busy="true" hand="empty"/>
   <clip id="loot_open_in"   bundle="SdcsGestureClips.unity3d" name="HumanM_Opening01_Begin" femaleName="HumanF_Opening01_Begin" profile="work" loop="false"/>
   <clip id="loot_open_loop" bundle="SdcsGestureClips.unity3d" name="HumanM_Opening01_Loop" femaleName="HumanF_Opening01_Loop" profile="work" loop="true" maxSeconds="60"/>
   <clip id="loot_open_out"  bundle="SdcsGestureClips.unity3d" name="HumanM_Opening01_Stop" femaleName="HumanF_Opening01_Stop" profile="work" loop="false" busy="true"/>

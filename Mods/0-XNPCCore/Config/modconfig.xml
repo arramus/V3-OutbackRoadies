@@ -651,6 +651,24 @@ If the entire transcript contains no extractable facts, write only: NONE</Extrac
     <!-- Keep this below a full storey height so ordinary kerbs and slopes do not trigger.  -->
     <TrailVerticalDist>2.0</TrailVerticalDist>
 
+    <!-- Level-step trigger for the short-legs travel branch (default 0.8m). A step in the    -->
+    <!-- leader's own crumbs between the NPC and the leader at least this tall (and under      -->
+    <!-- TrailVerticalDist, where the flight gate owns the range), and the leader is that far   -->
+    <!-- above or below her (and not on a vehicle), makes the follower walk his route leg by    -->
+    <!-- leg over a one-block step, getting into or out of a building by the way he went. The  -->
+    <!-- leader's recorded crumbs are proof the route is walkable. The vehicle clause is the   -->
+    <!-- car-roof veto: a leader standing on a car never sends her up it. A single such crumb  -->
+    <!-- pair is a porch step, not a ladder; a ladder (two or more blocks of straight-up climb -->
+    <!-- in the trail) still exempts the branch. Default 0.8. Clamped at load to between 0.5  -->
+    <!-- and TrailVerticalDist.                                                                -->
+    <FollowLevelStepMetres>0.8</FollowLevelStepMetres>
+
+    <!-- Short-legs anchor slack (default 0.5m). When the leader's trail passes the same spot  -->
+    <!-- twice, a crumb within this many metres of the nearest one counts as 'here' and the    -->
+    <!-- most recent such crumb anchors the footsteps; 0 = nearest only. Clamped at load to   -->
+    <!-- between 0.0 and 2.0.                                                                  -->
+    <FollowLegAnchorSlackMetres>0.5</FollowLegAnchorSlackMetres>
+
     <!-- Catch up speed ceiling, as a MULTIPLE of the NPC's run speed (default 2.0).             -->
     <!-- Applies ONLY beyond 8m from the leader (code constant CatchupCeilingDist; there is no   -->
     <!-- 5m gate anywhere in the movement code), so close formation keeps its normal pace.       -->
@@ -661,6 +679,78 @@ If the entire transcript contains no extractable facts, write only: NONE</Extrac
     <!-- Raising this makes the walk animation skate; raise it until that becomes visible.       -->
     <!-- Do NOT instead raise MoveSpeedAggro in entityclasses.xml. See the reverted note there.  -->
     <FollowCatchupCeiling>2.0</FollowCatchupCeiling>
+
+    <!-- Far re-issue cooldown, in seconds (default 1.5). How often, at most, a hire more than -->
+    <!-- the catch-up band (8m by default) behind a RUNNING leader asks for a new travel path;   -->
+    <!-- closer than that, or a walking leader, keeps the code cooldown 0.5. Longer settles her  -->
+    <!-- heading on a long chase: the engine turns its latched heading only slowly and cuts pace -->
+    <!-- while it is off course, so a fresh path every half second kept restarting the turn.     -->
+    <!-- Clamped at load to between 0.5 and 3.0; 0.5 = the old behaviour.                       -->
+    <FollowReissueSecondsFar>1.5</FollowReissueSecondsFar>
+
+    <!-- Partial path streak. When a hire keeps getting partial A* paths (the route ends short  -->
+    <!-- of the leader) and none of them brings him at least 1m closer, he is stuck re-asking    -->
+    <!-- the same dead end. PartialStreakRepathSeconds (default 3, 1 to 10): how long he waits   -->
+    <!-- after each such result before asking again. PartialStreakMaxResults (default 4, 2 to   -->
+    <!-- 10): that many results in a row rescue him with a teleport to the leader. Or           -->
+    <!-- PartialStreakMaxSeconds (default 12, 5 to 60): a streak this long rescues him anyway.  -->
+    <PartialStreakRepathSeconds>3</PartialStreakRepathSeconds>
+    <PartialStreakMaxResults>4</PartialStreakMaxResults>
+    <PartialStreakMaxSeconds>12</PartialStreakMaxSeconds>
+
+    <!-- Local walk round a snag. When the leader is close on the same level and A* keeps      -->
+    <!-- coming back partial, the hire searches a small grid of cells for her own way round    -->
+    <!-- (furniture, a doorway, a railing) and walks it before the rescue teleport.            -->
+    <!-- LocalWalkEnabled (default true): false turns the search off everywhere.               -->
+    <!-- LocalWalkMaxCells (default 600, 100 to 2000): the most cells one search may visit.     -->
+    <!-- LocalWalkRadiusMetres (default 12, 4 to 18): how far from her the search may reach,    -->
+    <!-- and how near the leader must be for a walk.                                           -->
+    <!-- LocalWalkMaxStepMetres (default 0.75, 0.3 to 1.0): the largest floor height change     -->
+    <!-- between two neighbouring cells, up or down; taller steps are left to A*.              -->
+    <!-- LocalWalkLegSeconds (default 3, 1 to 6): a leg of the walk that gains no ground for   -->
+    <!-- this long ends the walk; the whole walk may take this long per point.                 -->
+    <!-- LocalWalkFloodSeconds (default 3, 1 to 10): the least time between two searches.      -->
+    <!-- LocalWalkLeaderMovedMetres (default 2.5, 1 to 6): the walk ends when the leader moves  -->
+    <!-- this far from where he stood when it began.                                           -->
+    <LocalWalkEnabled>true</LocalWalkEnabled>
+    <LocalWalkMaxCells>600</LocalWalkMaxCells>
+    <LocalWalkRadiusMetres>12</LocalWalkRadiusMetres>
+    <LocalWalkMaxStepMetres>0.75</LocalWalkMaxStepMetres>
+    <LocalWalkLegSeconds>3</LocalWalkLegSeconds>
+    <LocalWalkFloodSeconds>3</LocalWalkFloodSeconds>
+    <LocalWalkLeaderMovedMetres>2.5</LocalWalkLeaderMovedMetres>
+
+    <!-- Open ground follow. When a following hire falls behind on the same level and a walk  -->
+    <!-- of the straight line to the leader finds floor and no wall all the way, she runs      -->
+    <!-- straight at him instead of riding an A* path (a path caps her speed and turns her at  -->
+    <!-- every node). A* takes over again the moment the line fails.                          -->
+    <!-- OpenGroundFollow (default true): false always uses A* beyond the handover.           -->
+    <!-- OpenGroundMaxMetres (default 28, 6 to 40): a leader farther than this is left to A*. -->
+    <!-- OpenGroundCheckSeconds (default 0.25, 0.1 to 2): the least time between two walks of  -->
+    <!-- the line for one hire.                                                               -->
+    <!-- OpenGroundMaxStepMetres (default 1.0, 0.3 to 1.5): the largest floor height change    -->
+    <!-- between two samples of the line, up or down; a taller step fails the line.           -->
+    <OpenGroundFollow>true</OpenGroundFollow>
+    <OpenGroundMaxMetres>28</OpenGroundMaxMetres>
+    <OpenGroundCheckSeconds>0.25</OpenGroundCheckSeconds>
+    <OpenGroundMaxStepMetres>1.0</OpenGroundMaxStepMetres>
+
+    <!-- Stuck clock reach (default 3, clamped at load to 1 to 6): how close a hire is to the   -->
+    <!-- frozen goal of the no progress reroute clock while still counting as AT it. A hire who -->
+    <!-- closes on a point two metres away cannot close another half metre (the progress        -->
+    <!-- epsilon) before she follows the leader past it, and without this the window would age  -->
+    <!-- out as stuck mid chase and detour her sideways. Within the reach the clock re anchors  -->
+    <!-- at the live goal instead; a wedged hire beyond it from every frozen point still fires  -->
+    <!-- after its full window, which is what the ladder needs.                                 -->
+    <StuckClockReachMetres>3</StuckClockReachMetres>
+
+    <!-- Reroute fire forget seconds (default 20, clamped at load to 12 to 60): how long a hire may -->
+    <!-- keep closing on the frozen goal of the no progress reroute clock before that closing is   -->
+    <!-- allowed to clear the consecutive detour count. A new detour or her own local walk walks   -->
+    <!-- back toward the goal first and re anchors at once, so without this gap every cycle would  -->
+    <!-- zero the count and she could never reach the give up or rescue rungs again; the gap must  -->
+    <!-- exceed the no progress window plus one detour's walk.                                    -->
+    <RerouteFireForgetSeconds>20</RerouteFireForgetSeconds>
 
     <!-- Player-tunable follow distances, in metres. A value outside its rule warns once at   -->
     <!-- boot and keeps the default; the boot line [Config] follow distances shows the values  -->
@@ -710,6 +800,13 @@ If the entire transcript contains no extractable facts, write only: NONE</Extrac
     <!-- no vertical progress for this many seconds, it is rescued via SafeTeleport. -->
     <!-- 6s is conservative - a stair detour of 12m at walking speed takes ~6s. -->
     <VerticalStrandSeconds>6</VerticalStrandSeconds>
+
+    <!-- Sideways progress for the vertical strand trigger, in metres (default 1.0). While a   -->
+    <!-- hire is stranded above or below the leader and her |dy| holds steady, the no-          -->
+    <!-- improvement clock restarts whenever she gets at least this much closer to his         -->
+    <!-- HORIZONTAL position: walking her own route down or across a slope counts as progress. -->
+    <!-- 0.25 = almost any approach resets it; 5 = only vertical progress really counts.      -->
+    <VerticalStrandSideMetres>1.0</VerticalStrandSideMetres>
 
     <!-- Drop-ahead check: metres forward from the NPC to probe for ground (default 1.0). -->
     <!-- Before each SetMoveTo, the NPC scans this far ahead along its direction of travel. -->

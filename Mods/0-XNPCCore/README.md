@@ -26,6 +26,7 @@ models and their helper servers; it does nothing without this folder.
 ## Credits
 - Emote, dance and pose animations by Mumpfy and LittleRedSonja, used with their permission.
 - The heal roll animation by Mumpfy.
+- Aim down sights code, and the vehicle driving code (coming in a later release), by ncrs, used with his permission.
 - Crafting, looting, gathering, reading and gesture animations from licensed asset packs: Crafting Mecanim Animation Pack
   (Explosive LLC), Ultimate Animation Collection (PROTOFACTOR), MoCap Central sample animations, and Human Animations (Kevin Iglesias).
 

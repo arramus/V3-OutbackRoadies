@@ -523,6 +523,8 @@
 				<passive_effect name="StaminaMax" operation="base_set" value="2000"/>
 				<passive_effect name="PhysicalDamageResist" operation="base_set" value="10" />
 				<passive_effect name="BuffResistance" operation="base_set" value="200" tags= "buffInfectionCatch,buffFatiguedTrigger,buffArmSprainedCHTrigger,buffLegSprainedCHTrigger,buffLaceration,buffInfectionCatch,buffAbrasionCatch,buffInjuryStunned01CHTrigger,buffInjuryConcussion,buffArmBroken,buffInjuryUnconscious,buffStayDownKO,buffRadiationCatch,buffRadiation03,buffRadiationNew,buffRadiationNew2,buffRadiationWeak,buffRadiationStrong,buffBurningEnvironment,buffBurningEnvironmentHack,buffPlayerFallingDamage,buffLegBroken,buffArmSprained"/> 
+				<!-- Bleed: half of bleed procs resisted until NPCs can dodge melee hits. base_set replaces the inherited zombie template value; worn armour, perks and buffs add to it. -->
+				<passive_effect name="BuffResistance" operation="base_set" value="0.5" tags="buffInjuryBleedingTwo,buffInjuryBleedingBarbedWire"/>
 				<passive_effect name="LandMineImmunity" operation="base_set" value="1"/> <!--  SCore add  -->
 			</effect_group>	
 			
@@ -1896,6 +1898,8 @@
             <effect_group name="Base Effects">
                 <passive_effect name="HealthMax" operation="base_set" value="400"/>
                 <passive_effect name="PhysicalDamageResist" operation="base_set" value="10" />
+                <!-- Animals keep their bleed immunity: restores the zombie template value the line above in npcMeleeTemplate replaces. -->
+                <passive_effect name="BuffResistance" operation="base_set" value="5" tags="buffInjuryBleedingTwo,buffInjuryBleedingBarbedWire"/>
             </effect_group>    
         </entity_class>    
 
@@ -4712,10 +4716,11 @@
 			<property name="AttackTimeoutDay" value="0.05"/>
 			<property name="AttackTimeoutNight" value="0.05"/>
 			<!-- ACCURACY. She shoots like a player: the player's own stance bases (the playerMale
-			     block), so her gun's values apply to her as they do to a player. She never aims
-			     down the sights (IsAiming stays false), so her hip spread is set instead: a
-			     player's AIMED spread with that gun times a factor that shrinks with her level,
-			     through the SdcsAimSpread cvar the controller writes ([SDCS-AIM], Settings.xml
+			     block), so her gun's values apply to her as they do to a player. Her hip
+			     spread is set to a player's AIMED spread with that gun times a factor that shrinks with her level,
+			     through the SdcsAimSpread cvar the controller writes; when she aims down the
+			     sights ([SDCS-ADS]) the SdcsAimSpreadAds cvar takes her aimed spread to the same
+			     value, so the pose never changes her accuracy ([SDCS-AIM], Settings.xml
 			     Progression AimErrorAtLevel1 (survivors), BanditAimErrorAtLevel1 (bandits)
 			     and AimErrorAtMaxLevel). -->
 			<effect_group name="SdcsNpcAccuracy">
@@ -4727,6 +4732,7 @@
 				<passive_effect name="SpreadMultiplierIdle" operation="base_set" value="1"/>
 				<passive_effect name="IncrementalSpreadMultiplier" operation="base_set" value="1"/>
 				<passive_effect name="SpreadMultiplierHip" operation="perc_add" value="@SdcsAimSpread"/>
+				<passive_effect name="SpreadMultiplierAiming" operation="perc_add" value="@SdcsAimSpreadAds"/>
 			</effect_group>
 			<!-- [SDCS-BANDIT] The damage this NPC deals to a PLAYER, scaled by the
 			     SdcsPlayerDamage cvar (0 = unchanged). The server writes it on bandits
@@ -4789,6 +4795,8 @@
 			<property name="WalkType" value="7"/>
 			<property name="MaxHealth" value="150"/>
 			<property name="TimeStayAfterDeath" value="30"/>
+			<!-- Corpse hit points before it is destroyed (harvest / corpse damage). Unset reads 0: one hit destroyed it. Children inherit it. -->
+			<property name="DeadBodyHitPoints" value="150"/>
 			<property name="IsEnemyEntity" value="false"/>
 			<property name="ParticleOnDeath" value="blood_death"/>
 			<property name="SoundHurt" value="player1painlg"/>
@@ -4867,6 +4875,8 @@
 				<passive_effect name="MovementFactorMultiplier" operation="base_set" value="1"/>
 				<passive_effect name="ProjectileStickChance" operation="perc_set" value="0"/>
 				<passive_effect name="BuffResistance" operation="base_set" value="200" tags="buffInfectionCatch,buffFatiguedTrigger,buffArmSprainedCHTrigger,buffLegSprainedCHTrigger,buffLaceration,buffInfectionCatch,buffAbrasionCatch,buffInjuryStunned01CHTrigger,buffInjuryConcussion,buffArmBroken,buffInjuryUnconscious,buffStayDownKO,buffRadiationCatch,buffRadiation03,buffRadiationNew,buffRadiationNew2,buffRadiationWeak,buffRadiationStrong,buffBurningEnvironment,buffBurningEnvironmentHack,buffPlayerFallingDamage,buffLegBroken,buffArmSprained"/>
+				<!-- Bleed: every NPC resists half of bleed procs until NPCs can dodge melee hits. Worn armour, perks and buffs add to it. -->
+				<passive_effect name="BuffResistance" operation="base_set" value="0.5" tags="buffInjuryBleedingTwo,buffInjuryBleedingBarbedWire"/>
 				<passive_effect name="LandMineImmunity" operation="base_set" value="1"/>
 				<passive_effect name="DismemberChance" operation="base_set" value=".05"/>
 				<!-- Harvest yield: the same base HarvestCount the player class has (wood, ore, crops). The game's yield math reads it from the entity class; without it a survivor's harvest gives nothing. Butchering starts at the player's base 0.5. -->
@@ -4946,7 +4956,7 @@
 				SdcsArmorTier drives the vanilla set gate (1 = light/cosmetic only). -->
 			<property name="SdcsLookArchetypes" value="Anne,Megan,Jane,Betty,Lexi,Allie,Christa,Gayle,Rachonne,Nia,Tracy,Olivia,Dora,Jade,Evelyn,Kiri,Anne B,Anne C,Megan B,Megan C,Jane B,Jane C,Betty B,Betty C,Lexi B,Lexi C,Allie B,Allie C,Christa B,Christa C,Gayle B,Gayle C,Rachonne B,Rachonne C,Nia B,Nia C,Tracy B,Tracy C,Olivia B,Olivia C,Dora B,Dora C,Jade B,Jade C,Evelyn B,Evelyn C,Kiri B,Kiri C"/>
 			<property name="SdcsArmorTier" value="1"/>
-			<property name="Names" value="Alice,Angela,Ashley,Audrey,Bianca,Celeste,Crystal,Daisy,Diana,Emily,Erica,Evelyn"/>
+			<property name="Names" value="Alice,Angela,Ashley,Audrey,Bianca,Celeste,Crystal,Daisy,Diana,Emily,Erica,Evelyn,Fiona,Holly,Jennifer,Julia,Kelly,Kendra,Kennedy,Layla,Lisa,Marina,Megan,Melissa,Nancy,Natasha,Pamela,Penny,Rachel,Rebecca,Susan,Sylvia,Vanessa,Virginia,Vivian,Whitney"/>
 			<!-- The pool above is ROLLED, not carried. The SdcsWeapon
 				cvar freezes the roll (a 1-based index into SdcsWeapons, so the pool ORDER is
 				part of the roll and must not be reordered), and SdcsLookApplier seeds ONE copy
@@ -5001,7 +5011,7 @@
 			<property name="Archetype" value="Clark"/>
 			<property name="SdcsLookArchetypes" value="Clark,Ricky Bobby,Hank,Jesse,Ray,Curtis,Manny,Yuma,Lenny,James,Denzel,Reggie,Daniel,Ren,Chong,Hiro,Clark B,Clark C,Ricky Bobby B,Ricky Bobby C,Hank B,Hank C,Jesse B,Jesse C,Ray B,Ray C,Curtis B,Curtis C,Manny B,Manny C,Yuma B,Yuma C,Lenny B,Lenny C,James B,James C,Denzel B,Denzel C,Reggie B,Reggie C,Daniel B,Daniel C,Ren B,Ren C,Chong B,Chong C,Hiro B,Hiro C"/>
 			<property name="SdcsArmorTier" value="1"/>
-			<property name="Names" value="Austin,Bradley,Caleb,Cedric,Charles,Daniel,David,Dylan,Edward,Eric,Evan,Felix,Gavin"/>
+			<property name="Names" value="Austin,Bradley,Caleb,Cedric,Charles,Daniel,David,Dylan,Edward,Eric,Evan,Felix,Gavin,Graham,Harrison,Henry,Howard,Hunter,Jacob,Jeffrey,Jordan,Joseph,Joshua,Julian,Kevin,Kyle,Lawrence,Miles,Nathan,Patrick,Quentin,Raymond,Ronald,Sebastian,Simon,Spencer,Stanley,Vernon"/>
 			<property name="SdcsWeapons" value="meleeWpnClubT0WoodenClub,meleeWpnBladeT0BoneKnife,meleeWpnSpearT0StoneSpear,meleeWpnSledgeT0StoneSledgehammer,meleeWpnKnucklesT0LeatherKnuckles,meleeWpnBatonT0PipeBaton,meleeWpnBladeT1HuntingKnife,meleeWpnClubT1BaseballBat,meleeWpnSpearT1IronSpear,meleeWpnKnucklesT1IronKnuckles,meleeWpnSledgeT1IronSledgehammer,meleeToolAxeT1IronFireaxe"/>
 			<!-- Spawn kit only; the rolled weapon is seeded into the bag at first
 				spawn by SdcsLookApplier. See the block comment on npcSdcsSurvivorFemaleT1. -->
@@ -5024,7 +5034,7 @@
 			<property name="Archetype" value="Clark"/>
 			<property name="SdcsLookArchetypes" value="Clark,Ricky Bobby,Hank,Jesse,Ray,Curtis,Manny,Yuma,Lenny,James,Denzel,Reggie,Daniel,Ren,Chong,Hiro,Clark B,Clark C,Ricky Bobby B,Ricky Bobby C,Hank B,Hank C,Jesse B,Jesse C,Ray B,Ray C,Curtis B,Curtis C,Manny B,Manny C,Yuma B,Yuma C,Lenny B,Lenny C,James B,James C,Denzel B,Denzel C,Reggie B,Reggie C,Daniel B,Daniel C,Ren B,Ren C,Chong B,Chong C,Hiro B,Hiro C"/>
 			<property name="SdcsArmorTier" value="2"/>
-			<property name="Names" value="Graham,Harrison,Henry,Howard,Hunter,Jacob,Jeffrey,Jordan,Joseph,Joshua,Julian,Kevin,Kyle"/>
+			<property name="Names" value="Graham,Harrison,Henry,Howard,Hunter,Jacob,Jeffrey,Jordan,Joseph,Joshua,Julian,Kevin,Kyle,Austin,Bradley,Caleb,Cedric,Charles,Daniel,David,Dylan,Edward,Eric,Evan,Felix,Gavin,Lawrence,Miles,Nathan,Patrick,Quentin,Raymond,Ronald,Sebastian,Simon,Spencer,Stanley,Vernon"/>
 			<property name="SdcsWeapons" value="meleeWpnBladeT1HuntingKnife,meleeWpnClubT1BaseballBat,meleeWpnSpearT1IronSpear,meleeWpnKnucklesT1IronKnuckles,meleeWpnSledgeT1IronSledgehammer,meleeToolAxeT1IronFireaxe,gunHandgunT0PipePistol,gunShotgunT0PipeShotgun,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol,gunBowT0PrimitiveBow,gunBowT1WoodenBow,gunBowT1IronCrossbow"/>
 			<!-- Spawn kit only; the rolled weapon is seeded into the bag at first
 				spawn by SdcsLookApplier. The kit below is INHERITED from npcSdcsBase (this class
@@ -5044,7 +5054,7 @@
 			<property name="Archetype" value="Clark"/>
 			<property name="SdcsLookArchetypes" value="Clark,Ricky Bobby,Hank,Jesse,Ray,Curtis,Manny,Yuma,Lenny,James,Denzel,Reggie,Daniel,Ren,Chong,Hiro,Clark B,Clark C,Ricky Bobby B,Ricky Bobby C,Hank B,Hank C,Jesse B,Jesse C,Ray B,Ray C,Curtis B,Curtis C,Manny B,Manny C,Yuma B,Yuma C,Lenny B,Lenny C,James B,James C,Denzel B,Denzel C,Reggie B,Reggie C,Daniel B,Daniel C,Ren B,Ren C,Chong B,Chong C,Hiro B,Hiro C"/>
 			<property name="SdcsArmorTier" value="3"/>
-			<property name="Names" value="Lawrence,Miles,Nathan,Patrick,Quentin,Raymond,Ronald,Sebastian,Simon,Spencer,Stanley,Vernon"/>
+			<property name="Names" value="Lawrence,Miles,Nathan,Patrick,Quentin,Raymond,Ronald,Sebastian,Simon,Spencer,Stanley,Vernon,Austin,Bradley,Caleb,Cedric,Charles,Daniel,David,Dylan,Edward,Eric,Evan,Felix,Gavin,Graham,Harrison,Henry,Howard,Hunter,Jacob,Jeffrey,Jordan,Joseph,Joshua,Julian,Kevin,Kyle"/>
 			<property name="SdcsWeapons" value="meleeWpnBatonT2StunBaton,meleeToolAxeT2SteelAxe,meleeWpnBladeT3Machete,meleeWpnClubT3SteelClub,meleeWpnKnucklesT3SteelKnuckles,meleeWpnSledgeT3SteelSledgehammer,meleeWpnSpearT3SteelSpear,gunMGT1AK47,gunRifleT1HuntingRifle,gunShotgunT1DoubleBarrel,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunShotgunT2PumpShotgun,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunShotgunT3AutoShotgun,gunMGT3M60,gunBowT3CompoundBow,gunBowT3CompoundCrossbow"/>
 			<!-- Spawn kit only; the rolled weapon is seeded into the bag at first
 				spawn by SdcsLookApplier. The kit is INHERITED from npcSdcsBase (this class declares
@@ -5062,7 +5072,7 @@
 			<property name="Archetype" value="Anne"/>
 			<property name="SdcsLookArchetypes" value="Anne,Megan,Jane,Betty,Lexi,Allie,Christa,Gayle,Rachonne,Nia,Tracy,Olivia,Dora,Jade,Evelyn,Kiri,Anne B,Anne C,Megan B,Megan C,Jane B,Jane C,Betty B,Betty C,Lexi B,Lexi C,Allie B,Allie C,Christa B,Christa C,Gayle B,Gayle C,Rachonne B,Rachonne C,Nia B,Nia C,Tracy B,Tracy C,Olivia B,Olivia C,Dora B,Dora C,Jade B,Jade C,Evelyn B,Evelyn C,Kiri B,Kiri C"/>
 			<property name="SdcsArmorTier" value="2"/>
-			<property name="Names" value="Fiona,Holly,Jennifer,Julia,Kelly,Kendra,Kennedy,Layla,Lisa,Marina,Megan,Melissa"/>
+			<property name="Names" value="Fiona,Holly,Jennifer,Julia,Kelly,Kendra,Kennedy,Layla,Lisa,Marina,Megan,Melissa,Alice,Angela,Ashley,Audrey,Bianca,Celeste,Crystal,Daisy,Diana,Emily,Erica,Evelyn,Nancy,Natasha,Pamela,Penny,Rachel,Rebecca,Susan,Sylvia,Vanessa,Virginia,Vivian,Whitney"/>
 			<property name="SdcsWeapons" value="meleeWpnBladeT1HuntingKnife,meleeWpnClubT1BaseballBat,meleeWpnSpearT1IronSpear,meleeWpnKnucklesT1IronKnuckles,meleeWpnSledgeT1IronSledgehammer,meleeToolAxeT1IronFireaxe,gunHandgunT0PipePistol,gunShotgunT0PipeShotgun,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol,gunBowT0PrimitiveBow,gunBowT1WoodenBow,gunBowT1IronCrossbow"/>
 			<!-- Spawn kit only; the rolled weapon is seeded into the bag at first
 				spawn by SdcsLookApplier. The kit is INHERITED from npcSdcsBase (this class declares
@@ -5080,7 +5090,7 @@
 			<property name="Archetype" value="Anne"/>
 			<property name="SdcsLookArchetypes" value="Anne,Megan,Jane,Betty,Lexi,Allie,Christa,Gayle,Rachonne,Nia,Tracy,Olivia,Dora,Jade,Evelyn,Kiri,Anne B,Anne C,Megan B,Megan C,Jane B,Jane C,Betty B,Betty C,Lexi B,Lexi C,Allie B,Allie C,Christa B,Christa C,Gayle B,Gayle C,Rachonne B,Rachonne C,Nia B,Nia C,Tracy B,Tracy C,Olivia B,Olivia C,Dora B,Dora C,Jade B,Jade C,Evelyn B,Evelyn C,Kiri B,Kiri C"/>
 			<property name="SdcsArmorTier" value="3"/>
-			<property name="Names" value="Nancy,Natasha,Pamela,Penny,Rachel,Rebecca,Susan,Sylvia,Vanessa,Virginia,Vivian,Whitney"/>
+			<property name="Names" value="Nancy,Natasha,Pamela,Penny,Rachel,Rebecca,Susan,Sylvia,Vanessa,Virginia,Vivian,Whitney,Alice,Angela,Ashley,Audrey,Bianca,Celeste,Crystal,Daisy,Diana,Emily,Erica,Evelyn,Fiona,Holly,Jennifer,Julia,Kelly,Kendra,Kennedy,Layla,Lisa,Marina,Megan,Melissa"/>
 			<property name="SdcsWeapons" value="meleeWpnBatonT2StunBaton,meleeToolAxeT2SteelAxe,meleeWpnBladeT3Machete,meleeWpnClubT3SteelClub,meleeWpnKnucklesT3SteelKnuckles,meleeWpnSledgeT3SteelSledgehammer,meleeWpnSpearT3SteelSpear,gunMGT1AK47,gunRifleT1HuntingRifle,gunShotgunT1DoubleBarrel,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunShotgunT2PumpShotgun,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunShotgunT3AutoShotgun,gunMGT3M60,gunBowT3CompoundBow,gunBowT3CompoundCrossbow"/>
 			<!-- Spawn kit only; the rolled weapon is seeded into the bag at first
 				spawn by SdcsLookApplier. The kit is INHERITED from npcSdcsBase (this class declares
@@ -5542,9 +5552,15 @@
 		     POI resident. Hiring her ends the post for good: she becomes a normal hire, and
 		     dismissing her later never posts her again. Each class extends its tier's survivor
 		     and is that survivor in every other way, except that a sentry rolls from her tier's
-		     guns only (the same lists the bandit sentries carry, in the pool's own order, no
-		     bows) and spawns with 120 rounds for the rolled gun (the tier 1s override their
-		     parents' dry spawn for the grant). -->
+		     guns that reach her guard radius only (the bandit sentries' lists without
+		     the shotguns, in the pool's own order, no bows) and spawns with 120 rounds
+		     for the rolled gun (the tier 1s override their
+		     parents' dry spawn for the grant). Any survivor class may also set SdcsWildStance,
+		     how it treats enemies while unhired: defensive (the default, the class without
+		     the property), guard (the same as SdcsSentry true, this block), or holdfire (it
+		     fights only what hurt it, and only that enemy until it is dead or out of reach).
+		     SdcsWildEngageMetres sets its guard radius in metres, clamped 5 to 80, defaulting
+		     to Settings.xml Bandits SentryEngageMetres, which is 80, and capped by its held gun's range. -->
 		<entity_class name="npcSdcsSurvivorSentryMaleT1" extends="npcSdcsSurvivorMaleT1">
 			<property name="SdcsSentry" value="true"/>
 			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunRifleT0PipeRifle"/>
@@ -5557,27 +5573,37 @@
 		</entity_class>
 		<entity_class name="npcSdcsSurvivorSentryMaleT2" extends="npcSdcsSurvivorMaleT2">
 			<property name="SdcsSentry" value="true"/>
-			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunShotgunT0PipeShotgun,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
+			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
 		</entity_class>
 		<entity_class name="npcSdcsSurvivorSentryFemaleT2" extends="npcSdcsSurvivorFemaleT2">
 			<property name="SdcsSentry" value="true"/>
-			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunShotgunT0PipeShotgun,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
+			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
 		</entity_class>
 		<entity_class name="npcSdcsSurvivorSentryMaleT3" extends="npcSdcsSurvivorMaleT3">
 			<property name="SdcsSentry" value="true"/>
-			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunShotgunT1DoubleBarrel,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunShotgunT2PumpShotgun,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunShotgunT3AutoShotgun,gunMGT3M60"/>
+			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunMGT3M60"/>
 		</entity_class>
 		<entity_class name="npcSdcsSurvivorSentryFemaleT3" extends="npcSdcsSurvivorFemaleT3">
 			<property name="SdcsSentry" value="true"/>
-			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunShotgunT1DoubleBarrel,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunShotgunT2PumpShotgun,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunShotgunT3AutoShotgun,gunMGT3M60"/>
+			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunMGT3M60"/>
 		</entity_class>
 
-		<!-- [SDCS-PICKPOCKET] The pickpocket test class: a T1 survivor whose class steals
-		     (SdcsPickpocket, off on every other class). She picks a player's pocket when
-		     he is within reach and does not see her (Settings.xml Pickpocket). Stands in
-		     for the dedicated pickpocket character until that model is in the mod. -->
-		<entity_class name="npcSdcsPickpocket" extends="npcSdcsSurvivorFemaleT1">
-			<property name="SdcsPickpocket" value="true"/>
+		<!-- [SDCS-PICKPOCKET] The thief test class: a T1 survivor whose class steals
+		     (SdcsThief, off on every other class; the old SdcsPickpocket still works).
+		     It steals from a player's pockets when the player is within reach and does not
+		     see it (Settings.xml Thief). The class also sets SdcsPassWallVolumes true, so it
+		     may pass the trader keep out boxes a player cannot walk through, while
+		     every other class is refused at their edge (SDCS-WALLVOL). The old name
+		     npcSdcsPickpocket stays as a hidden alias so saved thieves load. Stands in for
+		     the dedicated thief character until that model is in the mod. -->
+		<entity_class name="npcSdcsThief" extends="npcSdcsSurvivorFemaleT1">
+			<property name="SdcsThief" value="true"/>
+			<property name="SdcsPassWallVolumes" value="true"/>
+		</entity_class>
+		<!-- The old name: a saved thief (or old modder XML) that says npcSdcsPickpocket
+		     still loads as the same thief. Console: not in the creative spawn menu. -->
+		<entity_class name="npcSdcsPickpocket" extends="npcSdcsThief">
+			<property name="UserSpawnType" value="Console"/>
 		</entity_class>
 
 		<!-- The shared base for Humanoid player-controller

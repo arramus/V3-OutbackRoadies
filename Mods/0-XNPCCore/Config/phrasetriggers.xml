@@ -11,7 +11,7 @@
         FollowPlayer, ComeHere, StopFollow, GuardHere, GuardReturn, Wander, Loot, LootHere, HarvestHere, MineHere, DigClayHere, PickHere, ButcherHere,
         BaseRepairHere, CombatRepairHere, RepairHere, RememberBase, MedicOn, MedicOff, RoleOn, RoleOff,
         Dismiss, Pickup, OpenInventory, SwapWeapon, SetWeaponPref, SetCombatMode, SetEngage,
-        SetCrouch, SetFollowDistance, SetFormation, MoveToPosition, Vehicle, Emote, GiftItem
+        SetCrouch, SetFollowDistance, SetFormation, MoveToPosition, Vehicle, Emote, GiftItem, PoiClear
 
       Actions that work on ANY NPC (no leader needed):
         Hire, OpenTraderInventory, GiveItem, GiveBuff, CustomDialog
@@ -94,6 +94,10 @@
                            tier -1 = direction only; "0,0" cancels)
       MoveToPosition     - Go to what the player is pointing at (resolved from the focus raycast; no ActionParam)
       Vehicle            - Get in / get out of the leader's vehicle (ActionParam "in" = board when he seats, "out" = get out and stay out)
+      PoiClear           - Clear THIS POI: she works the sleepers of the building the player stands in
+                           (nearest room first, crouched, waiting for him at each room's edge; her kills are
+                           ordered quiet kills). No ActionParam. Refused with one line when he is not her leader,
+                           stands outside a POI, or that POI has no counted room left.
 
     === Optional requireConfirmation Attribute ===
       Add requireConfirmation="true" to a <Trigger> to make the NPC ask "Are you sure?" before executing.
@@ -136,6 +140,7 @@
             <Aliases>follow;come with;ついて;一緒に;hatsuite;tsuite;ha tsu i te;</Aliases>
                         <Response lang="en">On it. I'll stick close.;Alright, let's move together.;Right behind you.</Response>
                         <Response lang="zh">走了。我跟紧你。;好的，我们一起走。;就在你后面。</Response>
+                        <Response lang="zh-TW">走了。我跟緊你。;好，我們一起走。;就在你後面。</Response>
                         <Response lang="tr">Gidiyorum. Yanında kalacağım.;Tamam, birlikte gidelim.;Hemen arkandayım.</Response>
                         <Response lang="ru">Иду. Держусь рядом.;Хорошо, идём вместе.;Прямо за тобой.</Response>
                         <Response lang="pt">Vou. Fico perto de você.;Certo, vamos juntos.;Logo atrás de você.</Response>
@@ -153,6 +158,7 @@
             <Phrase>come here;get back here;return to me;</Phrase>
                         <Response lang="en">On my way.;Coming right back.;I'll be right there.</Response>
                         <Response lang="zh">我这就来。;马上回来。;我马上到。</Response>
+                        <Response lang="zh-TW">我這就來。;馬上回來。;我馬上到。</Response>
                         <Response lang="tr">Az geliyorum.;Hemen geri dönüyorum.;Hemen orada olacağım.</Response>
                         <Response lang="ru">Я уже иду.;Возвращаюсь.;Буду у тебя.</Response>
                         <Response lang="pt">Já estou indo.;Voltando já.;Estou chegando.</Response>
@@ -171,6 +177,7 @@
             <Aliases>stay;stop;wait;待って;matte;</Aliases>
                         <Response lang="en">Understood. I'll hold position.;I'll wait right here.;Got it, staying put.</Response>
                         <Response lang="zh">明白。我守在这里。;我在这等着。;好，我不动了。</Response>
+                        <Response lang="zh-TW">明白。我守在這裡。;我在這裡等著。;好，我不動了。</Response>
                         <Response lang="tr">Anlaşıldı. Pozisyonu tutuyorum.;Burada bekliyorum.;Tamam, kımıldamıyorum.</Response>
                         <Response lang="ru">Понял. Держу позицию.;Жду здесь.;Ладно, не двигаюсь.</Response>
                         <Response lang="pt">Entendido. Mantenho a posição.;Espero aqui.;Ok, não me movo.</Response>
@@ -189,6 +196,7 @@
             <Aliases>guard;protect;守って;mamotte;</Aliases>
                         <Response lang="en">I've got this spot covered. Stay safe.;Consider it done. I'll keep an eye out.;I'll watch this area.</Response>
                         <Response lang="zh">我来守这个地方。小心点。;明白，我会留意的。;我来监视这片区域。</Response>
+                        <Response lang="zh-TW">我來守這個地方。小心點。;明白，我會留意的。;我來監視這片區域。</Response>
                         <Response lang="tr">Bu yeri koruyorum. Dikkatli ol.;Tamam. Göz kulak oluyorum.;Bu alanı gözetliyorum.</Response>
                         <Response lang="ru">Прикрываю это место. Будь осторожен.;Сделано. Слежу.;Охраняю эту зону.</Response>
                         <Response lang="pt">Cubro esse lugar. Cuidado.;Feito. Estou de olho.;Vou vigiar essa área.</Response>
@@ -207,6 +215,7 @@
             <Aliases>guard and come;patrol and return;戻って;</Aliases>
                         <Response lang="en">I'll patrol and come back to you.;I'll guard and return to you.;On it.</Response>
                         <Response lang="zh">我去巡逻，然后回来找你。;我守着，然后去找你。;好的。</Response>
+                        <Response lang="zh-TW">我去巡邏，然後回來找你。;我守著，然後去找你。;好的。</Response>
                         <Response lang="tr">Devriye gezip geri geleceğim.;Nöbet tutup sana katılacağım.;Tamam.</Response>
                         <Response lang="ru">Патрулирую и вернусь к тебе.;Охраняю и догоню тебя.;Сделано.</Response>
                         <Response lang="pt">Faço ronda e volto pra você.;Guardo e te alcanço.;Certo.</Response>
@@ -225,6 +234,7 @@
             <Aliases>scout;wander;回って;mawatte;ma wat te;</Aliases>
                         <Response lang="en">I'll scout the area.;On it, looking around.;Recon mode.</Response>
                         <Response lang="zh">我去侦察一下。;好的，四处看看。;侦察模式。</Response>
+                        <Response lang="zh-TW">我去偵察一下。;好，四處看看。;偵察模式。</Response>
                         <Response lang="tr">Bölgeyi keşfedeceğim.;Tamam, etrafa bakıyorum.;Keşif modu.</Response>
                         <Response lang="ru">Разведываю район.;Хорошо, осматриваюсь.;Режим разведки.</Response>
                         <Response lang="pt">Vou explorar a área.;Certo, olhando ao redor.;Modo reconhecimento.</Response>
@@ -243,6 +253,7 @@
             <Aliases>loot;scavenge;略奪;rasetsu;ra se tsu;探検;tanken;</Aliases>
                         <Response lang="en">I'll scavenge what I can find.;I'll look for supplies.;On it.</Response>
                         <Response lang="zh">找到什么就收什么。;去找物资。;好的。</Response>
+                        <Response lang="zh-TW">找到什麼就收什麼。;去找物資。;好的。</Response>
                         <Response lang="tr">Bulduğum her şeyi toplayacağım.;İkmal arayacağım.;Tamam.</Response>
                         <Response lang="ru">Соберу всё, что найду.;Поищу припасы.;Сделано.</Response>
                         <Response lang="pt">Pego o que encontrar.;Procuro suprimentos.;Certo.</Response>
@@ -259,6 +270,7 @@
             <Phrase>loot around here;loot here;loot this area;scavenge here;この辺りを略奪して;ここを略奪して;</Phrase>
                         <Response lang="en">I'll clear this place out.;I'll search this area.;On it, I'll loot here.</Response>
                         <Response lang="zh">我把这里搜干净。;我来搜这片区域。;好的，在这里搜刮。</Response>
+                        <Response lang="zh-TW">我把這裡搜乾淨。;我來搜這片區域。;好，在這裡搜刮。</Response>
                         <Response lang="tr">Burayı temizleyeceğim.;Bu bölgeyi arayacağım.;Tamam, burayı yağmalıyorum.</Response>
                         <Response lang="ru">Обыщу тут всё.;Осмотрю этот район.;Понял, обыщу здесь.</Response>
                         <Response lang="pt">Vou limpar este lugar.;Vou vasculhar esta área.;Certo, saqueio aqui.</Response>
@@ -275,6 +287,7 @@
             <Phrase>chop wood around here;chop wood here;chop wood;chop some wood;chop the trees;chop trees;cut wood here;cut down trees;harvest wood;gather wood;この辺りで木を切って;木を切って;</Phrase>
                         <Response lang="en">I'll chop some wood.;On it, cutting trees.;I'll gather wood here.</Response>
                         <Response lang="zh">我去砍点柴。;好的，砍树去。;我在这儿收集木头。</Response>
+                        <Response lang="zh-TW">我去砍點柴。;好，砍樹去。;我在這裡收集木頭。</Response>
                         <Response lang="tr">Biraz odun keseceğim.;Tamam, ağaç kesiyorum.;Burada odun toplayacağım.</Response>
                         <Response lang="ru">Нарублю дров.;Понял, рублю деревья.;Соберу здесь дерево.</Response>
                         <Response lang="pt">Vou cortar lenha.;Certo, cortando árvores.;Vou juntar madeira aqui.</Response>
@@ -291,6 +304,7 @@
             <Phrase>mine stone around here;mine stone here;mine stone;mine everything;mine all;mine here;gather stone;この郼で町を掘って;石を掘って;</Phrase>
                         <Response lang="en">I'll mine some stone.;On it, breaking rocks.;I'll gather stone here.</Response>
                         <Response lang="zh">我去采点石。;好的，砸石头去。;我在这儿采石。</Response>
+                        <Response lang="zh-TW">我去採點石頭。;好，敲石頭去。;我在這裡採石。</Response>
                         <Response lang="tr">Biraz taş çıkaracağım.;Tamam, taş kırıyorum.;Burada taş toplayacağım.</Response>
                         <Response lang="ru">Добуду немного камня.;Понял, разбиваю камни.;Соберу здесь камень.</Response>
                         <Response lang="pt">Vou extrair alguma pedra.;Certo, quebrando pedras.;Vou juntar pedra aqui.</Response>
@@ -307,6 +321,7 @@
             <Phrase>mine iron here;mine iron;get iron;gather iron;</Phrase>
                         <Response lang="en">I'll mine some iron.;On it, getting iron.</Response>
                         <Response lang="zh">我去采点铁矿石。;好的，采铁去。</Response>
+                        <Response lang="zh-TW">我去採點鐵礦。;好，採鐵去。</Response>
                         <Response lang="tr">Biraz demir çıkaracağım.;Tamam, demir topluyorum.</Response>
                         <Response lang="ru">Добуду немного железа.;Понял, добываю железо.</Response>
                         <Response lang="pt">Vou extrair algum ferro.;Certo, obtendo ferro.</Response>
@@ -324,6 +339,7 @@
             <Phrase>mine coal here;mine coal;get coal;gather coal;</Phrase>
                         <Response lang="en">I'll mine some coal.;On it, getting coal.</Response>
                         <Response lang="zh">我去采点煤。;好的，采煤去。</Response>
+                        <Response lang="zh-TW">我去採點煤。;好，採煤去。</Response>
                         <Response lang="tr">Biraz kömür çıkaracağım.;Tamam, kömür topluyorum.</Response>
                         <Response lang="ru">Добуду немного угля.;Понял, добываю уголь.</Response>
                         <Response lang="pt">Vou extrair alguma carvão.;Certo, obtendo carvão.</Response>
@@ -341,6 +357,7 @@
             <Phrase>mine lead here;mine lead;get lead;gather lead;</Phrase>
                         <Response lang="en">I'll mine some lead.;On it, getting lead.</Response>
                         <Response lang="zh">我去采点铅。;好的，采铅去。</Response>
+                        <Response lang="zh-TW">我去採點鉛。;好，採鉛去。</Response>
                         <Response lang="tr">Biraz kurşun çıkaracağım.;Tamam, kurşun topluyorum.</Response>
                         <Response lang="ru">Добуду немного свинца.;Понял, добываю свинец.</Response>
                         <Response lang="pt">Vou extrair algum chumbo.;Certo, obtendo chumbo.</Response>
@@ -358,6 +375,7 @@
             <Phrase>mine shale here;mine shale;mine oil shale;gather shale;</Phrase>
                         <Response lang="en">I'll mine some shale.;On it, getting shale.</Response>
                         <Response lang="zh">我去采点油页岩。;好的，采油页岩去。</Response>
+                        <Response lang="zh-TW">我去採點油頁岩。;好，採油頁岩去。</Response>
                         <Response lang="tr">Biraz şist çıkaracağım.;Tamam, şist topluyorum.</Response>
                         <Response lang="ru">Добуду немного сланца.;Понял, добываю сланец.</Response>
                         <Response lang="pt">Vou extrair alguma xisto.;Certo, obtendo xisto.</Response>
@@ -375,6 +393,7 @@
             <Phrase>mine nitrate here;mine nitrate;mine potassium nitrate;gather nitrate;</Phrase>
                         <Response lang="en">I'll mine some nitrate.;On it, getting nitrate.</Response>
                         <Response lang="zh">我去采点硝石。;好的，采硝石去。</Response>
+                        <Response lang="zh-TW">我去採點硝石。;好，採硝石去。</Response>
                         <Response lang="tr">Biraz nitrat çıkaracağım.;Tamam, nitrat topluyorum.</Response>
                         <Response lang="ru">Добуду немного селитры.;Понял, добываю селитру.</Response>
                         <Response lang="pt">Vou extrair algum nitrato.;Certo, obtendo nitrato.</Response>
@@ -392,6 +411,7 @@
             <Phrase>dig clay around here;dig clay here;dig clay;dig for clay;gather clay;この辺りで粘土を掘って;粘土を掘って;</Phrase>
                         <Response lang="en">I'll dig some clay.;On it, digging for clay.;I'll gather clay here.</Response>
                         <Response lang="zh">我去挖点黏土。;好的，挖黏土去。;我在这儿收集黏土。</Response>
+                        <Response lang="zh-TW">我去挖點黏土。;好，挖黏土去。;我在這裡收集黏土。</Response>
                         <Response lang="tr">Biraz kil kazacağım.;Tamam, kil kazıyorum.;Burada kil toplayacağım.</Response>
                         <Response lang="ru">Я накопаю немного глины.;Понял, копаю глину.;Соберу здесь глину.</Response>
                         <Response lang="pt">Vou cavar um pouco de argila.;Certo, cavando argila.;Vou juntar argila aqui.</Response>
@@ -408,6 +428,7 @@
             <Phrase>pick plants around here;pick plants here;pick plants;gather plants;pick flowers;forage here;</Phrase>
             <Response lang="en">I'll pick some plants.;On it, gathering plants.</Response>
                         <Response lang="zh">我去摘点植物。;好的，去采植物。</Response>
+                        <Response lang="zh-TW">我去摘點植物。;好，去採植物。</Response>
                         <Response lang="tr">Biraz bitki toplayacağım.;Tamam, bitki topluyorum.</Response>
                         <Response lang="ru">Я сорву немного растений.;Понял, собираю растения.</Response>
                         <Response lang="pt">Vou colher algumas plantas.;Certo, colhendo plantas.</Response>
@@ -425,6 +446,7 @@
             <Phrase>harvest the crops;harvest crops here;harvest crops;pick the crops;harvest the farm;</Phrase>
             <Response lang="en">I'll harvest the crops.;On it, harvesting.</Response>
                         <Response lang="zh">我去收获作物。;好的，去收割。</Response>
+                        <Response lang="zh-TW">我去收成作物。;好，去收割。</Response>
                         <Response lang="tr">Ekinleri hasat edeceğim.;Tamam, hasat yapıyorum.</Response>
                         <Response lang="ru">Я соберу урожай.;Понял, убираю урожай.</Response>
                         <Response lang="pt">Vou colher as plantações.;Certo, colhendo.</Response>
@@ -442,6 +464,7 @@
             <Phrase>butcher around here;butcher here;butcher;butcher the animals;butcher the corpses;skin the animals;この辺りで解体して;解体して;</Phrase>
             <Response lang="en">I'll butcher what's around here.;On it, skinning.;I'll process the carcasses here.</Response>
             <Response lang="zh">我在这附近处理尸体。;好的，开始处理。</Response>
+            <Response lang="zh-TW">我在這附近處理屍體。;好，開始處理。</Response>
             <Response lang="tr">Buradaki cesetleri işleyeceğim.;Tamam, işliyorum.</Response>
             <Response lang="ru">Я разделываю то, что здесь.;Понял, разделываю.</Response>
             <Response lang="pt">Vou desfilece o que tem por aqui.;Certo, desfilecendo.</Response>
@@ -458,6 +481,7 @@
             <Phrase>repair the base;fix the base;keep the base repaired;repair base</Phrase>
             <Response lang="en">I'll keep the base repaired.;On it.;Repairing the base.</Response>
             <Response lang="zh">我会修好基地的。;好的，开始修。</Response>
+            <Response lang="zh-TW">我會修好基地的。;好，開始修。</Response>
             <Response lang="tr">Üssü onarıp koruyacağım.;Tamam, onarıyorum.</Response>
             <Response lang="ru">Я буду держать базу в порядке.;Понял, ремонтирую.</Response>
             <Response lang="pt">Vou manter a base reparada.;Certo, reparando.</Response>
@@ -474,6 +498,7 @@
             <Phrase>base repair;do base repair;repair the worst first</Phrase>
             <Response lang="en">Base repair. Worst damage first.;On it.;Most damaged first.</Response>
             <Response lang="zh">基地维修，先修最严重的。;好的。</Response>
+            <Response lang="zh-TW">基地維修，先修最嚴重的。;好的。</Response>
             <Response lang="tr">Üs onarımı. En hasarlı önce.;Tamam.</Response>
             <Response lang="ru">Ремонт базы. Сначала самое повреждённое.;Понял.</Response>
             <Response lang="pt">Reparação da base. O mais danificado primeiro.;Certo.</Response>
@@ -490,6 +515,7 @@
             <Phrase>combat repair;do combat repair;repair under fire</Phrase>
             <Response lang="en">Combat repair. I'll patch what they hit.;On it.;Under fire, I'll keep it up.</Response>
             <Response lang="zh">战斗维修，他们打坏的我来补。;好的。</Response>
+            <Response lang="zh-TW">戰鬥維修，他們打壞的我來補。;好的。</Response>
             <Response lang="tr">Savaş onarımı. Vurdukları yerleri onarırım.;Tamam.</Response>
             <Response lang="ru">Ремонт в бою. Я латаю то, что они бьют.;Понял.</Response>
             <Response lang="pt">Reparação em combate. Conserto o que eles atingem.;Certo.</Response>
@@ -508,6 +534,7 @@
             <Phrase>remember the base;remember this base;save the base layout;remember my base</Phrase>
             <Response lang="en">I'll remember the base.;On it, I'll take a snapshot.;Saving the base layout.</Response>
             <Response lang="zh">我会记住基地的。;好的，我来拍个快照。;保存基地布局。</Response>
+            <Response lang="zh-TW">我會記住基地的。;好，我來拍個快照。;儲存基地配置。</Response>
             <Response lang="tr">Üssü hatırlayacağım.;Tamam, bir kopya alacağım.;Üs düzenini kaydediyorum.</Response>
             <Response lang="ru">Я запомню базу.;Понял, сделаю снимок.;Сохраняю базу.</Response>
             <Response lang="pt">Vou lembrar da base.;Certo, vou tirar uma cópia.;Salvando o layout da base.</Response>
@@ -531,6 +558,7 @@
             <Phrase>be the medic;you're the medic;heal the team;</Phrase>
             <Response lang="en">I'll look after everyone.;On it, I'll tend the whole party.;Medic duty, understood.</Response>
             <Response lang="zh">我来照顾大家。;好的，我照看全队。;医疗任务，明白。</Response>
+            <Response lang="zh-TW">我來照顧大家。;好，我照看全隊。;醫療任務，明白。</Response>
             <Response lang="tr">Herkese bakacağım.;Tamam, tüm grubu tedavi edeceğim.;Tıbbi görev, anlaşıldı.</Response>
             <Response lang="ru">Я позабочусь обо всех.;Хорошо, я буду лечить всю группу.;Медицинская задача, понял.</Response>
             <Response lang="pt">Vou cuidar de todos.;Certo, vou atender o grupo inteiro.;Dever de médico, entendido.</Response>
@@ -547,6 +575,7 @@
             <Phrase>stop being the medic;no more medic duty;</Phrase>
             <Response lang="en">Back to just looking after you.;Understood, I'll stop.;Medic duty off.</Response>
             <Response lang="zh">好，我只照顾你了。;明白，我停手。;医疗任务取消。</Response>
+            <Response lang="zh-TW">好，我只照顧你了。;明白，我停手。;醫療任務取消。</Response>
             <Response lang="tr">Tamam, sadece sana bakacağım.;Anlaşıldı, duruyorum.;Tıbbi görev kapandı.</Response>
             <Response lang="ru">Хорошо, снова только за тобой.;Понял, останавливаюсь.;Медицинская задача отменена.</Response>
             <Response lang="pt">Certo, vou só cuidar de você.;Entendido, estou parando.;Dever de médico encerrado.</Response>
@@ -567,6 +596,7 @@
             <Phrase>be the cook;you're the cook;be our cook;</Phrase>
             <Response lang="en">I'll handle the cooking.;Kitchen duty, got it.</Response>
             <Response lang="zh">我来负责做饭。;厨房的事交给我。</Response>
+            <Response lang="zh-TW">我來負責煮飯。;廚房的事交給我。</Response>
             <Response lang="tr">Yemekleri ben hallederim.;Mutfak görevi, anlaşıldı.</Response>
             <Response lang="ru">Готовка за мной.;Кухня на мне, понял.</Response>
             <Response lang="pt">Eu cuido da comida.;Cozinha comigo, entendido.</Response>
@@ -584,6 +614,7 @@
             <Phrase>stop being the cook;no more cooking;</Phrase>
             <Response lang="en">No more cooking for me.;Understood, I'll stop cooking.</Response>
             <Response lang="zh">我不再做饭了。;明白，不做饭了。</Response>
+            <Response lang="zh-TW">我不再煮飯了。;明白，不煮飯了。</Response>
             <Response lang="tr">Artık yemek yapmıyorum.;Anlaşıldı, yemek işini bırakıyorum.</Response>
             <Response lang="ru">Больше не готовлю.;Понял, кухню оставляю.</Response>
             <Response lang="pt">Não cozinho mais.;Entendido, paro de cozinhar.</Response>
@@ -601,6 +632,7 @@
             <Phrase>be the blacksmith;you're the blacksmith;be our blacksmith;</Phrase>
             <Response lang="en">I'll run the forge.;Smithing, got it.</Response>
             <Response lang="zh">锻炉交给我。;打铁的活，我来。</Response>
+            <Response lang="zh-TW">鍛爐交給我。;打鐵的活，我來。</Response>
             <Response lang="tr">Ocağı ben yönetirim.;Demircilik, anlaşıldı.</Response>
             <Response lang="ru">Кузня за мной.;Кузнечное дело, понял.</Response>
             <Response lang="pt">Eu cuido da forja.;Ferraria comigo, entendido.</Response>
@@ -618,6 +650,7 @@
             <Phrase>stop being the blacksmith;no more smithing;</Phrase>
             <Response lang="en">No more smithing for me.;Understood, I'll leave the forge.</Response>
             <Response lang="zh">我不再打铁了。;明白，离开锻炉。</Response>
+            <Response lang="zh-TW">我不再打鐵了。;明白，離開鍛爐。</Response>
             <Response lang="tr">Artık demircilik yok.;Anlaşıldı, ocağı bırakıyorum.</Response>
             <Response lang="ru">Больше не кую.;Понял, кузню оставляю.</Response>
             <Response lang="pt">Não forjo mais.;Entendido, deixo a forja.</Response>
@@ -635,6 +668,7 @@
             <Phrase>be the chemist;you're the chemist;be our chemist;</Phrase>
             <Response lang="en">I'll handle the chemistry.;Chemistry station, got it.</Response>
             <Response lang="zh">化学的活交给我。;化学工作台，明白。</Response>
+            <Response lang="zh-TW">化學的活交給我。;化學工作台，明白。</Response>
             <Response lang="tr">Kimya işini ben hallederim.;Kimya istasyonu, anlaşıldı.</Response>
             <Response lang="ru">Химия за мной.;Химстанция на мне, понял.</Response>
             <Response lang="pt">Eu cuido da química.;Bancada de química comigo, entendido.</Response>
@@ -652,6 +686,7 @@
             <Phrase>stop being the chemist;no more chemistry;</Phrase>
             <Response lang="en">No more chemistry for me.;Understood, I'll stop mixing.</Response>
             <Response lang="zh">我不再做化学了。;明白，不调配了。</Response>
+            <Response lang="zh-TW">我不再做化學了。;明白，不調配了。</Response>
             <Response lang="tr">Artık kimya yok.;Anlaşıldı, karıştırmayı bırakıyorum.</Response>
             <Response lang="ru">Больше не химичу.;Понял, химию оставляю.</Response>
             <Response lang="pt">Chega de química.;Entendido, paro de misturar.</Response>
@@ -669,6 +704,7 @@
             <Phrase>be the crafter;you're the crafter;be our crafter;</Phrase>
             <Response lang="en">I'll work the bench.;Workbench duty, got it.</Response>
             <Response lang="zh">工作台交给我。;工作台的活，明白。</Response>
+            <Response lang="zh-TW">工作台交給我。;工作台的活，明白。</Response>
             <Response lang="tr">Tezgahı ben hallederim.;Tezgah görevi, anlaşıldı.</Response>
             <Response lang="ru">Верстак за мной.;Работа за верстаком, понял.</Response>
             <Response lang="pt">Eu cuido da bancada.;Bancada de trabalho comigo, entendido.</Response>
@@ -686,6 +722,7 @@
             <Phrase>stop being the crafter;no more crafting duty;</Phrase>
             <Response lang="en">No more bench work for me.;Understood, I'll leave the workbench.</Response>
             <Response lang="zh">我不再用工作台了。;明白，离开工作台。</Response>
+            <Response lang="zh-TW">我不再用工作台了。;明白，離開工作台。</Response>
             <Response lang="tr">Artık tezgah işi yok.;Anlaşıldı, tezgahı bırakıyorum.</Response>
             <Response lang="ru">Больше не работаю за верстаком.;Понял, верстак оставляю.</Response>
             <Response lang="pt">Chega de bancada.;Entendido, deixo a bancada.</Response>
@@ -705,6 +742,7 @@
             <Phrase>get in;get in the car;get in the truck;get in the vehicle;hop in;climb in;</Phrase>
                         <Response lang="en">Getting in.;Coming.</Response>
                         <Response lang="zh">我上车。;马上来。</Response>
+                        <Response lang="zh-TW">我上車。;馬上來。</Response>
                         <Response lang="tr">Biniyorum.;Geliyorum.</Response>
                         <Response lang="ru">Забираюсь.;Иду.</Response>
                         <Response lang="pt">Vou entrar.;Vou já.</Response>
@@ -722,6 +760,7 @@
             <Phrase>get out;get out of the car;get out of the truck;hop out;climb out;</Phrase>
                         <Response lang="en">Getting out.;Okay.</Response>
                         <Response lang="zh">我下车。;好的。</Response>
+                        <Response lang="zh-TW">我下車。;好的。</Response>
                         <Response lang="tr">İnüyorum.;Tamam.</Response>
                         <Response lang="ru">Выхожу.;Хорошо.</Response>
                         <Response lang="pt">Vou sair.;Tá bom.</Response>
@@ -739,6 +778,7 @@
             <Phrase>mine rocks here;mine rocks;break rocks;gather rocks;</Phrase>
             <Response lang="en">I'll break some rocks.;On it, gathering stone.</Response>
                         <Response lang="zh">我去砸些石头。;好的，去采石。</Response>
+                        <Response lang="zh-TW">我去敲些石頭。;好，去採石。</Response>
                         <Response lang="tr">Biraz taş kıracakım.;Tamam, taş topluyorum.</Response>
                         <Response lang="ru">Я разобью немного камней.;Понял, собираю камень.</Response>
                         <Response lang="pt">Vou quebrar algumas pedras.;Certo, juntando pedra.</Response>
@@ -759,6 +799,7 @@
             <Aliases>jump off;drop;jump down;</Aliases>
                         <Response lang="en">Jumping.;On it, finding an edge.</Response>
             <Response lang="zh">跳了。;找好落脚点再跳。</Response>
+            <Response lang="zh-TW">跳了。;找好落腳點再跳。</Response>
             <Response lang="tr">Atlıyorum.;Bir kenar buluyorum.</Response>
             <Response lang="ru">Прыгаю.;Нахожу край и прыгаю.</Response>
             <Response lang="pt">Pulando.;Procurando uma beirada.</Response>
@@ -778,6 +819,7 @@
             <Aliases>set patrol;</Aliases>
                         <Response lang="en">I'll follow you and remember the route.;Lead the way, I'm recording.;On it, walking the path.</Response>
             <Response lang="zh">我跟着你，把路线记住。;带路，我在记。;好，边走边记。</Response>
+            <Response lang="zh-TW">我跟著你，把路線記住。;帶路，我在記。;好，邊走邊記。</Response>
             <Response lang="tr">Sana uyuyorum, rotayı hatırlayacağım.;Önünden git, kaydediyorum.;Tamam, yolu dolaşıyorum.</Response>
             <Response lang="ru">Пойду за тобой и запомню путь.;Веди, записываю.;Пошёл, иду по маршруту.</Response>
             <Response lang="pt">Sigo você e levo a rota.;Pode na frente, estou anotando.;Vou, andando o caminho.</Response>
@@ -796,6 +838,7 @@
             <Aliases>begin patrol;start patrol;</Aliases>
                         <Response lang="en">I'll patrol this route.;On it, starting the patrol.;Route locked in.</Response>
             <Response lang="zh">我沿这条路线巡逻。;好，开始巡逻。;路线记好了。</Response>
+            <Response lang="zh-TW">我沿這條路線巡邏。;好，開始巡邏。;路線記好了。</Response>
             <Response lang="tr">Bu rotada devriye gezeceğim.;Tamam, devriyeye başlıyorum.;Rota hazır.</Response>
             <Response lang="ru">Буду патрулировать этот маршрут.;Пошёл, начинаю обход.;Маршрут зафиксирован.</Response>
             <Response lang="pt">Patrolo esta rota.;Vou, começando a patrulha.;Rota fixada.</Response>
@@ -814,6 +857,7 @@
             <Aliases>cancel patrol;cancel route;</Aliases>
                         <Response lang="en">Cancelled, clearing the path.;Never mind, I'll stay here.;Path recording aborted.</Response>
             <Response lang="zh">取消，清掉路线。;算了，我就在这。;路线记录中止。</Response>
+            <Response lang="zh-TW">取消，清掉路線。;算了，我就在這裡。;路線記錄中止。</Response>
             <Response lang="tr">İptal, yol siliniyor.;Olur, burada kalırım.;Yol kaydı durduruldu.</Response>
             <Response lang="ru">Отменяю, очищаю путь.;Ладно, останусь здесь.;Запись пути прервана.</Response>
             <Response lang="pt">Cancelado, limpando o caminho.;Sem problema, fico aqui.;Registro do caminho abortado.</Response>
@@ -833,6 +877,7 @@
             <Aliases>closer;</Aliases>
             <Response lang="en">I'll stay close.;Right behind you.;Got it.</Response>
             <Response lang="zh">我贴着你走。;就在你后面。;好。</Response>
+            <Response lang="zh-TW">我貼著你走。;就在你後面。;好。</Response>
             <Response lang="tr">Yakında kalacağım.;Tam arkanda.;Tamam.</Response>
             <Response lang="ru">Держусь близко.;Прямо за тобой.;Принял.</Response>
             <Response lang="pt">Fico pertinho.;Logo atrás de você.;Certo.</Response>
@@ -852,6 +897,7 @@
             <Aliases>back off;space;</Aliases>
             <Response lang="en">I'll give you room.;Backing up.;Got it.</Response>
             <Response lang="zh">我拉开点距离。;往后退。;好。</Response>
+            <Response lang="zh-TW">我拉開點距離。;往後退。;好。</Response>
             <Response lang="tr">Alan bırakıyorum.;Geride kalıyorum.;Tamam.</Response>
             <Response lang="ru">Отойду подальше.;Отступаю.;Принял.</Response>
             <Response lang="pt">Deixo espaço.;Recuando.;Certo.</Response>
@@ -871,6 +917,7 @@
             <Aliases>normal distance;</Aliases>
             <Response lang="en">Back to normal.;Got it.</Response>
             <Response lang="zh">恢复正常距离。;好。</Response>
+            <Response lang="zh-TW">恢復正常距離。;好。</Response>
             <Response lang="tr">Normal mesafeye dönüyorum.;Tamam.</Response>
             <Response lang="ru">Возвращаюсь к обычной дистанции.;Принял.</Response>
             <Response lang="pt">De volta ao normal.;Certo.</Response>
@@ -893,6 +940,7 @@
             <Phrase>cover north;hold north;watch north;</Phrase>
             <Response lang="en">Covering north.;Holding the north side.</Response>
             <Response lang="zh">北面我守。;北面交给我。</Response>
+            <Response lang="zh-TW">北面我守。;北面交給我。</Response>
             <Response lang="tr">Kuzeyi örtüyorum.;Kuzey tarafı bende.</Response>
             <Response lang="ru">Прикрываю север.;Северная сторона за мной.</Response>
             <Response lang="pt">Cubro o norte.;Seguro o lado norte.</Response>
@@ -911,6 +959,7 @@
             <Phrase>cover east;hold east;watch east;</Phrase>
             <Response lang="en">Covering east.;Holding the east side.</Response>
             <Response lang="zh">东面我守。;东面交给我。</Response>
+            <Response lang="zh-TW">東面我守。;東面交給我。</Response>
             <Response lang="tr">Doğuyu örtüyorum.;Doğu tarafı bende.</Response>
             <Response lang="ru">Прикрываю восток.;Восточная сторона за мной.</Response>
             <Response lang="pt">Cubro o leste.;Seguro o lado leste.</Response>
@@ -929,6 +978,7 @@
             <Phrase>cover south;hold south;watch south;</Phrase>
             <Response lang="en">Covering south.;Holding the south side.</Response>
             <Response lang="zh">南面我守。;南面交给我。</Response>
+            <Response lang="zh-TW">南面我守。;南面交給我。</Response>
             <Response lang="tr">Güneyi örtüyorum.;Güney tarafı bende.</Response>
             <Response lang="ru">Прикрываю юг.;Южная сторона за мной.</Response>
             <Response lang="pt">Cubro o sul.;Seguro o lado sul.</Response>
@@ -947,6 +997,7 @@
             <Phrase>cover west;hold west;watch west;</Phrase>
             <Response lang="en">Covering west.;Holding the west side.</Response>
             <Response lang="zh">西面我守。;西面交给我。</Response>
+            <Response lang="zh-TW">西面我守。;西面交給我。</Response>
             <Response lang="tr">Batıyı örtüyorum.;Batı tarafı bende.</Response>
             <Response lang="ru">Прикрываю запад.;Западная сторона за мной.</Response>
             <Response lang="pt">Cubro o oeste.;Seguro o lado oeste.</Response>
@@ -967,6 +1018,7 @@
             <Phrase>cover northeast;hold northeast;watch northeast;cover north east;hold north east;watch north east;</Phrase>
             <Response lang="en">Covering northeast.;Holding the northeast side.</Response>
             <Response lang="zh">东北面我守。;东北面交给我。</Response>
+            <Response lang="zh-TW">東北面我守。;東北面交給我。</Response>
             <Response lang="tr">Kuzeydoğuyu örtüyorum.;Kuzeydoğu tarafı bende.</Response>
             <Response lang="ru">Прикрываю северо-восток.;Северо-восточная сторона за мной.</Response>
             <Response lang="pt">Cubro o nordeste.;Seguro o lado nordeste.</Response>
@@ -985,6 +1037,7 @@
             <Phrase>cover southeast;hold southeast;watch southeast;cover south east;hold south east;watch south east;</Phrase>
             <Response lang="en">Covering southeast.;Holding the southeast side.</Response>
             <Response lang="zh">东南面我守。;东南面交给我。</Response>
+            <Response lang="zh-TW">東南面我守。;東南面交給我。</Response>
             <Response lang="tr">Güneydoğuyu örtüyorum.;Güneydoğu tarafı bende.</Response>
             <Response lang="ru">Прикрываю юго-восток.;Юго-восточная сторона за мной.</Response>
             <Response lang="pt">Cubro o sudeste.;Seguro o lado sudeste.</Response>
@@ -1003,6 +1056,7 @@
             <Phrase>cover southwest;hold southwest;watch southwest;cover south west;hold south west;watch south west;</Phrase>
             <Response lang="en">Covering southwest.;Holding the southwest side.</Response>
             <Response lang="zh">西南面我守。;西南面交给我。</Response>
+            <Response lang="zh-TW">西南面我守。;西南面交給我。</Response>
             <Response lang="tr">Güneybatıyı örtüyorum.;Güneybatı tarafı bende.</Response>
             <Response lang="ru">Прикрываю юго-запад.;Юго-западная сторона за мной.</Response>
             <Response lang="pt">Cubro o sudoeste.;Seguro o lado sudoeste.</Response>
@@ -1021,6 +1075,7 @@
             <Phrase>cover northwest;hold northwest;watch northwest;cover north west;hold north west;watch north west;</Phrase>
             <Response lang="en">Covering northwest.;Holding the northwest side.</Response>
             <Response lang="zh">西北面我守。;西北面交给我。</Response>
+            <Response lang="zh-TW">西北面我守。;西北面交給我。</Response>
             <Response lang="tr">Kuzeybatıyı örtüyorum.;Kuzeybatı tarafı bende.</Response>
             <Response lang="ru">Прикрываю северо-запад.;Северо-западная сторона за мной.</Response>
             <Response lang="pt">Cubro o noroeste.;Seguro o lado noroeste.</Response>
@@ -1042,6 +1097,7 @@
             <Phrase>cover the front;cover front;watch the front;hold the front;cover ahead;watch ahead;</Phrase>
             <Response lang="en">Covering the front.;On the front.</Response>
             <Response lang="zh">我守前面。;前面交给我。</Response>
+            <Response lang="zh-TW">我守前面。;前面交給我。</Response>
             <Response lang="tr">Önü örtüyorum.;Ön taraf bende.</Response>
             <Response lang="ru">Прикрываю перед.;Передняя сторона за мной.</Response>
             <Response lang="pt">Cubro a frente.;Frente comigo.</Response>
@@ -1060,6 +1116,7 @@
             <Phrase>cover the left;cover left;watch the left;hold the left;cover my left;</Phrase>
             <Response lang="en">Covering the left.;On your left.</Response>
             <Response lang="zh">我守你的左面。;左侧交给我。</Response>
+            <Response lang="zh-TW">我守你的左邊。;左側交給我。</Response>
             <Response lang="tr">Sol tarafını örtüyorum.;Sende, solda.</Response>
             <Response lang="ru">Прикрываю левый бок.;На твоем левом.</Response>
             <Response lang="pt">Cubro o teu lado esquerdo.;No teu esquerdo.</Response>
@@ -1078,6 +1135,7 @@
             <Phrase>cover the rear;cover rear;watch the rear;hold the rear;cover behind me;watch behind me;watch our backs;</Phrase>
             <Response lang="en">Watching our backs.;Covering the rear.</Response>
             <Response lang="zh">我看着后路。;后面我负责。</Response>
+            <Response lang="zh-TW">我看著後路。;後面我負責。</Response>
             <Response lang="tr">Arkamızı gözetliyorum.;Arka taraf bende.</Response>
             <Response lang="ru">Стык прикрываю.;Прикрываю тыл.</Response>
             <Response lang="pt">Vigio nossas costas.;Cubro a retaguarda.</Response>
@@ -1096,6 +1154,7 @@
             <Phrase>cover the right;cover right;watch the right;hold the right;cover my right;</Phrase>
             <Response lang="en">Covering the right.;On your right.</Response>
             <Response lang="zh">我守你的右面。;右侧交给我。</Response>
+            <Response lang="zh-TW">我守你的右邊。;右側交給我。</Response>
             <Response lang="tr">Sağ tarafını örtüyorum.;Sende, sağda.</Response>
             <Response lang="ru">Прикрываю правый бок.;На твоем правом.</Response>
             <Response lang="pt">Cubro o teu lado direito.;No teu direito.</Response>
@@ -1116,6 +1175,7 @@
             <Phrase>shield the front;shield front;shield ahead;shield wall;form a shield wall;make a shield wall;</Phrase>
             <Response lang="en">Shielding the front.;Wall up front.</Response>
             <Response lang="zh">我挡在前面。;正面立盾墙。</Response>
+            <Response lang="zh-TW">我擋在前面。;正面立盾牆。</Response>
             <Response lang="tr">Önden kalkanım.;Önde kalkan duvarı.</Response>
             <Response lang="ru">Щитом прикрываю перед.;Стена спереди.</Response>
             <Response lang="pt">Escudo na frente.;Muralha na frente.</Response>
@@ -1135,6 +1195,7 @@
             <Phrase>shield the left;shield left;shield my left;</Phrase>
             <Response lang="en">Shielding the left.;Wall on the left.</Response>
             <Response lang="zh">我挡住左面。;左侧立盾墙。</Response>
+            <Response lang="zh-TW">我擋住左邊。;左側立盾牆。</Response>
             <Response lang="tr">Soldan kalkanım.;Solda kalkan duvarı.</Response>
             <Response lang="ru">Щитом прикрываю левый бок.;Стена слева.</Response>
             <Response lang="pt">Escudo à esquerda.;Muralha à esquerda.</Response>
@@ -1154,6 +1215,7 @@
             <Phrase>shield the rear;shield rear;shield behind me;shield our backs;</Phrase>
             <Response lang="en">Shielding our backs.;Wall behind us.</Response>
             <Response lang="zh">我挡住后面。;身后立盾墙。</Response>
+            <Response lang="zh-TW">我擋住後面。;身後立盾牆。</Response>
             <Response lang="tr">Arkamızı kalkanla koruyorum.;Arkamızda kalkan duvarı.</Response>
             <Response lang="ru">Щитом прикрываю спину.;Стена позади.</Response>
             <Response lang="pt">Escudo nas costas.;Muralha atrás de nós.</Response>
@@ -1173,6 +1235,7 @@
             <Phrase>shield the right;shield right;shield my right;</Phrase>
             <Response lang="en">Shielding the right.;Wall on the right.</Response>
             <Response lang="zh">我挡住右面。;右侧立盾墙。</Response>
+            <Response lang="zh-TW">我擋住右邊。;右側立盾牆。</Response>
             <Response lang="tr">Sağdan kalkanım.;Sağda kalkan duvarı.</Response>
             <Response lang="ru">Щитом прикрываю правый бок.;Стена справа.</Response>
             <Response lang="pt">Escudo à direita.;Muralha à direita.</Response>
@@ -1192,6 +1255,7 @@
             <Phrase>full shield;shield all around;shield everywhere;</Phrase>
             <Response lang="en">Full shield.;Covering all around.</Response>
             <Response lang="zh">全面盾。;四面包围。</Response>
+            <Response lang="zh-TW">全面盾。;四面包圍。</Response>
             <Response lang="tr">Tam kalkan.;Her yönden örtüyorum.</Response>
             <Response lang="ru">Полный щит.;Прикрываю со всех сторон.</Response>
             <Response lang="pt">Escudo completo.;Cobro todos os lados.</Response>
@@ -1213,6 +1277,7 @@
             <Phrase>take point;</Phrase>
             <Response lang="en">On point.</Response>
             <Response lang="zh">我打头阵。</Response>
+            <Response lang="zh-TW">我打頭陣。</Response>
             <Response lang="tr">Önde benim.</Response>
             <Response lang="ru">Я иду первым.</Response>
             <Response lang="pt">Vou na frente.</Response>
@@ -1233,6 +1298,7 @@
             <Aliases>fall in;come back;</Aliases>
             <Response lang="en">On you.;Falling in.;Right behind you.</Response>
             <Response lang="zh">我贴着你。;归队。;就在你后面。</Response>
+            <Response lang="zh-TW">我貼著你。;歸隊。;就在你後面。</Response>
             <Response lang="tr">Sende olacağım.;Sıraya giriyorum.;Tam arkanda.</Response>
             <Response lang="ru">Возле тебя.;Иду в строй.;Прямо за тобой.</Response>
             <Response lang="pt">Colado em você.;Enfileirando.;Logo atrás de você.</Response>
@@ -1253,6 +1319,7 @@
             <Phrase>go to that;go there;move to that;get to that;go to that door;post up there;</Phrase>
             <Response lang="en">On my way.;Moving there.</Response>
             <Response lang="zh">我去。;正赶过去。</Response>
+            <Response lang="zh-TW">我去。;正趕過去。</Response>
             <Response lang="tr">Yolda.;Oraya gidiyorum.</Response>
             <Response lang="ru">Уже иду.;Иду туда.</Response>
             <Response lang="pt">A caminho.;Movendo-me para lá.</Response>
@@ -1277,6 +1344,7 @@
             <Phrase>take him out quietly;take her out quietly;take it out quietly;take him out;take her out;quiet kill;</Phrase>
             <Response lang="en">Going quiet.;On it.;Aim at someone first.</Response>
             <Response lang="zh">我悄悄解决他。;收到，开打。;先瞄准目标。</Response>
+            <Response lang="zh-TW">我悄悄解決他。;收到，開打。;先瞄準目標。</Response>
             <Response lang="tr">Sessize bitiyorum.;Hallediyorum.;Önce birine nişan al.</Response>
             <Response lang="ru">Тихо подкрадусь.;Уже иду.;Сначала прицелься.</Response>
             <Response lang="pt">Vou em silêncio.;Vou logo.;Aponte primeiro.</Response>
@@ -1290,6 +1358,30 @@
             <ActionType>StealthKill</ActionType>
         </Trigger>
 
+        <!-- === THE CLEAR-THIS-POI ORDER (clear the building he stands in) === -->
+        <!-- "Clear this building" and friends: she works the sleepers of the POI the player stands -->
+        <!-- in - nearest room first, crouched, waiting for him at each room's edge, her kills are -->
+        <!-- ordered quiet kills. No ActionParam: the target is his position (the base checks it on -->
+        <!-- the authority through SdcsPoiClearOrder). The response answers the start; a refused -->
+        <!-- order speaks its own SayLineTexts line instead (nothing is sent when one fires). -->
+        <Trigger enabled="true">
+            <Phrase>clear this building;clear this place;clear the poi;clear it out;</Phrase>
+            <Response lang="en">I'll clear it, room by room.;On it - I'll show you the way.</Response>
+            <Response lang="zh">我会一间一间清干净。;交给我，我走在前面。</Response>
+            <Response lang="zh-TW">我會一間一間清乾淨。;交給我，我走在前面。</Response>
+            <Response lang="tr">Odaya odaya temizliyorum.;Tamam - ben önden giderim.</Response>
+            <Response lang="ru">Разберусь, комната за комнатой.;За делом - поведу вперёд.</Response>
+            <Response lang="pt">Vou limpar tudo, cômodo por cômodo.;Já vou - eu vou na frente.</Response>
+            <Response lang="pl">Posprzątam to, pokój po pokoju.;Biorę się za to - idę z przodu.</Response>
+            <Response lang="ko">방마다 정리할게.;맡겨, 내가 앞서갈게.</Response>
+            <Response lang="ja">部屋ごとに片付けるよ。;任せて、前を歩くね。</Response>
+            <Response lang="it">La pulisco, stanza per stanza.;Ci sono - mi metto davanti.</Response>
+            <Response lang="fr">Je le nettoie, pièce par pièce.;C'est noté - je prends la tête.</Response>
+            <Response lang="es">Lo dejo limpio, cuarto por cuarto.;Me encargo, yo abro camino.</Response>
+            <Response lang="de">Ich räume es auf, Raum für Raum.;Mach ich - ich führe den Weg.</Response>
+            <ActionType>PoiClear</ActionType>
+        </Trigger>
+
         <!-- === COMMANDED CROUCH (kneel) === -->
         <!-- Sets CrouchOverride cvar. LIVE: SCore honours it at both SetCrouching chokepoints. -->
         <!-- ActionParam: 1=crouch, 2=stand, 0=resume leader mirroring -->
@@ -1298,6 +1390,7 @@
             <Aliases>take a knee;</Aliases>
             <Response lang="en">Down.;Taking cover.;Got it.</Response>
             <Response lang="zh">蹲下。;找掩护了。;好。</Response>
+            <Response lang="zh-TW">蹲下。;找掩護了。;好。</Response>
             <Response lang="tr">Yere.;Sığınak alıyorum.;Tamam.</Response>
             <Response lang="ru">Вниз.;Принимаю укрытие.;Принял.</Response>
             <Response lang="pt">Baixando.;Buscando cobertura.;Certo.</Response>
@@ -1317,6 +1410,7 @@
             <Aliases>on your feet;</Aliases>
             <Response lang="en">Up.;Rising.;Yes.</Response>
             <Response lang="zh">起来。;站起来了。;是。</Response>
+            <Response lang="zh-TW">起來。;站起來了。;是。</Response>
             <Response lang="tr">Ayağa.;Kalkıyorum.;Evet.</Response>
             <Response lang="ru">Встать.;Встаю.;Да.</Response>
             <Response lang="pt">De pé.;Levantando.;Sim.</Response>
@@ -1336,6 +1430,7 @@
             <Aliases>match me;normal stance;as you were;</Aliases>
             <Response lang="en">Copy.;On it.;As you say.</Response>
             <Response lang="zh">收到。;照做。;听你的。</Response>
+            <Response lang="zh-TW">收到。;照做。;聽你的。</Response>
             <Response lang="tr">Anlaşıldı.;Yapıyorum.;Dediğin gibi.</Response>
             <Response lang="ru">Принял.;Исполняю.;Как скажешь.</Response>
             <Response lang="pt">Recebido.;Pode ser.;Como quiser.</Response>
@@ -1356,6 +1451,7 @@
             <Phrase>go tactical;lock in;tactical mode;command mode;</Phrase>
             <Response lang="en">Tactical mode on.;Locked in.;Command only.</Response>
             <Response lang="zh">战术模式开。;锁定。;只接命令。</Response>
+            <Response lang="zh-TW">戰術模式開。;鎖定。;只接命令。</Response>
             <Response lang="tr">Taktik mod açık.;Kilitli.;Sadece komut.</Response>
             <Response lang="ru">Тактический режим вкл.;Зафиксировано.;Только команды.</Response>
             <Response lang="pt">Modo tático ligado.;Travado.;Só comandos.</Response>
@@ -1374,6 +1470,7 @@
             <Phrase>at ease;stand down;normal mode;</Phrase>
             <Response lang="en">At ease.;Normal mode.;Relaxing.</Response>
             <Response lang="zh">放松。;恢复正常。;松口气了。</Response>
+            <Response lang="zh-TW">放鬆。;恢復正常。;鬆口氣了。</Response>
             <Response lang="tr">Rahat ol.;Normal mod.;Geçiyorum.</Response>
             <Response lang="ru">Режим сброшен.;Обычный режим.;Ослабляю.</Response>
             <Response lang="pt">À vontade.;Modo normal.;Soltando.</Response>
@@ -1393,6 +1490,7 @@
             <Aliases>fired;go away;leave;解雇;sake;去って;</Aliases>
                         <Response lang="en">Good luck out there. Stay safe.;Understood. I'll go my own way.;Take care of yourself.</Response>
                         <Response lang="zh">外面保重。;明白。我自己走。;照顾好自己。</Response>
+                        <Response lang="zh-TW">外面保重。;明白。我自己走。;照顧好自己。</Response>
                         <Response lang="tr">Orada bol şans. Kendine dikkat et.;Anlaşıldı. Kendi yoluma gideceğim.;Kendine iyi bak.</Response>
                         <Response lang="ru">Удачи там. Береги себя.;Понял. Пойду своим путём.;Береги себя.</Response>
                         <Response lang="pt">Boa sorte aí fora. Cuida-se.;Entendido. Vou seguir meu caminho.;Cuida-se.</Response>
@@ -1411,6 +1509,7 @@
             <Aliases>pickup;拾って;背負って;</Aliases>
                         <Response lang="en">Alright, I'm on.;Got on. Let's move.</Response>
                         <Response lang="zh">上去了。;上了，走吧。</Response>
+                        <Response lang="zh-TW">上去了。;上了，走吧。</Response>
                         <Response lang="tr">Bindim.;Bindim, hadi gidelim.</Response>
                         <Response lang="ru">Залез.;На борту. Поехали.</Response>
                         <Response lang="pt">Ok, estou em cima.;Montado. Vamos.</Response>
@@ -1429,6 +1528,7 @@
             <Aliases>hire;work with me;join me;雇う;働く;hataraku;hata raku;hayau;hatte;</Aliases>
                         <Response lang="en">Let's talk about it.;Sure, let's see what we can work with.;Alright, let's discuss terms.</Response>
                         <Response lang="zh">说说吧。;当然，看看能怎么合作。;好，我们谈谈条件。</Response>
+                        <Response lang="zh-TW">說說吧。;當然，看看能怎麼合作。;好，我們談談條件。</Response>
                         <Response lang="tr">Konuşalım.;Tabii, ne yapabileceğimize bakalım.;Peki, şartları konuşalım.</Response>
                         <Response lang="ru">Поговорим.;Конечно, посмотрим что можно сделать.;Хорошо, обсудим условия.</Response>
                         <Response lang="pt">Vamos conversar.;Claro, vamos ver o que dá pra fazer.;Certo, vamos acertar as condições.</Response>
@@ -1451,6 +1551,7 @@
             <Phrase>use empty hands;use bare hands;use your hands;empty hand;empty hands;bare hand;bare hands;drop your weapon;put your weapon away;素手で;手ぶらで;武器をしまえ;</Phrase>
                         <Response lang="en">Weapon dropped.;I've put it away.</Response>
                         <Response lang="zh">武器收好了。;收起来了。</Response>
+                        <Response lang="zh-TW">武器收好了。;收起來了。</Response>
                         <Response lang="tr">Silah kaldırıldı.;Kaldırdım.</Response>
                         <Response lang="ru">Оружие убрано.;Убрал.</Response>
                         <Response lang="pt">Arma guardada.;Já guardei.</Response>
@@ -1469,6 +1570,7 @@
             <Phrase>use your knife;use knife;draw your knife;ナイフを使え;包丁を出せ;</Phrase>
                         <Response lang="en">Knife ready.;Got my knife out.</Response>
                         <Response lang="zh">刀准备好了。;刀在手了。</Response>
+                        <Response lang="zh-TW">刀準備好了。;刀在手了。</Response>
                         <Response lang="tr">Bıçak hazır.;Bıçak elimde.</Response>
                         <Response lang="ru">Нож готов.;Нож в руке.</Response>
                         <Response lang="pt">Faca pronta.;Faca na mão.</Response>
@@ -1488,6 +1590,7 @@
             <Phrase>use your machete;use machete;draw your machete;マチェテを使え;刈刀を出せ;</Phrase>
                         <Response lang="en">Machete ready.;Got my machete out.</Response>
                         <Response lang="zh">砍刀准备好了。;砍刀在手了。</Response>
+                        <Response lang="zh-TW">砍刀準備好了。;砍刀在手了。</Response>
                         <Response lang="tr">Pala hazır.;Pala elimde.</Response>
                         <Response lang="ru">Мачете готово.;Мачете в руке.</Response>
                         <Response lang="pt">Facão pronto.;Facão na mão.</Response>
@@ -1507,6 +1610,7 @@
             <Phrase>use your club;use club;grab your club;棍棒を使え;クラブを出せ;</Phrase>
                         <Response lang="en">Club ready.;Got my club.</Response>
                         <Response lang="zh">棍棒准备好了。;棍棒在手了。</Response>
+                        <Response lang="zh-TW">棍棒準備好了。;棍棒在手了。</Response>
                         <Response lang="tr">Sopa hazır.;Sopa elimde.</Response>
                         <Response lang="ru">Дубина готова.;Дубина в руке.</Response>
                         <Response lang="pt">Porrete pronto.;Porrete na mão.</Response>
@@ -1526,6 +1630,7 @@
             <Phrase>use your bat;use bat;grab your bat;バットを使え;球棒を出せ;</Phrase>
                         <Response lang="en">Bat ready.;Got my bat.</Response>
                         <Response lang="zh">球棒准备好了。;球棒在手了。</Response>
+                        <Response lang="zh-TW">球棒準備好了。;球棒在手了。</Response>
                         <Response lang="tr">Beyzbol sopası hazır.;Beyzbol sopası elimde.</Response>
                         <Response lang="ru">Бита готова.;Бита в руке.</Response>
                         <Response lang="pt">Taco pronto.;Taco na mão.</Response>
@@ -1545,6 +1650,7 @@
             <Phrase>use your axe;use axe;draw your axe;斧を使え;斧を出せ;</Phrase>
                         <Response lang="en">Axe ready.;Got my axe out.</Response>
                         <Response lang="zh">斧头准备好了。;斧头在手了。</Response>
+                        <Response lang="zh-TW">斧頭準備好了。;斧頭在手了。</Response>
                         <Response lang="tr">Balta hazır.;Balta elimde.</Response>
                         <Response lang="ru">Топор готов.;Топор в руке.</Response>
                         <Response lang="pt">Machado pronto.;Machado na mão.</Response>
@@ -1564,6 +1670,7 @@
             <Phrase>use your spear;use spear;grab your spear;槍を使え;槍を出せ;</Phrase>
                         <Response lang="en">Spear ready.;Got my spear.</Response>
                         <Response lang="zh">长矛准备好了。;长矛在手了。</Response>
+                        <Response lang="zh-TW">長矛準備好了。;長矛在手了。</Response>
                         <Response lang="tr">Mızrak hazır.;Mızrak elimde.</Response>
                         <Response lang="ru">Копьё готово.;Копьё в руке.</Response>
                         <Response lang="pt">Lança pronta.;Lança na mão.</Response>
@@ -1585,6 +1692,7 @@
             <Phrase>use your smg;use smg;grab your smg;サブマシンガンを使え;短機関銃を出せ;</Phrase>
                         <Response lang="en">SMG ready.;Got my SMG.</Response>
                         <Response lang="zh">冲锋枪准备好了。;冲锋枪在手了。</Response>
+                        <Response lang="zh-TW">衝鋒槍準備好了。;衝鋒槍在手了。</Response>
                         <Response lang="tr">SMG hazır.;SMG elimde.</Response>
                         <Response lang="ru">ПП готов.;ПП в руке.</Response>
                         <Response lang="pt">SMG pronta.;SMG na mão.</Response>
@@ -1604,6 +1712,7 @@
             <Phrase>use your pipe pistol;use pipe pistol;draw your pipe pistol;パイプピストルを使え;管銃を出せ;</Phrase>
                         <Response lang="en">Pipe pistol ready.;Got my pipe pistol out.</Response>
                         <Response lang="zh">管道手枪准备好了。;管道手枪在手了。</Response>
+                        <Response lang="zh-TW">管道手槍準備好了。;管道手槍在手了。</Response>
                         <Response lang="tr">Boru tabancası hazır.;Boru tabancası elimde.</Response>
                         <Response lang="ru">Трубчатый пистолет готов.;Трубчатый пистолет в руке.</Response>
                         <Response lang="pt">Pistola improvisada pronta.;Pistola improvisada na mão.</Response>
@@ -1623,6 +1732,7 @@
             <Phrase>use your pipe shotgun;use pipe shotgun;draw your pipe shotgun;パイプショットガンを使え;管散弾銃を出せ;</Phrase>
                         <Response lang="en">Pipe shotgun ready.;Got my pipe shotgun out.</Response>
                         <Response lang="zh">管道霰弹枪准备好了。;管道霰弹枪在手了。</Response>
+                        <Response lang="zh-TW">管道霰彈槍準備好了。;管道霰彈槍在手了。</Response>
                         <Response lang="tr">Boru tüfeği hazır.;Boru tüfeği elimde.</Response>
                         <Response lang="ru">Трубчатый дробовик готов.;Трубчатый дробовик в руке.</Response>
                         <Response lang="pt">Espingarda improvisada pronta.;Espingarda improvisada na mão.</Response>
@@ -1642,6 +1752,7 @@
             <Phrase>use your pipe rifle;use pipe rifle;draw your pipe rifle;パイプライフルを使え;管ライフルを出せ;</Phrase>
                         <Response lang="en">Pipe rifle ready.;Got my pipe rifle out.</Response>
                         <Response lang="zh">管道步枪准备好了。;管道步枪在手了。</Response>
+                        <Response lang="zh-TW">管道步槍準備好了。;管道步槍在手了。</Response>
                         <Response lang="tr">Boru karabinası hazır.;Boru karabinası elimde.</Response>
                         <Response lang="ru">Трубчатая винтовка готова.;Трубчатая винтовка в руке.</Response>
                         <Response lang="pt">Rifle improvisado pronto.;Rifle improvisado na mão.</Response>
@@ -1661,6 +1772,7 @@
             <Phrase>use your pipe machine gun;use pipe machine gun;draw your pipe machine gun;パイプ機関銃を使え;管機関銃を出せ;</Phrase>
                         <Response lang="en">Pipe machine gun ready.;Got my pipe machine gun out.</Response>
                         <Response lang="zh">管道机枪准备好了。;管道机枪在手了。</Response>
+                        <Response lang="zh-TW">管道機槍準備好了。;管道機槍在手了。</Response>
                         <Response lang="tr">Boru makineli tüfeği hazır.;Boru makineli tüfeği elimde.</Response>
                         <Response lang="ru">Трубчатый пулемёт готов.;Трубчатый пулемёт в руке.</Response>
                         <Response lang="pt">Metralhadora improvisada pronta.;Metralhadora improvisada na mão.</Response>
@@ -1680,6 +1792,7 @@
             <Phrase>use your m 60;use m 60;draw your m 60;M60を使え;M60を出せ;</Phrase>
                         <Response lang="en">M-60 ready.;Got my m-60 out.</Response>
                         <Response lang="zh">M60准备好了。;M60在手了。</Response>
+                        <Response lang="zh-TW">M60準備好了。;M60在手了。</Response>
                         <Response lang="tr">M60 hazır.;M60 elimde.</Response>
                         <Response lang="ru">M60 готов.;M60 в руке.</Response>
                         <Response lang="pt">M60 pronto.;M60 na mão.</Response>
@@ -1699,6 +1812,7 @@
             <Phrase>use your pistol;use pistol;draw your pistol;拳銃を使え;ピストルを出せ;</Phrase>
                         <Response lang="en">Pistol ready.;Got my pistol out.</Response>
                         <Response lang="zh">手枪准备好了。;手枪在手了。</Response>
+                        <Response lang="zh-TW">手槍準備好了。;手槍在手了。</Response>
                         <Response lang="tr">Tabanca hazır.;Tabanca elimde.</Response>
                         <Response lang="ru">Пистолет готов.;Пистолет в руке.</Response>
                         <Response lang="pt">Pistola pronta.;Pistola na mão.</Response>
@@ -1718,6 +1832,7 @@
             <Phrase>use your desert eagle;draw your desert eagle;use your eagle;デザートイーグルを使え;デagleを出せ;</Phrase>
                         <Response lang="en">Desert Eagle ready.;Got my Desert Eagle out.</Response>
                         <Response lang="zh">沙漠之鹰准备好了。;沙漠之鹰在手了。</Response>
+                        <Response lang="zh-TW">沙漠之鷹準備好了。;沙漠之鷹在手了。</Response>
                         <Response lang="tr">Desert Eagle hazır.;Desert Eagle elimde.</Response>
                         <Response lang="ru">Дезерт Игл готов.;Дезерт Игл в руке.</Response>
                         <Response lang="pt">Desert Eagle pronto.;Desert Eagle na mão.</Response>
@@ -1737,6 +1852,7 @@
             <Phrase>use your ak47;use ak47;use your ak;AK47を使え;AKを出せ;</Phrase>
                         <Response lang="en">AK47 ready.;Got my AK47.</Response>
                         <Response lang="zh">AK47准备好了。;AK47在手了。</Response>
+                        <Response lang="zh-TW">AK47準備好了。;AK47在手了。</Response>
                         <Response lang="tr">AK47 hazır.;AK47 elimde.</Response>
                         <Response lang="ru">АК47 готов.;АК47 в руке.</Response>
                         <Response lang="pt">AK47 pronto.;AK47 na mão.</Response>
@@ -1756,6 +1872,7 @@
             <Phrase>use your tactical assault rifle;use tactical assault rifle;grab your tactical assault rifle;突撃銃を使え;戦術ライフルを出せ;</Phrase>
                         <Response lang="en">Tactical assault rifle ready.;Got my tactical assault rifle.</Response>
                         <Response lang="zh">战术突击步枪准备好了。;突击步枪在手了。</Response>
+                        <Response lang="zh-TW">戰術突擊步槍準備好了。;突擊步槍在手了。</Response>
                         <Response lang="tr">Taktik saldırı tüfeği hazır.;Saldırı tüfeği elimde.</Response>
                         <Response lang="ru">Тактическая штурмовая винтовка готова.;Штурмовая винтовка в руке.</Response>
                         <Response lang="pt">Rifle de assalto tático pronto.;Rifle de assalto na mão.</Response>
@@ -1775,6 +1892,7 @@
             <Phrase>use your hunting rifle;use hunting rifle;grab your hunting rifle;狩猟ライフルを使え;狩り銃を出せ;</Phrase>
                         <Response lang="en">Hunting rifle ready.;Got my hunting rifle.</Response>
                         <Response lang="zh">猎用步枪准备好了。;猎用步枪在手了。</Response>
+                        <Response lang="zh-TW">獵用步槍準備好了。;獵用步槍在手了。</Response>
                         <Response lang="tr">Av tüfeği hazır.;Av tüfeği elimde.</Response>
                         <Response lang="ru">Охотничья винтовка готова.;Охотничья винтовка в руке.</Response>
                         <Response lang="pt">Carabina de caça pronta.;Carabina de caça na mão.</Response>
@@ -1794,6 +1912,7 @@
             <Phrase>use your sniper rifle;use sniper rifle;use your sniper;狙撃銃を使え;スナイパーを出せ;</Phrase>
                         <Response lang="en">Sniper rifle ready.;Got my sniper.</Response>
                         <Response lang="zh">狙击步枪准备好了。;狙击步枪在手了。</Response>
+                        <Response lang="zh-TW">狙擊步槍準備好了。;狙擊步槍在手了。</Response>
                         <Response lang="tr">Keskin nişancı tüfeği hazır.;Keskin nişancı tüfeği elimde.</Response>
                         <Response lang="ru">Снайперская винтовка готова.;Снайперская винтовка в руке.</Response>
                         <Response lang="pt">Rifle de precisão pronto.;Rifle de precisão na mão.</Response>
@@ -1813,6 +1932,7 @@
             <Phrase>use your bow;use bow;grab your bow;弓を使え;弓を出せ;</Phrase>
                         <Response lang="en">Bow ready.;Got my bow.</Response>
                         <Response lang="zh">弓准备好了。;弓在手了。</Response>
+                        <Response lang="zh-TW">弓準備好了。;弓在手了。</Response>
                         <Response lang="tr">Yay hazır.;Yay elimde.</Response>
                         <Response lang="ru">Лук готов.;Лук в руке.</Response>
                         <Response lang="pt">Arco pronto.;Arco na mão.</Response>
@@ -1832,6 +1952,7 @@
             <Phrase>use your crossbow;use crossbow;grab your crossbow;クロスボウを使え;十字弓を出せ;</Phrase>
                         <Response lang="en">Crossbow ready.;Got my crossbow.</Response>
                         <Response lang="zh">弩准备好了。;弩在手了。</Response>
+                        <Response lang="zh-TW">弩準備好了。;弩在手了。</Response>
                         <Response lang="tr">Arbalet hazır.;Arbalet elimde.</Response>
                         <Response lang="ru">Арбалет готов.;Арбалет в руке.</Response>
                         <Response lang="pt">Besta pronta.;Besta na mão.</Response>
@@ -1851,6 +1972,7 @@
             <Phrase>use your pump action shotgun;use pump action shotgun;draw your pump action shotgun;use your pump;ポンプアクションを使え;ポンプショットガンを出せ;</Phrase>
                         <Response lang="en">Pump action shotgun ready.;Got my pump action shotgun.</Response>
                         <Response lang="zh">泵动霰弹枪准备好了。;泵动霰弹枪在手了。</Response>
+                        <Response lang="zh-TW">泵動霰彈槍準備好了。;泵動霰彈槍在手了。</Response>
                         <Response lang="tr">Pompalı tüfek hazır.;Pompalı tüfek elimde.</Response>
                         <Response lang="ru">Помповый дробовик готов.;Помповый дробовик в руке.</Response>
                         <Response lang="pt">Espingarda de bombear pronta.;Espingarda de bombear na mão.</Response>
@@ -1870,6 +1992,7 @@
             <Phrase>use your auto shotgun;use auto shotgun;オートショットガンを使え;自動散弾銃を出せ;</Phrase>
                         <Response lang="en">Auto shotgun ready.;Got my auto shotgun.</Response>
                         <Response lang="zh">全自动霰弹枪准备好了。;全自动霰弹枪在手了。</Response>
+                        <Response lang="zh-TW">全自動霰彈槍準備好了。;全自動霰彈槍在手了。</Response>
                         <Response lang="tr">Otomatik pompalı tüfek hazır.;Otomatik pompalı tüfek elimde.</Response>
                         <Response lang="ru">Автоматический дробовик готов.;Автоматический дробовик в руке.</Response>
                         <Response lang="pt">Escopeta automática pronta.;Escopeta automática na mão.</Response>
@@ -1889,6 +2012,7 @@
             <Phrase>use your rocket launcher;use rocket launcher;use your rocket;ロケットランチャーを使え;ロケットを出せ;</Phrase>
                         <Response lang="en">Rocket launcher ready.;Got my rocket launcher.</Response>
                         <Response lang="zh">火箭筒准备好了。;火箭筒在手了。</Response>
+                        <Response lang="zh-TW">火箭筒準備好了。;火箭筒在手了。</Response>
                         <Response lang="tr">Roket fırlatıcı hazır.;Roket fırlatıcı elimde.</Response>
                         <Response lang="ru">Ракетница готова.;Ракетница в руке.</Response>
                         <Response lang="pt">Lançador de foguetes pronto.;Lançador de foguetes na mão.</Response>
@@ -1910,6 +2034,7 @@
             <Phrase>use your bone knife;use bone knife;grab your bone knife;ボーンナイフを使え;用骨刀;</Phrase>
                         <Response lang="en">Bone knife ready.;Got my bone knife.</Response>
                         <Response lang="zh">骨刀准备好了。;骨刀在手了。</Response>
+                        <Response lang="zh-TW">骨刀準備好了。;骨刀在手了。</Response>
                         <Response lang="tr">Kemik biçagi hazir.;Kemik biçağım elimde.</Response>
                         <Response lang="ru">Костяной нож готов.;Костяной нож в руке.</Response>
                         <Response lang="pt">Faca de osso pronta.;Faca de osso na mao.</Response>
@@ -1929,6 +2054,7 @@
             <Phrase>use your steel club;use steel club;grab your steel club;スティールクラブを使え;用钢棍;</Phrase>
                         <Response lang="en">Steel club ready.;Got my steel club.</Response>
                         <Response lang="zh">钢棍准备好了。;钢棍在手了。</Response>
+                        <Response lang="zh-TW">鋼棍準備好了。;鋼棍在手了。</Response>
                         <Response lang="tr">Celik sopa hazir.;Celik sopam elimde.</Response>
                         <Response lang="ru">Стальная дубина готова.;Стальная дубина в руке.</Response>
                         <Response lang="pt">Porrete de aco pronto.;Porrete de aco na mao.</Response>
@@ -1948,6 +2074,7 @@
             <Phrase>use your pipe baton;use pipe baton;grab your pipe baton;パイプバトンを使え;用铁管警棍;</Phrase>
                         <Response lang="en">Pipe baton ready.;Got my pipe baton.</Response>
                         <Response lang="zh">铁管警棍准备好了。;铁管警棍在手了。</Response>
+                        <Response lang="zh-TW">鐵管警棍準備好了。;鐵管警棍在手了。</Response>
                         <Response lang="tr">Boru cop hazir.;Boru cop elimde.</Response>
                         <Response lang="ru">Дубинка из трубы готова.;Дубинка из трубы в руке.</Response>
                         <Response lang="pt">Cassetete de cano pronto.;Cassetete de cano na mao.</Response>
@@ -1967,6 +2094,7 @@
             <Phrase>use your stun baton;use stun baton;grab your stun baton;電撃バトンを使え;用电警棍;</Phrase>
                         <Response lang="en">Stun baton ready.;Got my stun baton.</Response>
                         <Response lang="zh">电警棍准备好了。;电警棍在手了。</Response>
+                        <Response lang="zh-TW">電擊棒準備好了。;電擊棒在手了。</Response>
                         <Response lang="tr">Sok cop hazir.;Sok cop elimde.</Response>
                         <Response lang="ru">Ударник готова.;Ударник в руке.</Response>
                         <Response lang="pt">Cassetete eletrico pronto.;Cassetete eletrico na mao.</Response>
@@ -1986,6 +2114,7 @@
             <Phrase>use your leather knuckles;use leather knuckles;grab your leather knuckles;レザーナックルを使え;用皮制指虎;</Phrase>
                         <Response lang="en">Leather knuckles ready.;Got my leather knuckles.</Response>
                         <Response lang="zh">皮制指虎准备好了。;皮制指虎在手了。</Response>
+                        <Response lang="zh-TW">皮製指虎準備好了。;皮製指虎在手了。</Response>
                         <Response lang="tr">Deri bilekligi hazir.;Deri bilekligim elimde.</Response>
                         <Response lang="ru">Костыки из кожи готовы.;Костыки из кожи в руке.</Response>
                         <Response lang="pt">Fivela de couro pronta.;Fivela de couro na mao.</Response>
@@ -2005,6 +2134,7 @@
             <Phrase>use your iron knuckles;use iron knuckles;grab your iron knuckles;アイアンナックルを使え;用铁制指虎;</Phrase>
                         <Response lang="en">Iron knuckles ready.;Got my iron knuckles.</Response>
                         <Response lang="zh">铁制指虎准备好了。;铁制指虎在手了。</Response>
+                        <Response lang="zh-TW">鐵製指虎準備好了。;鐵製指虎在手了。</Response>
                         <Response lang="tr">Demir bilekligi hazir.;Demir bilekligim elimde.</Response>
                         <Response lang="ru">Железные костыки готовы.;Железные костыки в руке.</Response>
                         <Response lang="pt">Fivela de ferro pronta.;Fivela de ferro na mao.</Response>
@@ -2024,6 +2154,7 @@
             <Phrase>use your steel knuckles;use steel knuckles;grab your steel knuckles;スチールナックルを使え;用钢制指虎;</Phrase>
                         <Response lang="en">Steel knuckles ready.;Got my steel knuckles.</Response>
                         <Response lang="zh">钢制指虎准备好了。;钢制指虎在手了。</Response>
+                        <Response lang="zh-TW">鋼製指虎準備好了。;鋼製指虎在手了。</Response>
                         <Response lang="tr">Celik bilekligi hazir.;Celik bilekligim elimde.</Response>
                         <Response lang="ru">Стальные костыки готовы.;Стальные костыки в руке.</Response>
                         <Response lang="pt">Fivela de aco pronta.;Fivela de aco na mao.</Response>
@@ -2043,6 +2174,7 @@
             <Phrase>use your steel axe;use steel axe;grab your steel axe;スチールアックスを使え;用钢斧;</Phrase>
                         <Response lang="en">Steel axe ready.;Got my steel axe.</Response>
                         <Response lang="zh">钢斧准备好了。;钢斧在手了。</Response>
+                        <Response lang="zh-TW">鋼斧準備好了。;鋼斧在手了。</Response>
                         <Response lang="tr">Celik balta hazir.;Celik baltam elimde.</Response>
                         <Response lang="ru">Стальный топор готов.;Стальный топор в руке.</Response>
                         <Response lang="pt">Machado de aco pronto.;Machado de aco na mao.</Response>
@@ -2062,6 +2194,7 @@
             <Phrase>use your chainsaw;use chainsaw;grab your chainsaw;チェンソを使え;用电锯;</Phrase>
                         <Response lang="en">Chainsaw ready.;Got my chainsaw.</Response>
                         <Response lang="zh">电锯准备好了。;电锯在手了。</Response>
+                        <Response lang="zh-TW">電鋸準備好了。;電鋸在手了。</Response>
                         <Response lang="tr">Motorlu testere hazir.;Motorlu testere elimde.</Response>
                         <Response lang="ru">Бензопила готова.;Бензопила в руке.</Response>
                         <Response lang="pt">Serra eletrica pronta.;Serra eletrica na mao.</Response>
@@ -2081,6 +2214,7 @@
             <Phrase>use your stone sledgehammer;use stone sledgehammer;grab your stone sledgehammer;ストーンマレットを使え;用石锤;</Phrase>
                         <Response lang="en">Stone sledgehammer ready.;Got my stone sledgehammer.</Response>
                         <Response lang="zh">石锤准备好了。;石锤在手了。</Response>
+                        <Response lang="zh-TW">石錘準備好了。;石錘在手了。</Response>
                         <Response lang="tr">Tas cekici hazir.;Tas cekici elimde.</Response>
                         <Response lang="ru">Каменная кувалда готова.;Каменная кувалда в руке.</Response>
                         <Response lang="pt">Maca de pedra pronta.;Maca de pedra na mao.</Response>
@@ -2100,6 +2234,7 @@
             <Phrase>use your iron sledgehammer;use iron sledgehammer;grab your iron sledgehammer;アイアンマレットを使え;用铁锤;</Phrase>
                         <Response lang="en">Iron sledgehammer ready.;Got my iron sledgehammer.</Response>
                         <Response lang="zh">铁锤准备好了。;铁锤在手了。</Response>
+                        <Response lang="zh-TW">鐵錘準備好了。;鐵錘在手了。</Response>
                         <Response lang="tr">Demir cekici hazir.;Demir cekici elimde.</Response>
                         <Response lang="ru">Железная кувалда готова.;Железная кувалда в руке.</Response>
                         <Response lang="pt">Maca de ferro pronta.;Maca de ferro na mao.</Response>
@@ -2119,6 +2254,7 @@
             <Phrase>use your steel sledgehammer;use steel sledgehammer;grab your steel sledgehammer;スチールマレットを使え;用钢锤;</Phrase>
                         <Response lang="en">Steel sledgehammer ready.;Got my steel sledgehammer.</Response>
                         <Response lang="zh">钢锤准备好了。;钢锤在手了。</Response>
+                        <Response lang="zh-TW">鋼錘準備好了。;鋼錘在手了。</Response>
                         <Response lang="tr">Celik cekici hazir.;Celik cekici elimde.</Response>
                         <Response lang="ru">Стальная кувалда готова.;Стальная кувалда в руке.</Response>
                         <Response lang="pt">Maca de aco pronta.;Maca de aco na mao.</Response>
@@ -2138,6 +2274,7 @@
             <Phrase>use your stone spear;use stone spear;grab your stone spear;ストンスピアを使え;用石矛;</Phrase>
                         <Response lang="en">Stone spear ready.;Got my stone spear.</Response>
                         <Response lang="zh">石矛准备好了。;石矛在手了。</Response>
+                        <Response lang="zh-TW">石矛準備好了。;石矛在手了。</Response>
                         <Response lang="tr">Tas mizrak hazir.;Tas mizrak elimde.</Response>
                         <Response lang="ru">Каменное копьё готово.;Каменное копьё в руке.</Response>
                         <Response lang="pt">Lanca de pedra pronta.;Lanca de pedra na mao.</Response>
@@ -2157,6 +2294,7 @@
             <Phrase>use your steel spear;use steel spear;grab your steel spear;スティールスピアを使え;用钢矛;</Phrase>
                         <Response lang="en">Steel spear ready.;Got my steel spear.</Response>
                         <Response lang="zh">钢矛准备好了。;钢矛在手了。</Response>
+                        <Response lang="zh-TW">鋼矛準備好了。;鋼矛在手了。</Response>
                         <Response lang="tr">Celik mizrak hazir.;Celik mizrak elimde.</Response>
                         <Response lang="ru">Стальное копьё готово.;Стальное копьё в руке.</Response>
                         <Response lang="pt">Lanca de aco pronta.;Lanca de aco na mao.</Response>
@@ -2176,6 +2314,7 @@
             <Phrase>use your magnum;use magnum;grab your magnum;マグナムを使え;用马格南;</Phrase>
                         <Response lang="en">Magnum ready.;Got my magnum.</Response>
                         <Response lang="zh">马格南准备好了。;马格南在手了。</Response>
+                        <Response lang="zh-TW">麥格農準備好了。;麥格農在手了。</Response>
                         <Response lang="tr">Magnum hazir.;Magnum elimde.</Response>
                         <Response lang="ru">Магнум готов.;Магнум в руке.</Response>
                         <Response lang="pt">Magnum pronta.;Magnum na mao.</Response>
@@ -2195,6 +2334,7 @@
             <Phrase>use your lever action rifle;use lever action rifle;grab your lever action rifle;レバーアクション銃を使え;用杠杆步枪;</Phrase>
                         <Response lang="en">Lever action rifle ready.;Got my lever action rifle.</Response>
                         <Response lang="zh">杠杆步枪准备好了。;杠杆步枪在手了。</Response>
+                        <Response lang="zh-TW">槓桿步槍準備好了。;槓桿步槍在手了。</Response>
                         <Response lang="tr">Kollarli tufek hazir.;Kollarli tufek elimde.</Response>
                         <Response lang="ru">Карабин с рычажным затвором готов.;Карабин с рычажным затвором в руке.</Response>
                         <Response lang="pt">Rifle de alavanca pronto.;Rifle de alavanca na mao.</Response>
@@ -2214,6 +2354,7 @@
             <Phrase>use your double barrel;use double barrel;grab your double barrel;ダブルバレルを使え;用双管猎枪;</Phrase>
                         <Response lang="en">Double barrel ready.;Got my double barrel.</Response>
                         <Response lang="zh">双管猎枪准备好了。;双管猎枪在手了。</Response>
+                        <Response lang="zh-TW">雙管獵槍準備好了。;雙管獵槍在手了。</Response>
                         <Response lang="tr">Cifte namlu hazir.;Cifte namlu elimde.</Response>
                         <Response lang="ru">Двустволка готова.;Двустволка в руке.</Response>
                         <Response lang="pt">Escopeta dupla pronta.;Escopeta dupla na mao.</Response>
@@ -2233,6 +2374,7 @@
             <Phrase>use your primitive bow;use primitive bow;grab your primitive bow;素朴な弓を使え;用原始弓;</Phrase>
                         <Response lang="en">Primitive bow ready.;Got my primitive bow.</Response>
                         <Response lang="zh">原始弓准备好了。;原始弓在手了。</Response>
+                        <Response lang="zh-TW">原始弓準備好了。;原始弓在手了。</Response>
                         <Response lang="tr">Ilkel yay hazir.;Ilkel yay elimde.</Response>
                         <Response lang="ru">Примитивный лук готов.;Примитивный лук в руке.</Response>
                         <Response lang="pt">Arco primitivo pronto.;Arco primitivo na mao.</Response>
@@ -2252,6 +2394,7 @@
             <Phrase>use your compound bow;use compound bow;grab your compound bow;コンパウンドボウを使え;用复合弓;</Phrase>
                         <Response lang="en">Compound bow ready.;Got my compound bow.</Response>
                         <Response lang="zh">复合弓准备好了。;复合弓在手了。</Response>
+                        <Response lang="zh-TW">複合弓準備好了。;複合弓在手了。</Response>
                         <Response lang="tr">Bilesik yay hazir.;Bilesik yay elimde.</Response>
                         <Response lang="ru">Блочный лук готов.;Блочный лук в руке.</Response>
                         <Response lang="pt">Arco composto pronto.;Arco composto na mao.</Response>
@@ -2271,6 +2414,7 @@
             <Phrase>use your compound crossbow;use compound crossbow;grab your compound crossbow;コンパウンドクロスボウを使え;用复合弩;</Phrase>
                         <Response lang="en">Compound crossbow ready.;Got my compound crossbow.</Response>
                         <Response lang="zh">复合弩准备好了。;复合弩在手了。</Response>
+                        <Response lang="zh-TW">複合弩準備好了。;複合弩在手了。</Response>
                         <Response lang="tr">Bilesik yay oku hazir.;Bilesik yay oku elimde.</Response>
                         <Response lang="ru">Блочный арбалет готов.;Блочный арбалет в руке.</Response>
                         <Response lang="pt">Besta composta pronta.;Besta composta na mao.</Response>
@@ -2293,6 +2437,7 @@
             <Phrase>use your gun;use gun;draw your gun;銃を使え;銃を出せ;</Phrase>
                         <Response lang="en">Gun ready.;Got my gun.</Response>
                         <Response lang="zh">枪准备好了。;枪在手了。</Response>
+                        <Response lang="zh-TW">槍準備好了。;槍在手了。</Response>
                         <Response lang="tr">Silah hazır.;Silah elimde.</Response>
                         <Response lang="ru">Оружие готово.;Оружие в руке.</Response>
                         <Response lang="pt">Arma pronta.;Arma na mão.</Response>
@@ -2311,6 +2456,7 @@
             <Phrase>use your rifle;use rifle;draw your rifle;ライフルを使え;ライフルを出せ;</Phrase>
                         <Response lang="en">Rifle ready.;Got my rifle.</Response>
                         <Response lang="zh">步枪准备好了。;步枪在手了。</Response>
+                        <Response lang="zh-TW">步槍準備好了。;步槍在手了。</Response>
                         <Response lang="tr">Tüfek hazır.;Tüfek elimde.</Response>
                         <Response lang="ru">Винтовка готова.;Винтовка в руке.</Response>
                         <Response lang="pt">Rifle pronta.;Rifle na mão.</Response>
@@ -2329,6 +2475,7 @@
             <Phrase>use your shotgun;use shotgun;draw your shotgun;ショットガンを使え;散弾銃を出せ;</Phrase>
                         <Response lang="en">Shotgun ready.;Got my shotgun.</Response>
                         <Response lang="zh">霰弹枪准备好了。;霰弹枪在手了。</Response>
+                        <Response lang="zh-TW">霰彈槍準備好了。;霰彈槍在手了。</Response>
                         <Response lang="tr">Pompalı hazır.;Pompalı elimde.</Response>
                         <Response lang="ru">Дробовик готов.;Дробовик в руке.</Response>
                         <Response lang="pt">Escopeta pronta.;Escopeta na mão.</Response>
@@ -2347,6 +2494,7 @@
             <Phrase>use your machine gun;use machine gun;draw your machine gun;機関銃を使え;機関銃を出せ;</Phrase>
                         <Response lang="en">Machine gun ready.;Got my machine gun.</Response>
                         <Response lang="zh">机枪准备好了。;机枪在手了。</Response>
+                        <Response lang="zh-TW">機槍準備好了。;機槍在手了。</Response>
                         <Response lang="tr">Makinelik hazır.;Makinelik elimde.</Response>
                         <Response lang="ru">Пулемёт готов.;Пулемёт в руке.</Response>
                         <Response lang="pt">Metralhadora pronta.;Metralhadora na mão.</Response>
@@ -2365,6 +2513,7 @@
             <Phrase>use your melee weapon;use melee weapon;switch to melee;近接武器を使え;近接武器を出せ;</Phrase>
                         <Response lang="en">Melee ready.;Got my melee weapon.</Response>
                         <Response lang="zh">近战武器准备好了。;近战武器在手了。</Response>
+                        <Response lang="zh-TW">近戰武器準備好了。;近戰武器在手了。</Response>
                         <Response lang="tr">Yakın dövüş silahı hazır.;Yakın dövüş silahı elimde.</Response>
                         <Response lang="ru">Ближний бой готов.;Оружие в руке.</Response>
                         <Response lang="pt">Arma de corpo a corpo pronta.;Arma de corpo a corpo na mão.</Response>
@@ -2383,6 +2532,7 @@
             <Phrase>use your blade;use blade;draw your blade;刃物を使え;刃物を出せ;</Phrase>
                         <Response lang="en">Blade ready.;Got my blade out.</Response>
                         <Response lang="zh">刃物准备好了。;刃物在手了。</Response>
+                        <Response lang="zh-TW">刀刃準備好了。;刀刃在手了。</Response>
                         <Response lang="tr">Bıçak hazır.;Bıçak elimde.</Response>
                         <Response lang="ru">Клинок готов.;Клинок в руке.</Response>
                         <Response lang="pt">Lâmina pronta.;Lâmina na mão.</Response>
@@ -2403,6 +2553,7 @@
             <Aliases>hungry;food;お腹;onaka;食べ物;tabemono;share food;分けて;共有;</Aliases>
                         <Response lang="en">Here, eat up. You look like you could use it.;Take this, you need it more than me.</Response>
                         <Response lang="zh">拿去，吃点吧。看起来你需要。;拿着，你比我更需要。</Response>
+                        <Response lang="zh-TW">拿去，吃點吧。看起來你需要。;拿著，你比我更需要。</Response>
                         <Response lang="tr">Al, ye. Lazım gibi görünüyor.;Bunu al, sana benden daha lazım.</Response>
                         <Response lang="ru">Держи, поешь. Вижу, тебе нужно.;Возьми это, тебе нужнее.</Response>
                         <Response lang="pt">Toma, come. Parece que você precisa.;Pega isso, você precisa mais do que eu.</Response>
@@ -2423,6 +2574,7 @@
             <Aliases>thirsty;water;drink;喉;nodo;水;mizu;</Aliases>
                         <Response lang="en">Thirsty? Take this — it's all I've got!;Here, drink up.</Response>
                         <Response lang="zh">渴了？拿去，这是我全部的了！;喏，喝吧。</Response>
+                        <Response lang="zh-TW">渴了？拿去，這是我僅剩的了！;來，喝吧。</Response>
                         <Response lang="tr">Susadın mı? Al, sahip olduğum bu kadar!;Buyur, iç.</Response>
                         <Response lang="ru">Хочешь пить? Держи, это всё что у меня есть!;На, пей.</Response>
                         <Response lang="pt">Com sede? Toma, é tudo que tenho!;Aqui, bebe.</Response>
@@ -2446,6 +2598,7 @@
             <Aliases>axe;斧;</Aliases>
                         <Response lang="en">Take this. You'll need it out there.;Here, this axe is sturdy.</Response>
                         <Response lang="zh">拿着这个。在外面会用得上。;喏，这把斧头挺结实的。</Response>
+                        <Response lang="zh-TW">拿著這個。在外面用得上。;來，這把斧頭挺結實的。</Response>
                         <Response lang="tr">Bunu al. Dışarıda işe yarar.;Buyur, bu balta sağlam.</Response>
                         <Response lang="ru">Возьми это. Пригодится снаружи.;На, этот топор крепкий.</Response>
                         <Response lang="pt">Pega isso. Vai precisar lá fora.;Aqui, esse machado é resistente.</Response>
@@ -2466,6 +2619,7 @@
             <Aliases>ammo;bullets;弾薬;弾;</Aliases>
                         <Response lang="en">Here. Keep it close — the dead don't stop coming.;Take it, you'll need it.</Response>
                         <Response lang="zh">拿去。放身边，死人停不下来的。;拿吧，会用得上的。</Response>
+                        <Response lang="zh-TW">拿去。帶在身邊，死人可不會停下來。;拿吧，用得上的。</Response>
                         <Response lang="tr">Al. Yanında tut, ölüler durmuyor.;Al, işe yarar.</Response>
                         <Response lang="ru">Держи. Не выпускай из рук, мертвецы не останавливаются.;Возьми, пригодится.</Response>
                         <Response lang="pt">Toma. Deixa à mão, os mortos não param.;Pega, vai precisar.</Response>
@@ -2486,6 +2640,7 @@
             <Aliases>weapon;gun;武器;</Aliases>
                         <Response lang="en">Be careful with it. Ammo's scarce.;Here, stay sharp.</Response>
                         <Response lang="zh">小心用。弹药不多了。;喏，保持警惕。</Response>
+                        <Response lang="zh-TW">省著用。彈藥不多了。;來，保持警覺。</Response>
                         <Response lang="tr">Dikkatli kullan. Mermi kıt.;Buyur, tetikte ol.</Response>
                         <Response lang="ru">Осторожно с этим. Патроны на счету.;На, будь начеку.</Response>
                         <Response lang="pt">Cuidado com isso. Munição é escassa.;Aqui, fica alerta.</Response>
@@ -2516,6 +2671,7 @@
             <Aliases>heal;hurt;bandage;治療;chiryo;手当;teate;</Aliases>
                         <Response lang="en">Here, apply these. You'll be back on your feet soon.;Take this, it'll help.</Response>
                         <Response lang="zh">拿去，敷上。很快就会好的。;拿着，有用的。</Response>
+                        <Response lang="zh-TW">拿去，敷上。很快就會好的。;拿著，用得到的。</Response>
                         <Response lang="tr">Al, sür. Kısa sürede ayağa kalkarsın.;Bunu al, yardımcı olur.</Response>
                         <Response lang="ru">Держи, намажь. Скоро встанешь на ноги.;Возьми, поможет.</Response>
                         <Response lang="pt">Toma, aplica isso. Logo você vai estar de pé.;Pega isso, vai ajudar.</Response>
@@ -2539,6 +2695,7 @@
             <Aliases>trade;shop;buy;sell;wares;取引;torihiki;トレード;torēdo;</Aliases>
                         <Response lang="en">Take a look at my wares.;Here, have a look at what I've got.;Go ahead, take a look.;Let me show you what I've been carrying.;Sure, let's see what we can work with.;Of course, take your time.</Response>
                         <Response lang="zh">看看我的货。;喏，看看我有什么。;随便看。;让我给你看看我有什么。;当然，看看能怎么合作。;当然，慢慢来。</Response>
+                        <Response lang="zh-TW">看看我的貨。;來，看看我有什麼。;隨便看。;讓我給你看看我有什麼。;當然，看看能怎麼合作。;當然，慢慢來。</Response>
                         <Response lang="tr">Mallarıma bir bak.;Buyur, neler var gör.;Bak bakalım.;Neler taşıdığımı göstereyim.;Tabii, ne yapabileceğimize bakalım.;Tabii, acele etme.</Response>
                         <Response lang="ru">Взгляни на мой товар.;Держи, смотри что есть.;Смотри, не стесняйся.;Дай покажу, что у меня.;Конечно, посмотрим что можно сделать.;Конечно, не торопись.</Response>
                         <Response lang="pt">Dá uma olhada na minha mercadoria.;Aqui, vê o que eu tenho.;Pode olhar.;Deixa eu te mostrar o que trago.;Claro, vamos ver o que dá pra fazer.;Claro, pode ficar à vontade.</Response>
@@ -2559,6 +2716,7 @@
             <Aliases>backpack;gear;bag;inventory;what do you have;バックパック;bakkupakku;インベントリ;inventori;</Aliases>
                         <Response lang="en">Take a look. Let me know if you need anything.;Here, have a look at what I've got.;Go ahead, take a look.;Let me show you what I've been carrying.;Sure, let's see what we can work with.;Of course, take your time.</Response>
                         <Response lang="zh">看看吧。需要什么就说。;喏，看看我有什么。;随便看。;让我给你看看我有什么。;当然，看看能怎么合作。;当然，慢慢来。</Response>
+                        <Response lang="zh-TW">看看吧。需要什麼就說。;來，看看我有什麼。;隨便看。;讓我給你看看我有什麼。;當然，看看能怎麼合作。;當然，慢慢來。</Response>
                         <Response lang="tr">Bak bakalım. Bir şeye ihtiyacın olursa söyle.;Buyur, neler var gör.;Bak bakalım.;Neler taşıdığımı göstereyim.;Tabii, ne yapabileceğimize bakalım.;Tabii, acele etme.</Response>
                         <Response lang="ru">Смотри. Скажи, если что нужно.;Держи, смотри что есть.;Смотри, не стесняйся.;Дай покажу, что у меня.;Конечно, посмотрим что можно сделать.;Конечно, не торопись.</Response>
                         <Response lang="pt">Olha aí. Me fala se precisar de algo.;Aqui, vê o que eu tenho.;Pode olhar.;Deixa eu te mostrar o que trago.;Claro, vamos ver o que dá pra fazer.;Claro, pode ficar à vontade.</Response>
@@ -2579,6 +2737,7 @@
             <Phrase>use armor piercing;load armor piercing;switch to armor piercing;use armor piercing rounds;use ap rounds;use ap ammo;load ap rounds;</Phrase>
             <Response lang="en">Armor piercing.;Loading AP.</Response>
             <Response lang="zh">穿甲弹。;装穿甲弹。</Response>
+            <Response lang="zh-TW">穿甲彈。;裝穿甲彈。</Response>
             <Response lang="tr">Zırh delici.;Zırh delici takıyorum.</Response>
             <Response lang="ru">Бронебойные.;Заряжаю бронебойные.</Response>
             <Response lang="pt">Perfurante.;Carregando perfurante.</Response>
@@ -2596,6 +2755,7 @@
             <Phrase>use hollow points;load hollow points;switch to hollow points;use hollow point rounds;use hp rounds;use hp ammo;</Phrase>
             <Response lang="en">Hollow points.;Loading hollow points.</Response>
             <Response lang="zh">空尖弹。;装空尖弹。</Response>
+            <Response lang="zh-TW">空尖彈。;裝空尖彈。</Response>
             <Response lang="tr">Oyuk uçlu.;Oyuk uçlu takıyorum.</Response>
             <Response lang="ru">Экспансивные.;Заряжаю экспансивные.</Response>
             <Response lang="pt">Ponta oca.;Carregando ponta oca.</Response>
@@ -2613,6 +2773,7 @@
             <Phrase>use standard ammo;use regular ammo;use normal ammo;use standard rounds;use ball ammo;switch to standard ammo;load standard ammo;</Phrase>
             <Response lang="en">Standard rounds.;Back to standard.</Response>
             <Response lang="zh">普通弹。;换回普通弹。</Response>
+            <Response lang="zh-TW">普通彈。;換回普通彈。</Response>
             <Response lang="tr">Standart mermi.;Standarda dönüyorum.</Response>
             <Response lang="ru">Обычные патроны.;Возвращаюсь к обычным.</Response>
             <Response lang="pt">Munição comum.;Voltando à comum.</Response>
@@ -2630,6 +2791,7 @@
             <Phrase>use slugs;load slugs;switch to slugs;use slug rounds;use shotgun slugs;</Phrase>
             <Response lang="en">Slugs.;Loading slugs.</Response>
             <Response lang="zh">独头弹。;装独头弹。</Response>
+            <Response lang="zh-TW">獨頭彈。;裝獨頭彈。</Response>
             <Response lang="tr">Tek kurşun.;Tek kurşun takıyorum.</Response>
             <Response lang="ru">Пулевые.;Заряжаю пулевые.</Response>
             <Response lang="pt">Balotes.;Carregando balotes.</Response>
@@ -2647,6 +2809,7 @@
             <Phrase>use breaching slugs;load breaching slugs;use breaching rounds;switch to breaching slugs;</Phrase>
             <Response lang="en">Breaching slugs.;Loading breaching slugs.</Response>
             <Response lang="zh">破门弹。;装破门弹。</Response>
+            <Response lang="zh-TW">破門彈。;裝破門彈。</Response>
             <Response lang="tr">Kapı kırma mermisi.;Kapı kırma mermisi takıyorum.</Response>
             <Response lang="ru">Штурмовые пули.;Заряжаю штурмовые.</Response>
             <Response lang="pt">Munição de arrombamento.;Carregando munição de arrombamento.</Response>
@@ -2664,6 +2827,7 @@
             <Phrase>use flaming arrows;use fire arrows;load flaming arrows;use flaming bolts;use fire bolts;</Phrase>
             <Response lang="en">Flaming arrows.;Loading flaming arrows.</Response>
             <Response lang="zh">火箭矢。;装火箭矢。</Response>
+            <Response lang="zh-TW">火箭矢。;裝火箭矢。</Response>
             <Response lang="tr">Ateşli oklar.;Ateşli ok takıyorum.</Response>
             <Response lang="ru">Зажигательные стрелы.;Заряжаю зажигательные.</Response>
             <Response lang="pt">Flechas incendiárias.;Carregando incendiárias.</Response>
@@ -2681,6 +2845,7 @@
             <Phrase>use exploding arrows;use explosive arrows;load exploding arrows;use exploding bolts;use explosive bolts;</Phrase>
             <Response lang="en">Exploding arrows.;Loading explosives.</Response>
             <Response lang="zh">爆炸箭。;装爆炸箭。</Response>
+            <Response lang="zh-TW">爆炸箭。;裝爆炸箭。</Response>
             <Response lang="tr">Patlayıcı oklar.;Patlayıcı ok takıyorum.</Response>
             <Response lang="ru">Взрывные стрелы.;Заряжаю взрывные.</Response>
             <Response lang="pt">Flechas explosivas.;Carregando explosivas.</Response>
@@ -2702,6 +2867,7 @@
             <Phrase>read your books;read the book;read your book;read the books;read those books;</Phrase>
             <Response lang="en">Let me have a look.;I'll read them.</Response>
             <Response lang="zh">我看看。;我来读。</Response>
+            <Response lang="zh-TW">我看看。;我來讀。</Response>
             <Response lang="tr">Bir bakayım.;Okurum.</Response>
             <Response lang="ru">Сейчас посмотрю.;Прочитаю.</Response>
             <Response lang="pt">Deixa eu ver.;Vou ler.</Response>
@@ -2728,6 +2894,7 @@
             <Phrase>wave at me;wave to me;wave at us;wave for me;</Phrase>
             <Response lang="en">Hey there!;Hi!</Response>
             <Response lang="zh">嘿！;你好！</Response>
+            <Response lang="zh-TW">嘿！;你好！</Response>
             <Response lang="tr">Selam!;Merhaba!</Response>
             <Response lang="ru">Привет!;Эй, привет!</Response>
             <Response lang="pt">Oi!;Olá!</Response>
@@ -2745,6 +2912,7 @@
             <Phrase>salute me;salute us;do a salute;</Phrase>
             <Response lang="en">Yes, sir!;Reporting for duty.</Response>
             <Response lang="zh">是，长官！;报到！</Response>
+            <Response lang="zh-TW">是，長官！;報到！</Response>
             <Response lang="tr">Emredersiniz!;Göreve hazırım.</Response>
             <Response lang="ru">Есть!;Прибыла в ваше распоряжение.</Response>
             <Response lang="pt">Sim, senhor!;Às suas ordens.</Response>
@@ -2762,6 +2930,7 @@
             <Phrase>bump fists;bump fists with me;</Phrase>
             <Response lang="en">Respect.;Nice one.</Response>
             <Response lang="zh">敬你。;干得好。</Response>
+            <Response lang="zh-TW">敬你。;幹得好。</Response>
             <Response lang="tr">Saygılar.;Güzeldi.</Response>
             <Response lang="ru">Уважаю.;Красавчик.</Response>
             <Response lang="pt">Respeito.;Mandou bem.</Response>
@@ -2779,6 +2948,7 @@
             <Phrase>do a stretch;have a stretch;do your stretches;</Phrase>
             <Response lang="en">Good idea, I'm stiff.;Ahh, that's better.</Response>
             <Response lang="zh">好主意，我都僵了。;啊，舒服多了。</Response>
+            <Response lang="zh-TW">好主意，我全身都僵了。;啊，舒服多了。</Response>
             <Response lang="tr">İyi fikir, tutulmuşum.;Ah, şimdi daha iyi.</Response>
             <Response lang="ru">Хорошая мысль, я вся затекла.;Ах, так-то лучше.</Response>
             <Response lang="pt">Boa ideia, estou dura.;Ah, assim é melhor.</Response>
@@ -2796,6 +2966,7 @@
             <Phrase>do a warm up;do your warm up;do a warmup;do your warmup;</Phrase>
             <Response lang="en">Limbering up.;Getting the blood moving.</Response>
             <Response lang="zh">活动一下。;让血液流动起来。</Response>
+            <Response lang="zh-TW">活動一下。;讓血液流動起來。</Response>
             <Response lang="tr">Isınıyorum.;Kanımı dolaştırayım.</Response>
             <Response lang="ru">Разминаюсь.;Разгоняю кровь.</Response>
             <Response lang="pt">Me aquecendo.;Fazendo o sangue circular.</Response>
@@ -2813,6 +2984,7 @@
             <Phrase>dance for me;dance for us;do a dance;do your dance;</Phrase>
             <Response lang="en">Watch this!;Okay, just one dance.</Response>
             <Response lang="zh">看好了！;好吧，就跳一支。</Response>
+            <Response lang="zh-TW">看好了！;好吧，就跳一支。</Response>
             <Response lang="tr">İzle bakalım!;Peki, bir dans.</Response>
             <Response lang="ru">Смотри!;Ладно, один танец.</Response>
             <Response lang="pt">Olha só!;Tá bom, só uma dança.</Response>
@@ -2830,6 +3002,7 @@
             <Phrase>flip me off;flip us off;</Phrase>
             <Response lang="en">Gladly.;Here's what I think.</Response>
             <Response lang="zh">乐意之至。;这就是我的想法。</Response>
+            <Response lang="zh-TW">樂意之至。;我正有此意。</Response>
             <Response lang="tr">Memnuniyetle.;Düşündüğüm bu.</Response>
             <Response lang="ru">С удовольствием.;Вот что я думаю.</Response>
             <Response lang="pt">Com prazer.;É isso que eu acho.</Response>
@@ -2847,6 +3020,7 @@
             <Phrase>do an insult;do your insult;</Phrase>
             <Response lang="en">Hey, ugly!;Is that all you've got?</Response>
             <Response lang="zh">嘿，丑八怪！;就这点本事？</Response>
+            <Response lang="zh-TW">嘿，醜八怪！;就這點本事？</Response>
             <Response lang="tr">Hey, çirkin!;Bütün yapabildiğin bu mu?</Response>
             <Response lang="ru">Эй, урод!;И это всё?</Response>
             <Response lang="pt">Ei, feioso!;Só isso?</Response>
@@ -2864,6 +3038,7 @@
             <Phrase>do the loser;do a loser;</Phrase>
             <Response lang="en">Loser!;Total loser.</Response>
             <Response lang="zh">失败者！;彻头彻尾的失败者。</Response>
+            <Response lang="zh-TW">失敗者！;徹頭徹尾的失敗者。</Response>
             <Response lang="tr">Ezik!;Tam bir ezik.</Response>
             <Response lang="ru">Неудачник!;Полный лузер.</Response>
             <Response lang="pt">Perdedor!;Um perdedor total.</Response>
@@ -2881,6 +3056,7 @@
             <Phrase>do a threat;do your threat;</Phrase>
             <Response lang="en">Come and try it.;You don't want this.</Response>
             <Response lang="zh">有种就来。;你不会想惹我的。</Response>
+            <Response lang="zh-TW">有種就來。;你不會想惹我的。</Response>
             <Response lang="tr">Gel de dene.;Bunu istemezsin.</Response>
             <Response lang="ru">Попробуй только.;Тебе это не нужно.</Response>
             <Response lang="pt">Vem tentar.;Você não quer isso.</Response>
@@ -2908,6 +3084,7 @@
             <Aliases>engage;</Aliases>
             <Response lang="en">Weapons free.;Engaging.;On it.</Response>
             <Response lang="zh">武器放开。;开火。;执行。</Response>
+            <Response lang="zh-TW">自由開火。;開火。;執行。</Response>
             <Response lang="tr">Ateş izni var.;Savaşa giriyorum.;Tamam.</Response>
             <Response lang="ru">Стрельба разрешена.;Вхожу в бой.;Пошёл.</Response>
             <Response lang="pt">Armas livres.;Engajando.;Pode.</Response>
@@ -2925,6 +3102,7 @@
             <Phrase>cover me;defend only;normal engagement;</Phrase>
             <Response lang="en">Covering you.;Defensive only.;Understood.</Response>
             <Response lang="zh">我掩护你。;只守不攻。;明白。</Response>
+            <Response lang="zh-TW">我掩護你。;只守不攻。;明白。</Response>
             <Response lang="tr">Seni örtüyorum.;Sadece savunma.;Anlaşıldı.</Response>
             <Response lang="ru">Прикрываю тебя.;Только оборона.;Понял.</Response>
             <Response lang="pt">Cobrindo você.;Só defesa.;Entendido.</Response>
@@ -2947,6 +3125,7 @@
             <Phrase>hold fire;weapons tight;ignore them;leave it;leave them;full control;</Phrase>
             <Response lang="en">Holding fire.;Your call.;Standing down.</Response>
             <Response lang="zh">不开火。;听你的。;停手。</Response>
+            <Response lang="zh-TW">不開火。;聽你的。;停手。</Response>
             <Response lang="tr">Ateş tuttum.;Karar sende.;Duruyorum.</Response>
             <Response lang="ru">Не стреляю.;Решать тебе.;Отхожу в ожидание.</Response>
             <Response lang="pt">Segurando o gatilho.;Comando é seu.;Parado.</Response>
@@ -2964,6 +3143,7 @@
             <Phrase>disengage;break off;fall back;retreat;</Phrase>
             <Response lang="en">Breaking off.;Falling back.;Coming back.</Response>
             <Response lang="zh">脱离接敌。;撤回去。;马上回来。</Response>
+            <Response lang="zh-TW">脫離交戰。;撤回去。;馬上回來。</Response>
             <Response lang="tr">Çekiliyorum.;Geriye çekiliyorum.;Dönüyorum.</Response>
             <Response lang="ru">Отрываюсь.;Отступаю.;Возвращаюсь.</Response>
             <Response lang="pt">Desengajando.;Recuando.;Volto.</Response>
@@ -2985,6 +3165,7 @@
             <Phrase>hunting mode;hunt them;go hunting;stalk;</Phrase>
             <Response lang="en">Hunting mode.;On the hunt.;Stalking them.</Response>
             <Response lang="zh">猎杀模式。;开始狩猎。;悄悄接近。</Response>
+            <Response lang="zh-TW">獵殺模式。;開始狩獵。;悄悄接近。</Response>
             <Response lang="tr">Av modu.;Ava çıktım.;Sessizce takip ediyorum.</Response>
             <Response lang="ru">Режим охоты.;Начинаю охоту.;Тихо подкрадываюсь.</Response>
             <Response lang="pt">Modo caça.;Na caça.;Perseguindo em silêncio.</Response>
@@ -3007,6 +3188,7 @@
             <Phrase>go ranged;ranged weapons;guns up;</Phrase>
             <Response lang="en">Going ranged.;On the gun.;Switching to ranged.</Response>
             <Response lang="zh">切远程。;上枪。;切换远程武器。</Response>
+            <Response lang="zh-TW">切遠程。;換槍。;切換遠程武器。</Response>
             <Response lang="tr">Menzile geçiyorum.;Silaha geçiyorum.;Menzil silahına dönüyorum.</Response>
             <Response lang="ru">Перевожуся на дальнобой.;Беру в руки оружие.;Перевожуся на огнестрел.</Response>
             <Response lang="pt">Mudando para distância.;Pegando a arma.;Mudando para arma de fogo.</Response>
@@ -3024,6 +3206,7 @@
             <Phrase>go melee;melee weapons;blades out;</Phrase>
             <Response lang="en">Going melee.;On the blade.;Switching to melee.</Response>
             <Response lang="zh">切近战。;上刀。;切换近战武器。</Response>
+            <Response lang="zh-TW">切近戰。;換刀。;切換近戰武器。</Response>
             <Response lang="tr">Yakın dövüşe geçiyorum.;Bıçakla.;Yakın dövüşe dönüyorum.</Response>
             <Response lang="ru">Перевожуся в ближний бой.;Беру клинок.;Перевожуся на ближний бой.</Response>
             <Response lang="pt">Mudando para corpo a corpo.;Pegando a faca.;Mudando para corpo a corpo.</Response>
@@ -3046,6 +3229,7 @@
             <Aliases>hunting;狩猟;kariryuu;ハンティング;hantingu;</Aliases>
                         <Response lang="en">Switched to hunting mode. We'll attack on our own.;Hunting mode active. We'll engage freely.;Understood, hunting mode.</Response>
                         <Response lang="zh">猎杀模式激活。我们自己判断攻击。;猎杀模式开启。自由交战。;明白，猎杀模式。</Response>
+                        <Response lang="zh-TW">獵殺模式啟動。我們自行判斷攻擊。;獵殺模式開啟。自由交戰。;明白，獵殺模式。</Response>
                         <Response lang="tr">Av modu aktif. Kendi inisiyatifimizle saldırıyoruz.;Av modu açık. Özgürce çatışıyoruz.;Anlaşıldı, av modu.</Response>
                         <Response lang="ru">Режим охоты активирован. Атакуем сами.;Режим охоты включён. Бьёмся вольно.;Понял, режим охоты.</Response>
                         <Response lang="pt">Modo caça ativado. Atacamos por conta própria.;Modo caça ativo. Combatemos livremente.;Entendido, modo caça.</Response>
@@ -3065,6 +3249,7 @@
             <Phrase>threat control mode;use threat control;switch to threat control;脅威制御モード;</Phrase>
                         <Response lang="en">Threat control mode. We'll only engage when you're in a fight.;Understood, threat control active.;Threat control mode set.</Response>
                         <Response lang="zh">威胁控制模式。只在你战斗时介入。;明白，威胁控制激活。;威胁控制模式已设置。</Response>
+                        <Response lang="zh-TW">威脅控制模式。只在你戰鬥時介入。;明白，威脅控制啟動。;威脅控制模式已設定。</Response>
                         <Response lang="tr">Tehdit kontrolü modu. Sadece sen savaşırken müdahale ediyoruz.;Anlaşıldı, tehdit kontrolü aktif.;Tehdit kontrolü modu ayarlandı.</Response>
                         <Response lang="ru">Контроль угроз. Вступаем только если ты в бою.;Понял, контроль угроз включён.;Режим контроля угроз установлен.</Response>
                         <Response lang="pt">Controle de ameaças. Só atuamos se você estiver em combate.;Entendido, controle de ameaças ativo.;Modo controle de ameaças definido.</Response>
@@ -3085,6 +3270,7 @@
             <Aliases>full control;完全制御;kanzen;フルコントロール;furu;</Aliases>
                         <Response lang="en">Full control mode. We won't attack unless you tell us to.;Understood, full control active.;Full control mode set.</Response>
                         <Response lang="zh">完全控制模式。不发命令不攻击。;明白，完全控制激活。;完全控制模式已设置。</Response>
+                        <Response lang="zh-TW">完全控制模式。沒下令就不攻擊。;明白，完全控制啟動。;完全控制模式已設定。</Response>
                         <Response lang="tr">Tam kontrol modu. Sadece senin emrinle saldırıyoruz.;Anlaşıldı, tam kontrol aktif.;Tam kontrol modu ayarlandı.</Response>
                         <Response lang="ru">Полный контроль. Атакуем только по команде.;Понял, полный контроль включён.;Режим полного контроля установлен.</Response>
                         <Response lang="pt">Controle total. Só atacamos sob sua ordem.;Entendido, controle total ativo.;Modo controle total definido.</Response>
@@ -3107,6 +3293,7 @@
             <Aliases>gift;</Aliases>
                         <Response lang="en">Really? That's too kind.;You didn't have to, but I'll take it.</Response>
                         <Response lang="zh">真的吗？太客气了。;不用这样，但我收下了。</Response>
+                        <Response lang="zh-TW">真的嗎？太客氣了。;不用這樣啦，但我收下了。</Response>
                         <Response lang="tr">Gerçekten mi? Çok naziksin.;Zoruna gitme, ama alırım.</Response>
                         <Response lang="ru">Правда? Как мило с твоей стороны.;Не стоило, но я возьму.</Response>
                         <Response lang="pt">Sério? Você é muito gentil.;Não precisava, mas aceito.</Response>

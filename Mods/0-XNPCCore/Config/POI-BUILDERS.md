@@ -1,11 +1,11 @@
-# Bandits in your POIs: a guide for POI builders (NPCCore 3.4.06)
+# Bandits in your POIs: a guide for POI builders (NPCCore 3.4.07)
 
 NPCCore's bandits are hostile survivors built on the game's own character system: they fight with real weapons, use cover,
 throw explosives, and sleep in your POIs like zombies do. This guide covers what you need to place them and test them.
 
 ## What to install
 
-- `0-SCore` 3.4.25.925 or newer and `0-XNPCCore` 3.4.06 (the Core zip): required.
+- `0-SCore` 3.4.25.925 or newer and `0-XNPCCore` 3.4.07 (the Core zip): required.
 - The voice add-on (`1-XNPCVoiceControl-Voice` or `-Complete`): optional. Without it bandits work the same, they only stay
   silent (their one spoken line needs text to speech).
 - Generate a NEW random world after installing your POI pack: an existing world never gains new POIs.
@@ -111,7 +111,7 @@ perch she cannot be pushed off is the reliable answer.
 
 **Friendly sentries.** Name `GroupNPCSurvivorsSentry` in a volume for friendly survivors who hold their spot the same way (one class
 per tier and sex, `npcSdcsSurvivorSentryMaleT1` .. `npcSdcsSurvivorSentryFemaleT3`, by gamestage like the resident survivors). A
-friendly sentry fights any enemy within `<Bandits><SentryEngageMetres>` (20 m) of her spot, not only one that comes for her, and
+friendly sentry fights any enemy within `<Bandits><SentryEngageMetres>` (40 m) of her spot, not only one that comes for her, and
 never the player. She keeps her gun out while the player talks to her. When the player hires her, her post ends for good: she
 follows like any hire, and dismissing her later does not post her again. A sentry is never made a POI resident.
 

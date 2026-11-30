@@ -623,18 +623,18 @@
     </append>
 
     <!-- "Craft..." (crafting): leader only, our survivors whose class runs jobs. The
-         row leads to the Craft Menu statement; the recipe rows (one page of what she
+         row leads to the Craft Menu statement; the recipe rows (one page of what they
          can make now, then a More row) and, on the Craft Count statement, the count
          rows are injected at display time by CraftMenuPatch. The XML keeps the nav
          row, the two statements and their own rows: Nevermind on the menu, Back on
          the count page. A count row sends the order and closes the dialog. Grid
          budget: 8 recipes, More and Nevermind make 10 rows. -->
     <!-- The start page (the top menu): Hire or Dismiss, Follow me, Come here, Equipment...,
-         Craft..., Order wheel, Jobs and gear, Pay / Gift..., Admin Menu, Nevermind.
+         Craft..., Order wheel, Jobs and orders, Pay / Gift..., Admin Menu, Nevermind.
          The base file holds Hire, Dismiss, Follow me, Show Me your inventory and Nevermind; the
          rows below land before Show Me (Come here, then Equipment..., which takes Show Me's
-         place) and before Nevermind (the rest, in file order). Hire hides once she is hired and
-         Dismiss shows only to her leader, so a page
+         place) and before Nevermind (the rest, in file order). Hire hides once they are hired and
+         Dismiss shows only to their leader, so a page
          shows 10 rows at most, the dialog grid's size: a new start row must hide another. -->
     <insertBefore xpath="/dialogs/dialog[@id='SdcsNPC']/statement[@id='start']/response_entry[@id='done']">
         <response_entry id="Craft Menu" ref_text="Craft..." />
@@ -662,17 +662,18 @@
             <response_entry id="Craft Back" ref_text="Back" />
         </statement>
     </append>
-    <!-- Come here, Order wheel, Jobs and gear: leader only. Each row has no next statement,
+    <!-- Come here, Order wheel, Jobs and orders: leader only. Each row has no next statement,
          so the click closes the dialog. Come here sends the order wheel's own Come here order;
-         Order wheel opens the squad's order wheel started on her; Jobs and gear opens the order
-         wheel locked on her, on the page that lists her hold-E ring's entries. The wheel opens
+         Order wheel opens the squad's order wheel started on them; Jobs and orders opens the
+         order wheel locked on them, on the page that lists their hold-E ring's entries.
+         The wheel opens
          on the frame after the click, once the dialog has closed. -->
     <insertBefore xpath="/dialogs/dialog[@id='SdcsNPC']/statement[@id='start']/response_entry[@id='ShowMe']">
         <response_entry id="ComeHere" ref_text="Come here" />
     </insertBefore>
     <insertBefore xpath="/dialogs/dialog[@id='SdcsNPC']/statement[@id='start']/response_entry[@id='done']">
         <response_entry id="OrderWheel" ref_text="Order wheel" />
-        <response_entry id="JobsAndGear" ref_text="Jobs and gear" />
+        <response_entry id="JobsAndGear" ref_text="Jobs and orders" />
         <response_entry id="Pay Gift Menu" ref_text="Pay / Gift..." />
         <response_entry id="Admin Menu" ref_text="Admin Menu" />
     </insertBefore>
@@ -685,15 +686,15 @@
             <requirement type="Leader, SCore" requirementtype="Hide" />
             <action type="OrderWheel, 1-XNPCVoiceControl" />
         </response>
-        <response id="JobsAndGear" text="SdcsNPC_JobsAndGear" ref_text="Jobs and gear">
+        <response id="JobsAndGear" text="SdcsNPC_JobsAndGear" ref_text="Jobs and orders">
             <requirement type="Leader, SCore" requirementtype="Hide" />
             <action type="JobsAndGear, 1-XNPCVoiceControl" />
         </response>
     </append>
     <!-- "Equipment...": leader only, our survivors. The row takes the start page slot of Show Me your
-         inventory (the page stays at 10 rows, the dialog grid's size) and opens her equipment window
-         (XUiC_NpcEquipWindow: her armour slots, weapon and ammo from her pack; its Open her backpack
-         button opens her pack and its What are you carrying? button has her say what her bag holds).
+         inventory (the page stays at 10 rows, the dialog grid's size) and opens their equipment window
+         (XUiC_NpcEquipWindow: their armour slots, weapon and ammo from their pack; its Open their backpack
+         button opens their pack and its What are you carrying? button has the NPC say what their bag holds).
          No next statement: the click closes the dialog. -->
     <insertBefore xpath="/dialogs/dialog[@id='SdcsNPC']/statement[@id='start']/response_entry[@id='ShowMe']">
         <response_entry id="Equipment Menu" ref_text="Equipment..." />
@@ -707,9 +708,9 @@
         </response>
     </append>
     <!-- "Read...": leader only, our survivors whose class runs jobs (the Craft row's gate).
-         The response leads to the Read Books statement; its rows (each book she carries, greyed
-         when it teaches her nothing) are injected at display time by CraftMenuPatch
-         (BookMenuRows); picking one has her read it. No start page row: her hold-E ring's
+         The response leads to the Read Books statement; its rows (each book they carry, greyed
+         when it teaches them nothing) are injected at display time by CraftMenuPatch
+         (BookMenuRows); picking one has them read it. No start page row: their hold-E ring's
          Read entry opens the statement straight. -->
     <append xpath="/dialogs/dialog[@id='SdcsNPC']">
         <response id="Read Books Menu" text="SdcsNPC_ReadMenu" nextstatementid="Read Books" ref_text="Read...">
@@ -727,7 +728,7 @@
     </append>
     <!-- "Pay / Gift...": leader only, our survivors. The response leads to the Pay Gift statement;
          its rows (pay this week while it is due, else the paid up line; the gifts the leader can give
-         her) are injected at display time by CraftMenuPatch (PayGiftMenuRows). -->
+         them) are injected at display time by CraftMenuPatch (PayGiftMenuRows). -->
     <append xpath="/dialogs/dialog[@id='SdcsNPC']">
         <response id="Pay Gift Menu" text="SdcsNPC_PayGiftMenu" nextstatementid="Pay Gift" ref_text="Pay / Gift...">
             <requirement type="Leader, SCore" requirementtype="Hide" />
@@ -745,7 +746,7 @@
          (the debug menu) for our debug gate, so the start row shows only while VerboseLogging is
          on; the cvar dump drops the game's Admin gate too. The Admin Menu statement gains
          Bag totals... (before the cvar dump) and a Back to the start page. The Admin Bag statement's
-         rows (her bag's counts, one greyed row each) are injected at display time by CraftMenuPatch
+         rows (their bag's counts, one greyed row each) are injected at display time by CraftMenuPatch
          (AdminBagMenuRows); its Back returns to the Admin Menu. -->
     <remove xpath="/dialogs/dialog[@id='SdcsNPC']/response[@id='Admin Menu']/requirement[@type='Admin']"/>
     <remove xpath="/dialogs/dialog[@id='SdcsNPC']/response[@id='Dump2Log']/requirement[@type='Admin']"/>
@@ -760,7 +761,7 @@
          confirm shape); Yes runs the game's own trader remove (waypoint
          cleanup + the game_remove_entity action, DialogActionAdminRemove),
          No returns to the Admin page. The hold-E ring's game remove entry is
-         hidden for a hired survivor (SdcsHiredTradeHidePatch), so this is her
+         hidden for a hired survivor (SdcsHiredTradeHidePatch), so this is their
          removal path. -->
     <insertBefore xpath="/dialogs/dialog[@id='SdcsNPC']/statement[@id='Admin Menu']/response_entry[@id='done']">
         <response_entry id="Admin Remove" ref_text="Remove (debug)..." />
@@ -799,10 +800,10 @@
         </statement>
     </append>
     <!-- "Your progress": leader only, our survivors. The response leads to the Progress
-         statement; its info rows (her level, the XP toward the next one, the quality
-         she crafts at, her roles) are injected at display time by CraftMenuPatch
+         statement; its info rows (their level, the XP toward the next one, the quality
+         they craft at, their roles) are injected at display time by CraftMenuPatch
          (ProgressMenuRows). The XML keeps the nav response, the statement and its Back
-         row, which returns to the first page. No start page row: her hold-E ring's
+         row, which returns to the first page. No start page row: their hold-E ring's
          Progress entry opens the statement straight. -->
     <append xpath="/dialogs/dialog[@id='SdcsNPC']">
         <response id="Progress Menu" text="SdcsNPC_ProgressMenu" nextstatementid="Progress" ref_text="Your progress">
@@ -817,9 +818,9 @@
             <response_entry id="Progress Back" ref_text="Back" />
         </statement>
     </append>
-    <!-- Her skills: the Progress page's "Her skills..." row (injected by ProgressMenuRows
-         only when she has a crafting skill above 0) leads to the Progress Skills statement,
-         her skill groups; its rows (one per group holding a skill above 0) are injected at
+    <!-- Their skills: the Progress page's "My skills..." row (injected by ProgressMenuRows
+         only when they have a crafting skill above 0) leads to the Progress Skills statement,
+         their skill groups; its rows (one per group holding a skill above 0) are injected at
          display time by CraftMenuPatch (ProgressMenuRows.BuildSkills). Its Back row returns
          to the Progress page. A group row leads to the Progress Skill Group statement, whose
          rows (every skill of the group as level/max, with a More row when they overflow) are

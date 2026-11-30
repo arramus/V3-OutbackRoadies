@@ -2,6 +2,303 @@
 
 Release notes, newest first. How to install and use the mod is in `ReadMeFirst.md`, next to this file.
 
+## What's New in 3.4.07
+
+### New
+- **Survivors aim down their sights.** A survivor raises her gun to her eye when she shoots a zombie she can see from 10 m or more (between 10
+  and 15 m she picks hip-fire or aiming at random; from 15 m she always aims), and fires from the hip up close. Her accuracy still comes from her level; while aiming she recoils less
+  and her hits stagger zombies the way a player's aimed shots do, and aim-only perks she has work. Settings.xml `<Ads>`. Thanks to Necrus for
+  the idea and the first version.
+- **Every NPC caption in your language.** Greetings, residents' chatter, replies, barks and messages now follow your game language in all 12
+  supported languages, and Traditional Chinese gets its own text (it used to show Simplified). Voices still speak English. The translations are
+  machine drafted; corrections are welcome. This now also covers order replies and refusals, the weekly pay talk (its deadline included), the
+  fallback lines and the microphone / speech error messages, and place names use the game's own biome names.
+- **A spawn stance for unhired NPCs.** Modders can give a class `SdcsWildStance` = `guard` (holds its spawn spot and shoots any enemy within
+  `SdcsWildEngageMetres`, up to 80 m) or `holdfire` (only fights back); `defensive` stays the default.
+- **Guards shoot out to their gun's range.** Guards, sentries and hires on the Guard order now engage an enemy near their post out to their
+  gun's range, up to 80 m (was 20): a rifle reaches 80, a pipe pistol 40, a shotgun about 10. A hire on Guard fights around her post, then
+  returns to it, even when you are far away.
+- **Hired survivors keep pace closer.** They walk beside you within 3 m and are at full speed from 6 m (was 8 / 10).
+- **"Clear this building."** Say "clear this building", "clear this place", "clear the poi" or "clear it out" to a hire while you stand inside
+  a POI, or pick **Clear building** on the order wheel's Orders page: she clears the sleepers of that POI on her own - follow her or do
+  something else nearby. She works floor by floor: she finishes the floor she is on, its locked rooms included, before she goes to another,
+  the room with the shortest walk first (by the way she would really walk, not a line through walls), crouched, her kills as quiet kills (a gun swaps in her melee weapon for the run); she stands up to fight anything awake.
+  She walks straight to a room when the way is clear and paths there when it is not, and climbs railed stairs. A locked door on her way is
+  broken with her axe the moment she meets it, still crouched (she no longer looks for another way round first); so is a trap in her way, and a
+  door between her and an awake zombie she cannot reach (after 3 s). A door whose last panels her swings keep missing is finished off, and so is one that is already broken through but still stands in her swings' way. A quiet-kill stalk that meets a locked door hands it to the clear and comes back to the target afterwards. A locked door she meets on a walk to break something (a sealed crate, a room's door) or to loot is broken on the way too, in the loot and floor sweeps included. A break walk stops within swing reach of what it breaks; a swing is held when another block stands before the target (two held swings and she gives that target up as out of reach), so she never chops a wall; and a fight in the middle of a break picks the break up again afterwards. A room
+  on another floor she has no way into: she walks to the spot she can reach nearest it on its floor, or to its door, and breaks in. She loots
+  each room once its zombies are dead, then sweeps every container left on that floor before she leaves it, and makes a last pass over the
+  whole building at the end (also when the run hits its time limit). Sealed shipping crates are broken open with her axe and looted; locked
+  chests stay shut, and so do the pictures that hide a wall safe (she cannot open the safe yet). When the run ends she tells you how: a
+  tooltip (every install) and a spoken line (voice add-on) for a cleared building, a run that took too long, you going too far away, or an
+  order a reload lost. A container she cannot reach or see is left alone for a while, and a step she gets stuck on is avoided on her next routes (and forgotten once she is past it). A container with a locked door still ahead on its route is not opened until the door is broken, and she never opens one through a wall: the sight line is checked past bodies lying in the way. A sealed crate she cannot reach from her floor (her route ends outside a wall) is skipped at once instead of re-pathing for half a minute. A room that is only loot, with nothing in it she would take, is done without walking there. She walks round parked cars.
+  Climbing furniture to a ledge, she stands up for the tall step, jumps it herself when she is stuck at it, and is not pulled back off a piece of furniture her route climbs; a room she cannot reach twice is skipped for the rest of the run. A room she
+  cannot reach yet comes back for another try a little later. Saying it in a house that is already cleared sends her to loot it. The run ends
+  with any other order, when she is past her leash from you, or after it runs long; stepping out of the building yourself does not end it.
+  `Settings.xml <PoiClear>`.
+- **NPCs resist half of bleeding.** Every survivor, bandit and legacy NPC now shrugs off half of the bleeding a zombie hit or barbed wire would cause, until
+  NPCs can dodge melee hits; armour, perks and buffs add to it. A legacy NPC can now bleed at all (it was immune).
+- **Base ammo restock sooner.** A hire in your base tops up her ammo from your storage once her spare rounds drop under half of the target
+  (was only when nearly empty). Settings.xml `<Ammo><RestockBelowFraction>`.
+- **Clear building on the order wheel; "Jobs and orders".** The order wheel's Orders page has **Clear building**: the voice order above, for
+  the hire you aim at, with the same answers and refusals. The talk menu's **Jobs and gear** is now **Jobs and orders**: it opens the wheel
+  locked on her, on a page with her Jobs, Orders, Roles, Emotes, Read and Your progress entries (her equipment, pack, Pick me up and Gift stay
+  on her hold-E ring, which also gains **Orders**, opening the wheel's Orders page locked on her).
+- **Survivors walk straight.** A survivor walking to a spot - a go-there, a job (harvest, butcher, the base keeper), a craft, a station or POI
+  resident's wander, a guard's patrol leg, the walk to a container she loots - now walks straight at it when the line is clear open ground,
+  at that walk's own pace, instead of following a path that turns at every block; a blocked line or a stall falls back to the path. It works on
+  a base-only install too (no voice add-on). Fights (cover, fleeing, a clear shot) still use paths. Settings.xml `<PointWalk><StraightFirst>`
+  false turns it off.
+- **On open ground a following hire runs straight at you.** A hire who falls behind on your level, with floor and no wall all the way to you
+  (within 28 m), runs straight at you instead of riding a path that caps her speed and turns her at every node; the path takes over the moment
+  the line fails. modconfig `OpenGroundFollow` false turns it off.
+- **Your hires show on the map and compass.** A hire who is not following you (a job, Stay or Guard) gets a marker - a pale blue arrow
+  with her name - at her position, shown only to her leader while she is loaded. After a restart it comes back from the saved roster,
+  so you can find where you left her.
+
+### Fixes
+- **A building clear no longer loops back to a door it cannot break.** A locked door with more health left than
+  `<PoiClear><BreakDoorMaxHealth>` (5000: iron doors still break; jail, garage, vault and roll up doors do not) is treated as a wall for that run:
+  she finds another way into the room, or skips it, instead of walking back out to the door again and again. A door whose break gave up counts the
+  same.
+- **A hire drops a target she cannot get at.** Outside a building clear, an enemy behind a door or wall she cannot reach is dropped after 10 s
+  (and ignored while it stays out of reach) instead of being held for minutes, and she goes back to her order. Settings.xml
+  `<Combat><UnreachableDropSeconds>`.
+- **Survivors climb railed stairs again.** A staircase with railings was treated as a wall by their pathing, so a hire walked beside the
+  flight instead of up it.
+- **A crouched survivor makes a tall step.** A survivor sneaking (a building clear, following a crouched leader) could not jump a step much
+  over a block high; she now stands up for it and crouches again after.
+- **NPC gun flashlights show their glow again by default, like the player's.** Settings `<Light><GunLightGlow>`; set false for a plain beam.
+- **Fewer survivors with the same name.** Each survivor now draws from every name for her sex (about 37 instead of 12), and no two
+  survivors loaded at once share a first name: a custom character whose name is already taken keeps her look and takes a free class name
+  instead. Names you already know stay the same.
+- **A hire in cover only shoots at what she can see.** She no longer fires from cover at a target hidden behind a wall.
+- **The heal roll avoids spikes and wire.** A hire rolling away to bandage never lands on spikes, barbed wire or another contact trap (she can
+  still roll out of one she stands in).
+- **Only their own perks run on hired survivors.** A hired survivor's progression carried every perk in the game and ran their effects, so a
+  mod perk meant for the player could throw an error on her every frame (slowing the game). Now only the perks in Settings.xml
+  `<Progression><PerkList>` (and the skills and attributes they need) act on her; her level, XP and skills are unchanged.
+- **Multiplayer orders.** Combat and tactical mode set by a client now apply on that client too, and the server checks that a hire really
+  carries a weapon before a voice weapon swap.
+- **Hires attack on their own timing.** Every hire shared one attack cooldown, so one hire turning toward a target held up the others'
+  shots and swings; each now keeps their own.
+- **A hire lets go of an enemy they gave up on.** After giving up on an enemy they could not see or reach, a hire stayed "in combat"
+  for up to a minute; the enemy is now dropped at once.
+- **No kneeling in the middle of a melee fight.** A hire fighting up close was told to kneel for a squad mate's shot and bobbed up and down.
+- **A medic in a big squad reaches every patient.** Survivors now weigh up to 12 candidates per decision (`<UaiMaxCandidates>`), not 6.
+- **A refused order changes nothing.** An order refused because the party is full, or a refused Stealth kill, no longer wipes the hire's
+  current order, post or ladder hold first.
+- **Strafing shows in multiplayer.** Other players now see a hire sidestep and back up instead of always running forward.
+- **Pickpockets work for everyone.** A pickpocket now tries the nearest player, on a dedicated server too, not only the host. A player
+  with their backpack or a container open is skipped (the host too), so a stack being moved can't be duplicated.
+- **Cover fire on its own timing too.** Hires firing from cover now keep their own attack cooldown, like every other attack.
+- **A hire's torch glows all around them again.** A torch (or handheld flashlight) in a hire's hand was being shaped like a gun's
+  flashlight beam, so it lit a cone on the ground ahead instead of the area around them. Gun flashlights keep their beam.
+- **Two hires of the same kind at a trader both stay.** Since 3.4.06 the game could silently remove one of two same-class hires near a
+  trader, leaving them frozen in place with no orders working. Both now stay.
+- **Hires stay out of the trader's booth.** A prefab's invisible keep out boxes (behind a trader's counter) now stop NPCs as they stop you;
+  a hire no longer hops the counter to stand next to the trader. A class can opt out with `SdcsPassWallVolumes` (the thief test class does).
+- **NPCs without a look list get their weapon.** A class with no `SdcsLookArchetypes` (its gear is its look, such as power armour) skipped
+  its `SdcsWeapons` roll entirely and spawned with only its default hand item; it now rolls, equips and is supplied as usual.
+- **Modded guns spawn loaded.** A modded gun in a class's `SdcsWeapons` used to spawn without ammo and be swung like a club; it now gets
+  the first ammo its own item lists.
+- **A hire who goes down in cover lies down.** A hire knocked down while crouched in cover was held in the crouch; and no NPC steps out of
+  a hazard while downed or asleep.
+- **Faster, safer voice start.** The voice add-on checks its server ports once at start instead of up to five times, and a stuck check can no
+  longer hold the game for more than 3 seconds.
+- **Hires stop running sideways.** While you ran, a hire whose route bent round an obstacle or a gap could run sideways across it (the
+  "zigzag"); they now turn and run along their route.
+- **Friendly sentries carry long guns.** A friendly sentry could roll a shotgun, which only fires at about 10 m, and would crouch and wait
+  inside its 40 m guard range; friendly sentries now roll only guns that reach it (bandit sentries keep their shotguns).
+- **A hire left far behind catches up.** A hire more than about 40 m behind you used to stand where she was, because the game's target
+  search never saw you. Her follow now works at any distance and the catch-up and rescue fire.
+- **A hire stuck on a dead-end route no longer loops.** When the route to you keeps ending short she waits 3 s between tries, then walks
+  a short way round the snag (furniture, a doorway, a railing) on her own level, and only then is rescued beside you; the wait, the streak
+  limits and the walk are tuned in modconfig (`PartialStreak*`, `LocalWalk*`).
+- **A fighting hire lets go when you run off.** A following hire holding position against an enemy stayed put while you walked away;
+  once you are past her hunting leash (`<Cover><HuntingLeashMetres>`, 20) she now follows again.
+- **A gun hire stops at gun range.** A hire with a gun ran past her range toward the target; her approach run now ends with the approach,
+  so she stops at gun range and shoots.
+- **Hires lost when you teleport away.** The experimental job-area mode that borrowed the game's own chunk observer
+  (`<WorkSite><KeepAreaViewDim>` -1) made the game delete a working hire when she loaded with no player present. The mode is removed;
+  the key takes 0 to 2 (3 x 3, 5 x 5 or 7 x 7 chunks).
+- **Other NPCs are left alone.** Talking to an NPC that is not one of ours no longer freezes or turns it; only our own survivors are held
+  while they talk to you.
+- **Hires keep their spot across a restart.** The saved hire roster is now read before its first write, so hires who were unloaded when
+  you quit keep their last known spot.
+- **A medic with two hires down treats them.** With two hires downed at once, the medic walked back and forth between them; she now gives
+  first aid to the one she is at.
+- **A survivor stuck on a step routes round it.** When a walk to a spot stalls on one step (a leaf of an open cellar door, say), that step is
+  refused in her own routes for a minute (`NpcPathAvoidSeconds`, 60) and she re-plans at once; one walk learns up to three such steps
+  (`NpcPathAvoidPerWalk`). The refused step is forgotten as soon as she stands past it or the walk arrives, not only when the minute runs out.
+- **Survivors walk round parked cars.** The game's path grid left the floor under a parked car as open ground, so a survivor's route could run
+  straight through it; the car's body is now closed to her routes. Settings.xml `<NpcPathOversizedBlocks>` false returns to the game's own bake.
+- **A stuck hire's rescue ladder escalates.** A hire bouncing off a corner kept being re-routed without ever reaching the next rung of the rescue,
+  because the progress each detour made reset the count; the count now holds through that (modconfig `RerouteFireForgetSeconds`, 20 s), and a long
+  way round is no longer cut off while her route is still passing its nodes.
+- **A building clear no longer loots through a wall.** A container on the other side of a solid wall, next to a locked door, was opened through
+  the wall; it now waits for the door, and a body in the line of sight no longer hides the wall behind it.
+- **Survivor corpses survive a few hits.** A survivor's corpse had no hit points set, so one hit destroyed it; it now has 150. The legacy NPCs keep their 1000.
+- **Looting no longer loops on a container she cannot reach.** A container she could not see (a floor or wall in the way) or walk to was offered
+  to her again on every scan; it is now left out of her scans for 3 minutes (`<Loot><FailedRetrySeconds>`). One hidden only by a door is not.
+- **A hire lets go of an enemy she cannot see.** A following hire could hold a fight on a zombie she had not seen, heard or been hurt by (one on
+  the floor below her) and freeze there; after 10 s (`<Cover><HireDropUnseenSeconds>`) she lets it go and follows.
+- **A melee fighter skips a target a storey away.** A target she cannot reach that is a floor above or below her (2.5 m,
+  `<Combat><MeleeStoreyMetres>`) is marked unreachable at once instead of after she has waited under it; she takes it again when it comes to
+  her floor or the mark runs out.
+- **A stuck hire is noticed while you walk slowly.** Your own slow walk could hide that a following hire was stuck, so the help round the snag
+  never came; it is now measured from her own progress. She no longer counts as stuck while she chases you past a point on your trail
+  (`StuckClockReachMetres`, 3), and a hire far behind you runs to catch up instead of walking.
+- **Safer rescues.** The rescue of a hire stranded above or below you waits while she is still making headway on her route, and never puts her
+  beside you while you are in the air (such a rescue could drop her 14 m).
+- **Smaller fixes.** The cover lean on humanoid survivors, a sentry's post after a reload, crouching hand-overs between cover, kneel and
+  dodge, the weapon flash while bandaging on a dedicated server, and a voice-reply lock that could stick.
+
+### For modders: new and changed settings
+**New entity-class properties** (set them on your own class in your mod's `entityclasses.xml`; every one is optional):
+
+| Property | Default | What it does |
+|---|---|---|
+| `SdcsWildStance` | `defensive` | How the NPC treats enemies while unhired. `guard`: holds the spot it spawns on, fights any enemy within its guard radius of it, then walks back (the same as `SdcsSentry="true"`). `holdfire`: only fights what hurt it. Hiring hands it to the player's stance orders. |
+| `SdcsWildEngageMetres` | 80 (`<Bandits><SentryEngageMetres>`) | A guard's radius, 5 to 80 m, capped by its held gun's range (a shotgun reaches about 10 m, a pipe pistol 40, a rifle 80; no gun, 40). 80 is the ceiling: past it the game's sight stops. |
+| `SdcsWildLeashMetres` | 1.5 (`<Bandits><SentryLeashMetres>`) | How far a posted guard or sentry of this class may step off its post (cover, a clear shot); 0.5 to 6 m. |
+| `SdcsWildMeleeLeashMetres` | 6 (`<Bandits><SentryMeleeLeashMetres>`) | How far a posted melee guard of this class chases off its post in a fight before walking back; 1.5 to 15 m. |
+| `SdcsPassWallVolumes` | off | `true` lets the class walk through a prefab's wall volumes (the invisible keep out boxes, such as behind a trader's counter). Everyone else now stops at them, like the player. |
+| `SdcsHideModelParts` | none | Comma-separated names of child objects in the class's model to switch off (for a pack whose model has a weapon built in). Find the names with the `sdcsparts` console command (`sdcsparts <id> visible`). |
+| `PlayerCtrlRightThumbCurl` / `PlayerCtrlLeftThumbCurl` | 0 (off) | While she holds her weapon, that hand's thumb bends toward the palm by those degrees (-90 to 90; a negative value bends it the other way; set, not added). The weapon-fit properties move the whole hand and weapon together - these are the per-class thumb control. Leave one out to leave that hand alone; tune live with `sdcsgrip thumb right \| left <deg>` (`sdcsgrip print` writes it back as a class line). |
+
+New armour ITEM property `SdcsArmorSex` (female / male / both): set it on your own armour item in `items.xml` to say which sex wears it. It beats the name and path detection (even with `<SdcsArmorSexDetect>` false); the `SdcsArmorFemaleOnly` / `SdcsArmorMaleOnly` lists still beat it.
+
+**New `Config/modconfig.xml` follow keys** (voice add-on, beside `FollowReissueSecondsFar`; the values in that file are the shipped defaults):
+
+| Key | Default | What it does |
+|---|---|---|
+| `PartialStreakRepathSeconds` | 3 (1 to 10) | When a route keeps ending short of you: how long she waits after each such result before asking for another path, seconds. |
+| `PartialStreakMaxResults` | 4 (2 to 10) | That many short routes in a row rescue her with a teleport beside you. |
+| `PartialStreakMaxSeconds` | 12 (5 to 60) | A streak of short routes this long rescues her anyway, seconds. |
+| `LocalWalkEnabled` | true | `false` turns the walk round a snag off everywhere. |
+| `LocalWalkMaxCells` | 600 (100 to 2000) | The most cells one search may visit. |
+| `LocalWalkRadiusMetres` | 12 (4 to 18) | How far from her the search may reach, and how near the leader must be for a walk at all, metres. |
+| `LocalWalkMaxStepMetres` | 0.75 (0.3 to 1.0) | The largest floor height change between two neighbouring cells; taller steps are left to the pathing. |
+| `LocalWalkLegSeconds` | 3 (1 to 6) | A leg of the walk that gains no ground for this long ends the walk, seconds. |
+| `LocalWalkFloodSeconds` | 3 (1 to 10) | The least time between two searches, seconds. |
+| `LocalWalkLeaderMovedMetres` | 2.5 (1 to 6) | The walk ends when the leader moves this far from where they stood when it began, metres. |
+| `OpenGroundFollow` | true | On a clear line to the leader a following hire runs straight at him instead of riding a path; `false` always uses the path. |
+| `RerouteFireForgetSeconds` | 20 (12 to 60) | How long a hire may keep closing on the frozen goal of the no-progress reroute clock before that closing clears the count of detours in a row; it lets the rescue ladder reach its give-up and rescue rungs, seconds. |
+| `OpenGroundMaxMetres` | 28 (6 to 40) | A leader farther than this is left to the path, metres. |
+| `OpenGroundCheckSeconds` | 0.25 (0.1 to 2) | The least time between two checks of the line for one hire, seconds. |
+| `OpenGroundMaxStepMetres` | 1.0 (0.3 to 1.5) | The largest floor height change between two samples of the line, up or down; a taller step fails the line. |
+| `StuckClockReachMetres` | 3 (1 to 6) | How close a hire may be to the point her stuck check measures from and still count as at it, so a chase past it is not taken for stuck, metres. |
+
+**The hire marker:** `nav_objects.xml` class `sdcs_hire_marker` draws the map and compass arrow for a hired survivor who is not following
+(pale blue, her name; its sprite and colour are plain properties of that entry in `Config/nav_objects.xml`).
+
+**`SdcsWeapons` changes:** one entry gives every NPC of the class that weapon; a modded gun spawns with the first ammo its own `Magazine_items` lists;
+and a class with no `SdcsLookArchetypes` (its gear is its look) now rolls its weapon too.
+
+**New `Config/Settings.xml` section: `<PoiClear>`** (the clear-this-POI order, read once at first use; a missing value falls back to its
+  default and prints one warning in `Player.log`):
+
+| Setting | Default | What it does |
+|---|---|---|
+| `<PoiClear><LeashMetres>` | `60` | How far from their leader she works, metres. Clamped 20 to 120; past it the run ends. |
+| `<PoiClear><WaitLeaderMetres>` | `6` | No longer used: she clears on her own and never waits for you. Still read, so an edited value does no harm. |
+| `<PoiClear><StuckSeconds>` | `15` | A walk that has not moved for this long gives up the target or room it was walking to. Clamped 5 to 60. |
+| `<PoiClear><TargetGiveUpSeconds>` | `45` | She drops one target after working on it this long. Clamped 10 to 180. |
+| `<PoiClear><RunGiveUpSeconds>` | `600` | The whole run ends after it has gone on this long. Clamped 60 to 1800. |
+| `<PoiClear><TargetSleepingBandits>` | `false` | `true` lets her take sleeping bandits as targets; `false` skips them (entering their room wakes it). |
+| `<PoiClear><LootRooms>` | `true` | Once a room's sleepers are dead she loots every container in it before the next room; `false`: she only clears. A full pack stops the looting, never the clearing. |
+| `<PoiClear><LootRoomGiveUpSeconds>` | `90` | She leaves a room she is looting after this long. Clamped 10 to 600. |
+| `<PoiClear><LockedDoors>` | `break` | `break`: a locked door on her way is broken with her axe as she meets it (crouched), then she carries on; `skip`: she leaves a room behind a locked door. |
+| `<PoiClear><BreakDoorGiveUpSeconds>` | `60` | She stops breaking a door after this long and skips its room. Clamped 10 to 300. |
+| `<PoiClear><RetryUnreachableSeconds>` | `120` | A room she cannot reach comes back for another try after this long instead of being dropped. Clamped 0 to 600; 0 drops it. |
+| `<PoiClear><NoZombieMetres>` | `8` | A room with no live enemy within this distance counts as quiet and is looted as soon as she arrives. Clamped 3 to 20. |
+| `<PoiClear><RetryAloneSeconds>` | `15` | While she waits on her own with only rooms she could not reach left, she tries the soonest one again after this long. Clamped 0 to 120; 0 waits out `RetryUnreachableSeconds`. |
+| `<PoiClear><RetryLeaderMoveMetres>` | `4` | ...or as soon as you have moved this far from where she left you. Clamped 1 to 20. |
+| `<PoiClear><RouteReplanMax>` | `0` | How many times one walk may re-plan round locked doors on its route before the room waits for later. 0: she breaks the door instead of planning round it. Clamped 0 to 10. |
+| `<PoiClear><BreakLockedDoorMetres>` | `1.5` | A locked door on her route this close (flat) is broken as she meets it. Clamped 0.8 to 4. |
+| `<PoiClear><BreakDoorMaxHealth>` | `5000` | A locked door with more health left than this is never broken during a clear: she treats it as a wall and finds another way in or skips the room. Clamped 100 to 100000. |
+| `<PoiClear><BreakInAfterSeconds>` | `3` | An awake fight target she cannot reach because a door is in the way: she breaks that door in after this long. Clamped 1 to 30. |
+| `<PoiClear><FloorSweep>` | `true` | Before she leaves a cleared floor she loots every container on it, and at the end makes one last pass over the whole POI; `false`: rooms only. |
+| `<PoiClear><FloorSweepHeightMetres>` | `4` | How far above her feet a floor sweep looks for containers. Clamped 2 to 8. |
+| `<PoiClear><SweepGiveUpSeconds>` | `180` | A floor sweep or the last pass ends after this long. Clamped 30 to 900. |
+| `<PoiClear><FinalPassGraceSeconds>` | `30` | After the run's time limit, how long its final pass may run before the run ends. Clamped 0 to 300. |
+| `<PoiClear><BreakSealed>` | `true` | Sealed crates (no storage until broken) are broken open with her axe and looted; locked containers stay skipped. |
+| `<PoiClear><BreakMissSwings>` | `2` | After this many swings land off the door, her aim goes back to the door's fixed point, and a door at its last stage that her swings keep missing is finished off. Clamped 1 to 10. |
+| `<PoiClear><OtherFloorMetres>` | `2.5` | A route that ends this far above or below a room's spot means the room is on another floor she has no way into; she walks to it on its floor instead. Clamped 1.5 to 6. |
+| `<PoiClear><ReachSearchNodes>` | `6000` | How many route nodes the search for the spot she can reach nearest such a room may visit. Clamped 500 to 30000. |
+| `<PoiClear><TargetUnreachableMetres>` | `4` | During a clear, her first route to a target that ends this far short of it means no way on this floor and she skips that target at once; a route end another floor away always counts. Clamped 2 to 10. |
+| `<PoiClear><RouteOrder>` | `true` | She works the rooms in the order of her walking route to each, measured at every pick; `false`: nearest first in a straight line, through walls. |
+| `<PoiClear><RouteOrderWaitSeconds>` | `2` | With `RouteOrder` on, how long she waits for the route lengths before a pick; rooms not measured by then keep the straight line order. Clamped 0 to 10. |
+| `<PoiClear><UnreachableTries>` | `2` | How many times a room may come back "cannot reach" before it is skipped for the rest of the run. Clamped 1 to 10. |
+| `<PoiClear><ReachHeightWeight>` | `3` | How much a metre of height counts against a metre of flat distance in that search. Clamped 1 to 10. |
+
+**Finding a model's part names:** the `sdcsparts` console command prints an NPC's model tree (`sdcsparts <id>`), only the rendered parts with full paths (`sdcsparts <id> visible`), and can hide or show one child live to test a name (`sdcsparts <id> hide <name>`; local and temporary).
+
+**The pickpocket is now the thief:** class `npcSdcsThief`, property `SdcsThief`, Settings.xml section `<Thief>`. The old `npcSdcsPickpocket` and
+`SdcsPickpocket` still work (saved thieves load); the old `<Pickpocket>` Settings section is no longer read, so move any edits to `<Thief>`.
+
+**Changed `Config/Settings.xml` defaults** (in `Mods/0-XNPCCore/Config`, read once at game start; an update replaces this file, so note your edits):
+
+| Setting | Was | Now | What it does |
+|---|---|---|---|
+| `<Bandits><SentryEngageMetres>` | 20 | 80 | How far from its post a guard, a sentry (friendly or bandit) or a hire on the Guard order engages; 5 to 80, capped by its held gun's range. |
+| `<UaiMaxCandidates>` | (new) | 12 | How many targets a survivor weighs per decision (0 = the game's own 5; 0 to 32). Raise it for very large squads. |
+| `<Cover><WalkStuckMetres>` | (new) | 3 | A walk to cover (or a hold walk) that moves less than this many metres in `WalkStuckSeconds` gives up. |
+| `<Cover><WalkStuckSeconds>` | (new) | 6 | The time window for `WalkStuckMetres`, in seconds. |
+| `<Ammo><DryWarnCooldownSeconds>` | (new) | 60 | The least time between two "out of ammo" lines from one survivor, in seconds; 10 to 600. |
+| `<Ads>` | (new) | see the file | Aim down sights: `Enabled` true, `EnterMetres` 10, `ExitMetres` 8, `MixedZoneMetres` 15, `MixedZoneChancePercent` 50, `MinHoldSeconds` 0.4, `ReleaseSeconds` 0.8, `SightGraceSeconds` 0.5, `ZombiesOnly` true, `InVehicle` false. |
+| `<Medic><BleedRecheckSeconds>` | 10 | 0 | A bleeding survivor bandages at once; no wait between bleed treatments. |
+| `<PointWalk><StraightFirst>` | (new) | true | A survivor's walk to a spot goes straight at it while the open-ground line is clear; `false`: always a path. |
+| `<PointWalk><LineMetres>` | (new) | 20 | How far a straight walk may reach toward its spot before it falls back to a path, metres; 6 to 40. |
+| `<PointWalk><LineCheckSeconds>` | (new) | 0.25 | How often the line is re-checked and the straight walk's move order renewed while it goes, seconds; 0.1 to 0.5 (the game drops a move order after about half a second). |
+| `<PointWalk><LineMaxStepMetres>` | (new) | 1.0 | The largest floor step a straight walk accepts between two samples, metres; 0.3 to 1.5. |
+| `<PointWalk><LineMaxRiseMetres>` | (new) | 1.5 | The most height between her feet and a straight walk's target, metres; a target further up or down is on another floor and gets a path; 0.5 to 4. |
+| `<NpcPathAvoidSeconds>` | (new) | 60 | How long a step a survivor stalled on stays refused in her own routes, seconds; 10 to 300. |
+| `<NpcPathAvoidPerWalk>` | (new) | 3 | How many stalled steps one walk may learn and route round before it gives up; 1 to 6. |
+| `<NpcPathOversizedBlocks>` | (new) | true | While the path grid bakes, a survivor's nodes inside a parked car (a solid oversized block) are closed to her routes; `false`: the game's own bake. |
+| `<NpcPathBodyScanMetres>` | (new) | 4 | How many cells around a re-baked column that scan looks for a car's body block (bigger covers a long bus, smaller costs less); 2 to 8. |
+| `<Loot><FailedRetrySeconds>` | (new) | 180 | A container she could not see or walk to is left out of her scans this long, seconds. |
+| `<Loot><ClimbGraceSeconds>` | (new) | 3 | Within this long of a climb (standing for a tall step or jumping it), a loot walk that loses its route re-paths once more instead of giving up, seconds; 0.5 to 10. |
+| `<Loot><ClimbExtraSeconds>` | (new) | 15 | Extra walk time a loot walk gets once it has climbed, seconds; 0 to 60. |
+| `<Combat><MeleeStoreyMetres>` | (new) | 2.5 | A melee target she cannot reach this far above or below her is marked unreachable at once; 1.5 to 6. |
+| `<Cover><HireDropUnseenSeconds>` | (new) | 10 | A hire holds a fight only on an enemy she has seen, heard or been hurt by within this long, seconds; 2 to 60. |
+| `<Combat><UnreachableDropSeconds>` | (new) | 10 | Outside a building clear, a target her swings cannot reach past a door or wall is dropped after this long and ignored until reachable; 3 to 60. |
+| `<Loot><PoiScanMaxChunks>` | (new) | 25 | The most chunks a building clear's container scan covers; a bigger building scans the chunks nearest her; 9 to 49. |
+| `<Loot><BlockedNearMetres>` | (new) | 2 | A loot walk pressed into something counts as having no path only this close to its container; 0.5 to 6. |
+| `<Ammo><RestockBelowFraction>` | (new) | 0.5 | A hire in base restocks once her spare rounds fall under this share of `RestockTarget`; 0.1 to 1. |
+| `<PointWalk><ClimbStandRiseMetres>` | (new) | 1.1 | A crouched survivor stands up before a next step that rises more than this, metres; 0.8 to 1.9. |
+| `<PointWalk><ClimbStandReachMetres>` | (new) | 1.5 | That step counts only this close ahead, flat, metres; 0.5 to 3. |
+| `<PointWalk><ClimbStandHoldSeconds>` | (new) | 1.5 | How long she stays standing for it (crouch requests are held off), seconds; 0.5 to 5. |
+| `<PointWalk><ClimbJump>` | (new) | true | Standing at a tall step and stuck, she jumps it herself (the game's own jump only fires for lower steps). |
+| `<PointWalk><ClimbJumpStallSeconds>` | (new) | 0.5 | How long she must make no progress at the step before that jump, seconds; 0.2 to 3. |
+| `<PointWalk><ClimbJumpProgressMetres>` | (new) | 0.1 | Flat movement toward the step that counts as progress and restarts that wait, metres; 0.02 to 0.5. |
+| `<PointWalk><ClimbJumpDistanceMetres>` | (new) | 0.7 | The jump's forward distance, metres; 0.3 to 1.5. |
+| `<PointWalk><ClimbJumpHeightMetres>` | (new) | 1.3 | The jump's height, metres; 0.5 to 2. |
+| `<PointWalk><ClimbBridgeSettleSeconds>` | (new) | 1 | After a climb jump lands, the "walk to the leader" fallback stays off this long so it cannot pull her off the step, seconds; 0 to 5. |
+
+**Changed entity-class values:** every NPC class (survivors, bandits and the legacy NPCs) now carries `BuffResistance` `base_set` 0.5 for
+`buffInjuryBleedingTwo` and `buffInjuryBleedingBarbedWire` (`entityclasses.xml`); a class of your own that extends ours inherits it, and armour, perks and buffs add to it.
+
+**Corpse hit points:** the base class `npcSdcsBase` now sets `DeadBodyHitPoints` to 150 (it was unset and read 0, so one hit destroyed a survivor's corpse). A class that extends it inherits it; the legacy NPC classes keep their inherited 1000.
+
+**Example**, a trader-compound guard with a fixed rifle (add to your mod's `Config/entityclasses.xml`):
+
+```xml
+<configs>
+  <append xpath="/entity_classes">
+    <entity_class name="myTraderGuard" extends="npcSdcsSurvivorMaleT2">
+      <property name="SdcsWildStance" value="guard"/>
+      <property name="SdcsWildEngageMetres" value="40"/>
+      <property name="SdcsWeapons" value="gunMGT1AK47"/>
+    </entity_class>
+  </append>
+</configs>
+```
+
+### Credits
+- Aim down sights code by ncrs.
+
 ## What's New in 3.4.06
 
 ### New

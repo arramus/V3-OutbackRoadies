@@ -23,12 +23,12 @@
      hidden level buff (SdcsNpcLevelBonus in Config/buffs.xml). HealthPerLevel
      and DamagePerLevel are perc_add per level. AimErrorAtLevel1,
      BanditAimErrorAtLevel1 and AimErrorAtMaxLevel
-     set how well a survivor shoots ([SDCS-AIM]): her spread with a gun is a player's
+     set how well a survivor shoots ([SDCS-AIM]): their spread with a gun is a player's
      AIMED spread with that gun times this factor, survivors (hired or not) starting
      at AimErrorAtLevel1 (2), bandits at BanditAimErrorAtLevel1 (3), both falling in
      a straight line to AimErrorAtMaxLevel (1) at MaxLevel: a bandit starts with a
      rougher handicap (little practice, scarce ammo) while a survivor had more
-     practice before anyone hired her; lower = more accurate. MaxLevel is this
+     practice before anyone hired them; lower = more accurate. MaxLevel is this
      mod's own level clamp. HarvestPerLevel
      is the extra harvest yield per level above 1 (wood, stone, ore, clay, plants, crops,
      butchering). The
@@ -39,23 +39,23 @@
      world days per start level: a survivor met on day 8 starts at level 2
      (clamped 1 to 1000). PerkLevelsPerRank (default 2) and PerkRankCap
      (default 3, clamped 0 to 5) set how a HIRED survivor's weapon-class perks
-     (the five gun classes plus each melee weapon class) rise with her level:
+     (the five gun classes plus each melee weapon class) rise with their level:
      every PerkLevelsPerRank levels earn one perk rank, capped at PerkRankCap,
      and the perk's parent attribute rises with it so the rank is allowed
      (applied at hire, restore and level-up, log tag [SDCS-PERKS]). PerkList
      names those perks (default the eleven above plus perkHiddenStrike, the
      player's own sneak-attack bonus for the non-blade melee classes, and
-     perkFromTheShadows, the sneak perk that lowers her stealth light while
-     she is crouched in the dark); a listed perk outside them raises the
+     perkFromTheShadows, the sneak perk that lowers their stealth light while
+     they are crouched in the dark); a listed perk outside them raises the
      parent attribute the game gives it (through its skill) until the rank
      is allowed.
      KillXpWorkaround (default true) picks who pays a
-     hired survivor her kill XP: true, this mod pays it (SCore's own NPC XP
+     hired survivor their kill XP: true, this mod pays it (SCore's own NPC XP
      postfix is suppressed), so kills and crafts follow one rule; false,
      SCore's postfix pays instead (that needs SCore 3.2.36.628 or newer: older
      builds throw on every NPC kill and cost the player the kill's credit).
-     Her XP follows the server's XP Multiplier setting, as yours does; your
-     perks do not apply to her. The
+     Their XP follows the server's XP Multiplier setting, as yours does; your
+     perks do not apply to them. The
      EFFECTIVE values print unconditionally at boot as the [SDCS-LEVEL] line,
      so a missing node shows up in the log, not just in the file.
      NoWear (default true) is the stopgap kill switch for NPC item wear:
@@ -73,19 +73,25 @@
 <Settings>
     <VerboseLogging>false</VerboseLogging>
     <!-- [SDCS-UAI] UaiDecisionSeconds: how often an SDCS NPC re-scores what to do,
-         in seconds, on her own clock. Without it the game ties the pace to the frame
+         in seconds, on their own clock. Without it the game ties the pace to the frame
          rate: a dedicated server re-decided about three times as often as single
          player, at three times the cost. 0.6 is the single-player pace every test ran
          at. Lower reacts faster and costs more. 0 = the game's own pace. -->
     <UaiDecisionSeconds>0.6</UaiDecisionSeconds>
+    <!-- [SDCS-UAI] UaiMaxCandidates: how many candidates an SDCS NPC weighs per
+         action. The game's own value (UAIBase.MaxEntitiesToConsider, vanilla 5)
+         caps every action at 6 filtered candidates, so in a squad of 7 or more a
+         medic can never score a far patient. 0 = the game's own value; 0 to 32.
+         Other mods' NPCs and sleepers keep the game's value. -->
+    <UaiMaxCandidates>12</UaiMaxCandidates>
     <!-- [SDCS-UAI] UaiTaskEndRescoreSeconds: the least time between two
          re-decisions forced by a task that ended itself, in seconds (0 to 2;
          0 = off, the old restart of the same action without a decision). -->
     <UaiTaskEndRescoreSeconds>0.2</UaiTaskEndRescoreSeconds>
     <!-- [SDCS-PARTY] PartyMaxMembers: the party cap (3.4.06) - the most of a
-         leader's hires that may be IN his party at once. A hire is in it while
-         her order is Follow or follow-and-loot; Stay, Guard, Patrol and the
-         base jobs take her out of it, so they do not count. At the cap a 9th
+         leader's hires that may be IN their party at once. A hire is in it while
+         their order is Follow or follow-and-loot; Stay, Guard, Patrol and the
+         base jobs take them out of it, so they do not count. At the cap a 9th
          member is refused (the hire, and the Follow / Come here / follow-and-
          loot / whistle orders on a non-member, with the "party full" tooltip).
          Floor 1. The companion list's HUD grid rows must track this value
@@ -108,7 +114,7 @@
          the volume spawn/wake the way a player at that position would (the check mirrors
          the game's own SleeperVolume.CheckTouching with the survivor's position, once per
          second, only while a real player is within 96 m). A bandit never triggers a volume,
-         and no NPC does while she is asleep in one. While false the check never runs
+         and no NPC does while they are asleep in one. While false the check never runs
          and a lone survivor in a house stays asleep-safe. The EFFECTIVE value is read with the
          same lazy, warn-once, ParseBool shape as the other keys here; a
          missing node on an old install warns once and keeps the default
@@ -118,10 +124,10 @@
          once at boot; a missing or unreadable node warns once and keeps the value below.
          SightRangeMetres: how close a sleeping zombie must be to see one of your
              survivors. Clamped 4 to 29 (below the zombie's own 30 m sight range).
-         LeaveBeyondMetres: once a house wakes on a wild survivor, how far past it she
-             runs before she counts as away. Clamped 10 to 100.
-         HouseAvoidSeconds: how long she will not loot that house afterwards (the same
-             memory keeps her away from a container she gave up on). Clamped 30 to 3600. -->
+         LeaveBeyondMetres: once a house wakes on a wild survivor, how far past it they
+             run before they count as away. Clamped 10 to 100.
+         HouseAvoidSeconds: how long they will not loot that house afterwards (the same
+             memory keeps them away from a container they gave up on). Clamped 30 to 3600. -->
     <Sleeper>
         <SightRangeMetres>16</SightRangeMetres>
         <LeaveBeyondMetres>30</LeaveBeyondMetres>
@@ -132,20 +138,20 @@
          GunnerMaxRangeMetres: the overall cap on how far a seated gunner fires. Each gun
              fires only within its own damage falloff range under this cap (the game's
              effective range: a pistol about 17 m, a magnum 27 m, rifles reach the cap),
-             and an enemy inside the cap keeps her gun out. Clamped 5 to 150.
-         GunnerIdleHolsterSeconds: how long she keeps the gun out after the last enemy
+             and an enemy inside the cap keeps their gun out. Clamped 5 to 150.
+         GunnerIdleHolsterSeconds: how long they keep the gun out after the last enemy
              is gone. Clamped 0 to 60.
          BoardRangeMetres: how far from the vehicle a hire walks over to get in.
              Clamped 5 to 100.
          ExitClearanceMetres: how far outside the vehicle's body a hire is placed
-             when she gets out, so the vehicle cannot clip her; 0 = keep the game's
+             when they get out, so the vehicle cannot clip them; 0 = keep the game's
              exit spot. Clamped 0 to 3.
          ExitRagdollGraceSeconds: for this long after a hire is placed out of a vehicle
-             a ragdoll of her is refused, so the parked vehicle settling into her cannot
-             knock her flat; 0 = off. Clamped 0 to 10.
+             a ragdoll of them is refused, so the parked vehicle settling into them cannot
+             knock their flat; 0 = off. Clamped 0 to 10.
          ReshowWindowSeconds: how long after the leader was last seen in a vehicle a
-             re shown hidden hire is still placed around that vehicle; after it she
-             is put beside the leader instead.
+             re shown hidden hire is still placed around that vehicle; after it they
+             are put beside the leader instead.
          ReshowRingMetres: how far past the exit clearance the re show ring of spots
              sits out from the vehicle's body.
          ReshowSpacingMetres: the minimum distance of a ring spot from the leader and
@@ -163,15 +169,15 @@
     <!-- [SDCS-LIGHT] A hire's gun flashlight, read once at boot; a missing or
          unreadable node warns once and keeps the value below.
          GunLightEnabled: true lets a hire whose held gun carries a flashlight
-             mod switch it on by herself in the dark. It stays on in a fight
-             and goes out when you crouch (she sneaks with you) or when it is
+             mod switch it on by themselves in the dark. It stays on in a fight
+             and goes out when you crouch (they sneak with you) or when it is
              light again.
-         IndoorDarkBelow: the sky light at her head (0 to 1: 1 under the open
+         IndoorDarkBelow: the sky light at their head (0 to 1: 1 under the open
              sky by day and by night, 0 in a sealed room) below which a room
              counts as dark by day. At night it is always dark. A lamp does
              not count. Clamped 0 to 1.
-         HoldSeconds: how long the dark or light must last before she
-             switches, so a doorway does not flicker it. Clamped 0 to 10.
+         HoldSeconds: how long the dark or light must last before they
+             switch, so a doorway does not flicker it. Clamped 0 to 10.
          Gun light shape: the gun's own light is a wide flood in the game's
              prefab (a long range and a very wide angle with a big glow dome
              around the muzzle, visible from far away, by day too, and it has
@@ -188,34 +194,34 @@
              player's own; lower it for a narrower beam. Clamped 5 to 151.
          GunLightIntensity: the beam's brightness. The shipped value is the
              player's own; lower it for a dimmer beam. Clamped 0 to 1.3.
-         GunLightGlow: false (the default) hides the muzzle's glow dome and
-             its dust, so far away the gun reads as a beam, not a lamp;
-             true keeps the prefab's glow parts. The lens (glow_tip, the
+         GunLightGlow: true (the default) keeps the prefab's glow dome and
+             dust, as on the player's flashlight; false hides them, so far
+             away the gun reads as a beam, not a lamp. The lens (glow_tip, the
              visible glass at the beam's tip) always stays: it is the light
              you see on the weapon itself.
          TorchEnabled: true lets a hire hold a light tool (a torch or a
-             flashlight) from her window or bag in the dark, when her gun
+             flashlight) from their window or bag in the dark, when their gun
              has no light of its own. A fight puts it away at once and it
              stays away for TorchFightCooldownSeconds after, by day it goes
              away after HoldSeconds, your crouch puts it away (as the gun
              light), and a weapon order stops it for the rest of the night.
-             The tool comes from her window or bag only, never the spawn
-             kit. false = she never holds the torch.
+             The tool comes from their window or bag only, never the spawn
+             kit. false = they never hold the torch.
          TorchFightCooldownSeconds: after the last hostile is gone, how long
-             she keeps the torch away before holding it again. Clamped 0 to
+             they keep the torch away before holding it again. Clamped 0 to
              60.
-         TorchNoToolRecheckSeconds: after a search of her window and bag
-             finds no light tool, how long she waits before searching again
-             (a torch handed to her shows up within this time). 0 searches
+         TorchNoToolRecheckSeconds: after a search of their window and bag
+             finds no light tool, how long they wait before searching again
+             (a torch handed to their shows up within this time). 0 searches
              every second. Clamped 0 to 60.
          TorchLeftHand: true lets a hire whose own weapon is one handed (a
              hold type in TorchLeftHoldTypes) keep that weapon and carry the
-             lit torch in her LEFT hand instead. The left torch stays lit in
+             lit torch in their LEFT hand instead. The left torch stays lit in
              a fight and after a weapon order; it goes away by day, when you
-             crouch, and while she works a station, rides a seat, holds a
-             job tool or bandages. Her own emotes keep it: a small gesture
+             crouch, and while they work a station, ride a seat, hold a
+             job tool or bandages. Their own emotes keep it: a small gesture
              plays with it lit, and an emote you order hides it until the
-             emote ends. It counts as her light for stealth. A two handed weapon or bare hands keep the
+             emote ends. It counts as their light for stealth. A two handed weapon or bare hands keep the
              right hand torch above. A light tool whose model has no light
              switch of its own is never carried in the left hand. false = the
              right hand torch only.
@@ -226,33 +232,33 @@
              58 = stun baton, 80 = pipe baton. Knuckles (61, 70, 79) are
              left out on purpose: their own part already hangs on the left
              hand. Empty = no left mode.
-         While the left torch is shown her left arm is posed to hold it,
-             whatever her weapon's hold does with that arm, and the torch
-             sits in her fist. The four keys below tune that pose; each is
+         While the left torch is shown their left arm is posed to hold it,
+             whatever their weapon's hold does with that arm, and the torch
+             sits in their fist. The four keys below tune that pose; each is
              "x,y,z", and anything that is not three numbers means the
-             value shipped here. Her chest frame: x to her right, y up her
-             spine, z to her front.
-         TorchLeftHandTarget: where her left wrist goes, metres from her
-             left shoulder joint in her chest frame. -0.12,-0.22,0.24 puts
-             the fist out to her left, below and in front of the shoulder,
-             off her face, with the elbow bent to about 80 degrees. Farther
-             than her arm reaches = a straight arm.
-         TorchLeftElbowHint: a point her left elbow bends toward, metres
-             from her left shoulder joint in her chest frame. The default
-             keeps the elbow down, out to her left and a little back.
-         TorchLeftGripPosition: where the torch's grip end sits in her
+             value shipped here. Their chest frame: x to their right, y up their
+             spine, z to their front.
+         TorchLeftHandTarget: where their left wrist goes, metres from their
+             left shoulder joint in their chest frame. -0.12,-0.22,0.24 puts
+             the fist out to their left, below and in front of the shoulder,
+             off their face, with the elbow bent to about 80 degrees. Farther
+             than their arm reaches = a straight arm.
+         TorchLeftElbowHint: a point their left elbow bends toward, metres
+             from their left shoulder joint in their chest frame. The default
+             keeps the elbow down, out to their left and a little back.
+         TorchLeftGripPosition: where the torch's grip end sits in their
              fist, metres in the fist frame: x toward the palm, y up
              through the fist (from the little finger to the index
              finger), z along the fingers.
-         TorchLeftGripRotation: the torch's turn in her fist, degrees
+         TorchLeftGripRotation: the torch's turn in their fist, degrees
              about the same fist axes. 0,0,0 = the torch straight along
-             the fist's up; x leans the flame toward her front, z leans it
-             away from the palm (out to her left, off her head).
-         TorchLeftFingerCurl: degrees each of her left fingers bends toward
+             the fist's up; x leans the flame toward their front, z leans it
+             away from the palm (out to their left, off their head).
+         TorchLeftFingerCurl: degrees each of their left fingers bends toward
              the palm round the torch, from straight (the knuckle joint 0.8
              of it, the two outer joints all of it), 0 to 90. 0 = off, the
              hold animation's own hand.
-         TorchLeftThumbCurl: degrees each of her left thumb's two outer
+         TorchLeftThumbCurl: degrees each of their left thumb's two outer
              joints bends toward the palm, 0 to 90. 0 = off.
          The console command sdcstorch changes all six live until the game
              restarts (this file keeps its values): sdcstorch show. -->
@@ -263,7 +269,7 @@
         <GunLightRangeMetres>30</GunLightRangeMetres>
         <GunLightSpotAngle>60</GunLightSpotAngle>
         <GunLightIntensity>1.3</GunLightIntensity>
-        <GunLightGlow>false</GunLightGlow>
+        <GunLightGlow>true</GunLightGlow>
         <TorchEnabled>true</TorchEnabled>
         <TorchFightCooldownSeconds>10</TorchFightCooldownSeconds>
         <TorchNoToolRecheckSeconds>5</TorchNoToolRecheckSeconds>
@@ -277,7 +283,7 @@
         <TorchLeftThumbCurl>30</TorchLeftThumbCurl>
     </Light>
     <!-- [SDCS-STEALTH] An awake EAI observer (a zombie that holds one of our
-         survivors as a target, e.g. after she has hit it) passes the survivor
+         survivors as a target, e.g. after they have hit it) passes the survivor
          through the PLAYER's own stealth test (crouch, held light, speed),
          the way the game's EAITarget.check already does for a player. The
          light is computed once per 0.5 s per survivor. While false the patch
@@ -311,8 +317,8 @@
          area remove itself when another of its own class with a lower entity id
          stands within 5 m, once a second. Survivors are trader-type, so two
          survivors of one class at a trader would lose one (a following hire
-         freezes, any other is removed with her pack), and the check stays on
-         her after she leaves the trader until her chunk reloads.
+         freezes, any other is removed with their pack), and the check stays on
+         them after they leave the trader until their chunk reloads.
          true = survivors skip that trader check (the compound's own trader
          keeps it); false = the game's own behaviour.
          Log tag: [SDCS-TRADERAREA]. -->
@@ -359,12 +365,12 @@
              1.0 = the clip's own 2.37 s. The commanded move speed scales up with it,
              so the same 5 m is still covered. Clamped 0.5 to 3.0; a missing or corrupt
              node plays as shipped (1.6).
-         HealBandageSeconds: how long she holds the bandage before the health is applied
+         HealBandageSeconds: how long they hold the bandage before the health is applied
              (the old standing bandage was 2.5). Clamped 0.8 to 5.0; a missing or corrupt
              node plays as shipped (1.5).
-         HealDrawDelaySeconds: after a heal or douse ends, her weapon stays put away
-             this long, then draws. The bandage end puts the weapon back in her hand
-             while her arm is still crossfading out of the bandage pose, so an instant
+         HealDrawDelaySeconds: after a heal or douse ends, their weapon stays put away
+             this long, then draws. The bandage end puts the weapon back in their hand
+             while their arm is still crossfading out of the bandage pose, so an instant
              draw pops the weapon sideways on the hand for a moment; the delay lets
              the crossfade finish first (0 = the instant draw back). Clamped 0 to 2;
              a missing or corrupt node plays as shipped (0.5). -->
@@ -412,21 +418,29 @@
     <SdcsModelYOffset>0.08</SdcsModelYOffset>
     <!-- [SDCS-PATH] The NPC path rules: while true, the mod's own traversal provider replaces the game's for the SDCS survivors' paths. -->
     <NpcPathRules>true</NpcPathRules>
-    <!-- [SDCS-PATH] The cost (A* penalty units) a hazard-marked node (spikes, barbed wire, cactus) costs on a survivor path: expensive, never forbidden, so a wall of spikes is crossed only when it is the only way. The same cost also keeps her paths off workstations (a campfire, a workbench): she walks round one and steps over it only when it is the only way. -->
+    <!-- [SDCS-PATH] The cost (A* penalty units) a hazard-marked node (spikes, barbed wire, cactus) costs on a survivor path: expensive, never forbidden, so a wall of spikes is crossed only when it is the only way. The same cost also keeps their paths off workstations (a campfire, a workbench): they walk round one and step over it only when it is the only way. -->
     <NpcPathSpikeCost>1000000</NpcPathSpikeCost>
-    <!-- [SDCS-PATH] The extra cost (A* penalty units) every survivor's path pays to step into a wall cell, one with a block where her head would be, hired, wild or bandit alike since none of them can break a block: an opening or a way round always wins, and a wall that is the only route stays usable. While it is on, a thin barrier (a shanty wall, a railing, a thin fence: a blocking block that does not fill its cell) is never crossed at all; she goes round it through a door or an opening. 0 disables both. -->
+    <!-- [SDCS-PATHAVOID] How long a step a survivor stalled on stays refused in her own routes, seconds; 10 to 300. -->
+    <NpcPathAvoidSeconds>60</NpcPathAvoidSeconds>
+    <!-- [SDCS-PATHAVOID] How many stalled steps one walk may learn and route round before it gives up, 1 to 6. A second bad link in the same route (a re-plan that still runs across a door leaf) is learned instead of going straight to the door seek. -->
+    <NpcPathAvoidPerWalk>3</NpcPathAvoidPerWalk>
+    <!-- [SDCS-PATH] The extra cost (A* penalty units) every survivor's path pays to step into a wall cell, one with a block where their head would be, hired, wild or bandit alike since none of them can break a block: an opening or a way round always wins, and a wall that is the only route stays usable. While it is on, a thin barrier (a shanty wall, a railing, a thin fence: a blocking block that does not fill its cell) is never crossed at all; they go round it through a door or an opening. 0 disables both. -->
     <NpcPathWallCost>1000000</NpcPathWallCost>
     <!-- [SDCS-PATH] The plan-time drop cap in blocks: a grid step that drops more than this many blocks is not routed (0 disables the cap). -->
     <NpcPathMaxDropBlocks>5</NpcPathMaxDropBlocks>
     <!-- [SDCS-PATH] Extra cost (A* penalty units) a clean node pays when one of its four linked grid neighbours is a hazard or workstation column, so the search keeps a one cell buffer off spikes and workstations where there is room (0 disables the margin). -->
     <NpcPathHazardMargin>4000</NpcPathHazardMargin>
-    <!-- [SDCS-PATH] The top speed (m/s) an SDCS survivor's body moves at while she follows a navigator path: the path takes a point only when she comes within about 0.33 m of it at a game tick (20 a second), so above about 6.6 m/s she can step past points and swings wide at corners, off the side of a narrow stair. Off a path (open ground) she keeps her full speed. 0 disables the cap; the loader clamps it 0 to 10. -->
+    <!-- [SDCS-PATH] While true, when the path grid re-bakes a column its nodes inside the body of a parked vehicle (an oversized solid block that blocks movement) are marked unwalkable in the bake itself: the game's own bake leaves the floor under such a vehicle as plain walkable ground, so without this their paths cut straight through it. false returns to the game's bare bake (paths may run through a parked vehicle again). -->
+    <NpcPathOversizedBlocks>true</NpcPathOversizedBlocks>
+    <!-- [SDCS-PATH] How many cells around a re-baked column the NpcPathOversizedBlocks scan looks for a vehicle body block: bigger covers a long bus, smaller costs less at every re-bake. Clamped 2 to 8. -->
+    <NpcPathBodyScanMetres>4</NpcPathBodyScanMetres>
+    <!-- [SDCS-PATH] The top speed (m/s) an SDCS survivor's body moves at while they follow a navigator path: the path takes a point only when they come within about 0.33 m of it at a game tick (20 a second), so above about 6.6 m/s they can step past points and swing wide at corners, off the side of a narrow stair. Off a path (open ground) they keep their full speed. 0 disables the cap; the loader clamps it 0 to 10. -->
     <NpcPathMaxSpeed>6</NpcPathMaxSpeed>
-    <!-- [SDCS-PATH] The move speed (m/s) an SDCS survivor is capped to while a contact damage block sits in her 3 x 3 feet neighbourhood (feet level and one below): the move helper cuts corners at speed, so this slows her where she can still clip a spike in short clusters. 0 disables the cap. -->
+    <!-- [SDCS-PATH] The move speed (m/s) an SDCS survivor is capped to while a contact damage block sits in their 3 x 3 feet neighbourhood (feet level and one below): the move helper cuts corners at speed, so this slows them where they can still clip a spike in short clusters. 0 disables the cap. -->
     <NpcHazardWalkSpeed>1.0</NpcHazardWalkSpeed>
-    <!-- [SDCS-PATH] The standing step-out: when a NOT moving SDCS survivor's body box is in contact with a contact damage block (spikes that powered on under her, a spawn into spikes), she is walked to the nearest standable, contact free cell centre, re-issued every 0.25 s probe while she stays in contact. false disables the step-out entirely (the moving rules above are untouched). -->
+    <!-- [SDCS-PATH] The standing step-out: when a NOT moving SDCS survivor's body box is in contact with a contact damage block (spikes that powered on under them, a spawn into spikes), they are walked to the nearest standable, contact free cell centre, re-issued every 0.25 s probe while they stay in contact. false disables the step-out entirely (the moving rules above are untouched). -->
     <NpcHazardStepOut>true</NpcHazardStepOut>
-    <!-- [SDCS-PATH] The damage an SDCS survivor takes on a first touch of a contact damage block (spikes, barbed wire, cactus); a hit within 3 s of her previous contact hit is staying and deals normal damage. -1 turns the rule off. -->
+    <!-- [SDCS-PATH] The damage an SDCS survivor takes on a first touch of a contact damage block (spikes, barbed wire, cactus); a hit within 3 s of their previous contact hit is staying and deals normal damage. -1 turns the rule off. -->
     <NpcHazardFirstTouchDamage>1</NpcHazardFirstTouchDamage>
     <!-- [SDCS-CUSTOM] The chance that a newly spawned wild survivor is one of an online player's own creator characters of the same sex; 0 turns it off. A fresh spawn of a wild survivor class (one with a SdcsLookArchetypes pool and a Names list) rolls this once, deterministically from its entity id; on a take it is dressed as a random online character of the class's sex and keeps that look for good (a later hire keeps it, the look rides the NPC's own cvars). Clamped 0 to 1 by the loader. -->
     <SdcsCustomCharacterChance>0.1</SdcsCustomCharacterChance>
@@ -459,7 +473,8 @@
     <!-- [SDCS-LOOK] Detect armour made for one sex from its SDCS Prefab path:
          a path with the sex token fits both; else "female" in the path or the
          item name means women only, else "male" means men only. false: only
-         the two lists above make armour one sex. With VerboseLogging on, the
+         the two lists above make armour one sex. An item's own SdcsArmorSex
+         property (female, male or both) beats this detection. With VerboseLogging on, the
          boot log names every one sex set and the piece that decided it.
          Log tag: [SDCS-LOOK]. -->
     <SdcsArmorSexDetect>true</SdcsArmorSexDetect>
@@ -485,15 +500,15 @@
     </Progression>
     <!-- The downed state ([SDCS-DOWNED]): a survivor who would die instead goes down
          (the game's own knockdown, held), bleeds out over SurviveSeconds, and is revived
-         by the game's own get-up. Enabled is the kill switch. FloorHealth is her health
-         when she goes down (clamped 1 to 50; it never raises her above her current
+         by the game's own get-up. Enabled is the kill switch. FloorHealth is their health
+         when they go down (clamped 1 to 50; it never raises them above their current
          health). SurviveSeconds is the bleed-out (clamped 10 to 9000). GraceSeconds is how
-         long she stays invulnerable after a revive (clamped 0 to 600). RedownWindowSeconds
+         long they stay invulnerable after a revive (clamped 0 to 600). RedownWindowSeconds
          is the window in which a second down is a real death (clamped 0 to 3600; 0 = no
          window). HoldSeconds is the ragdoll hold (clamped 1 to 9998 by the loader; a hold
          of 9999 s or more never ends on a client). LateShowSeconds is how long a late
-         joining client waits before it shows her lying (the local ragdoll; clamped 0.1 to
-         30). WarnSeconds are the seconds-left marks (comma separated) at which her
+         joining client waits before it shows their lying (the local ragdoll; clamped 0.1 to
+         30). WarnSeconds are the seconds-left marks (comma separated) at which their
          leader gets the bleed warning; a paused bleed never crosses one. Log tag:
          [SDCS-DOWNED]. -->
     <Downed>
@@ -506,14 +521,14 @@
         <LateShowSeconds>1.0</LateShowSeconds>
         <!-- LateShowAfterRagdollSeconds: a client never starts a local (late join) ragdoll within this of one that ended on that client (the revive case: the get up stamp ends the ragdoll, and a downed cvar arriving late must not re ragdoll a standing hire). Clamped 0 to 30. -->
         <LateShowAfterRagdollSeconds>6</LateShowAfterRagdollSeconds>
-        <!-- ReviveItems: the item names that, used on her while downed, revive her (the item is consumed exactly like a normal use; its heal is not applied to her). ReviveRangeMetres is how close the player must be to her for the server to accept the revive (clamped 2 to 8). -->
+        <!-- ReviveItems: the item names that, used on them while downed, revive them (the item is consumed exactly like a normal use; its heal is not applied to them). ReviveRangeMetres is how close the player must be to them for the server to accept the revive (clamped 2 to 8). -->
         <ReviveItems>medicalFirstAidBandage, medicalFirstAidKit</ReviveItems>
         <ReviveRangeMetres>4</ReviveRangeMetres>
-        <!-- AnyHireRevives: any hire holding a revive item revives a downed squad mate who shares her leader. false = only her leader, or the whole party with the medic role (true or false). -->
+        <!-- AnyHireRevives: any hire holding a revive item revives a downed squad mate who shares their leader. false = only their leader, or the whole party with the medic role (true or false). -->
         <AnyHireRevives>true</AnyHireRevives>
-        <!-- ReviveCures: the buffs every revive removes (her bleeding: a revive is a treatment). A buff she does not have is skipped. -->
+        <!-- ReviveCures: the buffs every revive removes (their bleeding: a revive is a treatment). A buff they do not have is skipped. -->
         <ReviveCures>buffInjuryBleeding, buffInjuryBleedingOne, buffInjuryBleedingTwo, buffInjuryBleedingBarbedWire, buffLacerationBleedingStatus, buffInternalBleeding</ReviveCures>
-        <!-- ClearNegativeBuffs: a down removes her negative status effects (the game's own definition: a buff class with a damage type, so fire, shock, bleeding and the long term ones). -->
+        <!-- ClearNegativeBuffs: a down removes their negative status effects (the game's own definition: a buff class with a damage type, so fire, shock, bleeding and the long term ones). -->
         <ClearNegativeBuffs>true</ClearNegativeBuffs>
         <!-- ClearKeepBuffs: the buff names that survive a down (comma separated); blank means every buff with a damage type is cleared. -->
         <ClearKeepBuffs></ClearKeepBuffs>
@@ -522,11 +537,11 @@
              for a non-player). false = the game's blend into idle only. -->
         <PlayGetUp>true</PlayGetUp>
         <WarnSeconds>30,10</WarnSeconds>
-        <!-- SettleRagdoll: steady a downed survivor's live ragdoll the way the game steadies a dead body, so she does not
-             drift or twitch while she lies; her own values come back when she gets up. false = the live ragdoll as the game
+        <!-- SettleRagdoll: steady a downed survivor's live ragdoll the way the game steadies a dead body, so they do not
+             drift or twitch while they lie; their own values come back when they get up. false = the live ragdoll as the game
              leaves it. -->
         <SettleRagdoll>true</SettleRagdoll>
-        <!-- SettleAfterSeconds: how long after she goes down the settle starts, so the blow that downed her plays out first
+        <!-- SettleAfterSeconds: how long after they go down the settle starts, so the blow that downed their plays out first
              (clamped 0 to 10). -->
         <SettleAfterSeconds>1</SettleAfterSeconds>
         <!-- SettleMaxAngularVelocity: the fastest each ragdoll body may spin while settled, radians per second (clamped
@@ -540,14 +555,14 @@
     <WorkSite>
         <HarvestRadius>30</HarvestRadius>
         <ClayRadius>8</ClayRadius>
-        <!-- MineVeinDepthLayers: how many layers of an ore vein she mines,
-             counted down from the surface as she first saw it. Clamped 1 to 10.
-             SwingBudgetSeconds: how long she keeps swinging at one tree, rock,
+        <!-- MineVeinDepthLayers: how many layers of an ore vein they mine,
+             counted down from the surface as they first saw it. Clamped 1 to 10.
+             SwingBudgetSeconds: how long they keep swinging at one tree, rock,
              plant or corpse before skipping it (harvest and butcher). Clamped
-             5 to 600. WalkBudgetSeconds: how long she keeps walking to one
+             5 to 600. WalkBudgetSeconds: how long they keep walking to one
              target before skipping it (harvest, butcher and the base keeper).
              Clamped 5 to 120. HarvestPickSeconds: picking a plant or crop,
-             she plays a gather clip and her hand lands this many seconds
+             they play a gather clip and their hand lands this many seconds
              into it (then once per loop of the clip while the plant stands).
              Clamped 0.2 to 5. -->
         <MineVeinDepthLayers>2</MineVeinDepthLayers>
@@ -555,10 +570,13 @@
         <WalkBudgetSeconds>15</WalkBudgetSeconds>
         <HarvestPickSeconds>0.8</HarvestPickSeconds>
         <!-- KeepAreaLoadedMax: how many hires on a working order keep their area
-             loaded and simulated while the player is away (each one keeps about
-             7 x 7 chunks around her): -1 every one of them, 0 none, N at most N.
-             Clamped -1 to 32 by the loader. -->
+             loaded and simulated while the player is away (each one keeps the
+             KeepAreaViewDim area, 3x3 chunks by default): -1 every one of them,
+             0 none, N at most N. Clamped -1 to 32 by the loader. -->
         <KeepAreaLoadedMax>-1</KeepAreaLoadedMax>
+        <!-- KeepAreaViewDim: the area a working hire keeps loaded while you are
+             away: 0 = 3x3 chunks (48 m), 1 = 5x5, 2 = 7x7; clamped 0 to 2. -->
+        <KeepAreaViewDim>0</KeepAreaViewDim>
     </WorkSite>
     <!-- [SDCS-BASEKEEP] The priority a plain "repair the base" order uses:
          base (the most damaged repairable block first) or combat (a block
@@ -569,9 +587,9 @@
          Log tag: [SDCS-BASEKEEP]. -->
     <BaseKeeper>
         <DefaultMode>base</DefaultMode>
-        <!-- RescanSeconds: how often she rescans the base for new damage (and
-             rebuilds her material chests). Clamped 5 to 300.
-             AreaRadiusMetres: how far her worked area reaches; she finishes it
+        <!-- RescanSeconds: how often they rescan the base for new damage (and
+             rebuild their material chests). Clamped 5 to 300.
+             AreaRadiusMetres: how far their worked area reaches; they finish it
              before moving on to the next worst cluster, and two keepers stay
              this far apart. Clamped 2 to 40.
              UnderAttackSeconds: the one under-attack window. In combat
@@ -581,17 +599,17 @@
              duty stands down with the weapon out (one timestamp read from
              the damage tracker, no scan). Clamped 1 to 60.
              ChestReachMetres: how far a chest that is not broadcast may sit from
-             her post and still feed her repairs (broadcast chests anywhere in the
+             their post and still feed their repairs (broadcast chests anywhere in the
              claims always count). Clamped 2 to 40.
-             BaseKeepRecheckSeconds: how often the "is there anything she can
+             BaseKeepRecheckSeconds: how often the "is there anything they can
              actually repair" answer (skill plus materials, the task's own
              per-candidate decision) is re-checked for the duty and the combat
              hold; while nothing is repairable no repair tool comes out.
              Clamped 0.5 to 10.
              JobFightDwellSeconds: the commitment between the duty and a fight
              - once one side won the action decision, the other does not win
-             back for this long, broken at once by a fresh attacker in her
-             reach or a gun in her hand (survival first). Clamped 0 to 15;
+             back for this long, broken at once by a fresh attacker in their
+             reach or a gun in their hand (survival first). Clamped 0 to 15;
              0 = off. -->
         <RescanSeconds>30</RescanSeconds>
         <AreaRadiusMetres>8</AreaRadiusMetres>
@@ -600,112 +618,112 @@
         <BaseKeepRecheckSeconds>2</BaseKeepRecheckSeconds>
         <JobFightDwellSeconds>3</JobFightDwellSeconds>
     </BaseKeeper>
-    <!-- [SDCS-CRAFT] The craft order. PostReachMetres: how close to her post
-         she must stand to craft; farther away (after a fight) her Guard
-         order walks her back first. Clamped 1 to 20; a missing or unreadable
+    <!-- [SDCS-CRAFT] The craft order. PostReachMetres: how close to their post
+         they must stand to craft; farther away (after a fight) their Guard
+         order walks them back first. Clamped 1 to 20; a missing or unreadable
          node warns once and keeps 4. The value in force prints once as the
-         [SDCS-CRAFT] settings line. Her material chests are the base
+         [SDCS-CRAFT] settings line. Their material chests are the base
          keeper's: ChestReachMetres above.
          StationReachMetres: how close to where you stand a workstation
          must be for its recipes to show in Craft (walk to the forge and
-         ask her there). Clamped 1 to 10, default 5.
-         StationFuel: what she feeds a forge or campfire that would run
-         dry before her items are done, the first one found first, a
+         ask them there). Clamped 1 to 10, default 5.
+         StationFuel: what they feed a forge or campfire that would run
+         dry before their items are done, the first one found first, a
          comma list of item names.
          CookStations, BlacksmithStations, ChemistStations,
          CrafterStations: the workstations each specialist role may use,
          a comma list of crafting areas (a recipe's craft_area). Every
-         survivor crafts from her backpack anywhere; a workstation needs
-         the role whose list holds it (toggled on her from the order
+         survivor crafts from their backpack anywhere; a workstation needs
+         the role whose list holds it (toggled on them from the order
          wheel's Roles page or by voice) and must stand in your or an
          ally's land claim (a field station also away from one, below).
          Add a modded station's area to a list to let that role use it.
-         ForgeStockUnits: a Blacksmith keeps each forge material she has
-         ore for at this many units (iron, clay and so on): she puts raw
-         ore in when she starts a forge order and again when her crafts
+         ForgeStockUnits: a Blacksmith keeps each forge material they have
+         ore for at this many units (iron, clay and so on): they put raw
+         ore in when they start a forge order and again when their crafts
          are done, smelting what an order needs first. 0 = only what an
          order needs. Clamped 0 to 30000.
-         SmeltOre: the raw items she may put in a forge, a comma list of
+         SmeltOre: the raw items they may put in a forge, a comma list of
          item names (never a tool, weapon or part that also smelts).
-         FieldStations: the workstations she may also use where there is
+         FieldStations: the workstations they may also use where there is
          no land claim, but never in another player's claim: the
          campfire, a field station you place anywhere. A comma list of
          crafting areas; empty = every workstation needs a claim.
-         StationWanderMetres: when a workstation order ends she stays at
-         the station until you give her an order, walking around within
+         StationWanderMetres: when a workstation order ends they stay at
+         the station until you give them an order, walking around within
          this many metres of it. A hire you tell to stay within this
          distance of a workstation walks around it the same way. A backpack
-         order always brings her back. 0 = she stands at her spot. Clamped
+         order always brings them back. 0 = they stand at their spot. Clamped
          0 to 20, default 2.
          StationWanderPathMetres: each walk around the station is checked once
          its path is planned: a path with any point farther than this many
          metres from the station (a long way round a wall), or farther than
-         she already is, when she starts outside it, is refused and she stays
-         where she is until the next walk. Clamped 1 to 20, default 4.
-         StationStowMetres: while a workstation order runs, and while she
-         stays at the station afterwards, her weapon stays stowed while she
-         is within this many metres of it (the station holds the chat
+         they already are, when they start outside it, is refused and they stay
+         where they are until the next walk. Clamped 1 to 20, default 4.
+         StationStowMetres: while a workstation order runs, and while they
+         stay at the station afterwards, their weapon stays stowed while they
+         are within this many metres of it (the station holds the chat
          holster): farther, or on a new order, a follow or the job's end,
-         her weapon comes back; an enemy target draws it at once and it is
-         stowed again when the target is gone and she is still there.
+         their weapon comes back; an enemy target draws it at once and it is
+         stowed again when the target is gone and they are still there.
          Clamped 2 to 10, default 4.
-         StationClearanceMetres: she never walks over a workstation; her walk
-         is kept this far from any workstation block (her body's width).
+         StationClearanceMetres: they never walk over a workstation; their walk
+         is kept this far from any workstation block (their body's width).
          Clamped 0 to 1, default 0.3.
-         StationArriveMetres: how close to her spot beside a workstation she
-         walks before she kneels. Clamped 0.15 to 0.7, default 0.3.
-         StationStandInMetres: her spot beside a workstation sits this far
+         StationArriveMetres: how close to their spot beside a workstation they
+         walk before they kneel. Clamped 0.15 to 0.7, default 0.3.
+         StationStandInMetres: their spot beside a workstation sits this far
          from the middle of its cell, toward the station. Clamped 0 to 0.2,
          default 0.1.
-         StationWalkSeconds: how long her walk to her spot beside a
-         workstation goes on without getting closer before she gives up.
+         StationWalkSeconds: how long their walk to their spot beside a
+         workstation goes on without getting closer before they give up.
          Clamped 3 to 60, default 10.
-         StationWorkFromMetres: when the walk gives up, she still works the
-         station from where she stopped if she is this close to her spot;
-         farther, the order ends (she could not reach it). Clamped 0.3 to
+         StationWorkFromMetres: when the walk gives up, they still work the
+         station from where they stopped if they are this close to their spot;
+         farther, the order ends (they could not reach it). Clamped 0.3 to
          1.5, default 0.7.
-         StationSettleSeconds: within StationWorkFromMetres of her spot and
-         no closer for this long, she stops and works from there. Clamped
+         StationSettleSeconds: within StationWorkFromMetres of their spot and
+         no closer for this long, they stop and work from there. Clamped
          0.5 to 10, default 2.
          StationWalkProgressMetres: the walk counts as getting closer only
-         when she is at least this much nearer her spot than before (each
+         when they are at least this much nearer their spot than before (each
          time restarts StationWalkSeconds). Clamped 0.1 to 2, default 0.5.
-         StationWalkAskSeconds: while she walks to her spot her path is asked
+         StationWalkAskSeconds: while they walk to their spot their path is asked
          for again this often (a dropped path is planned again). Clamped
          0.5 to 10, default 2.
-         FacingDegrees: she faces a workstation when her yaw is within this
-         many degrees of the direction to it; she turns until then and her
+         FacingDegrees: they face a workstation when their yaw is within this
+         many degrees of the direction to it; they turn until then and their
          work clip waits for it. Clamped 5 to 90, default 20.
-         WanderMinFromStationMetres: each spot she wanders to at a station is
+         WanderMinFromStationMetres: each spot they wander to at a station is
          at least this far from its centre (at most StationWanderMetres).
          Clamped 0.5 to 5, default 1.5.
          StationTools: each workstation's tool slots in the game's own order
          (area=tool,tool,tool; stations separated by ;). A tool a recipe needs
-         that she carries (her pack or a chest in reach) and the station lacks
-         goes into its own slot when she crafts, and stays there. A station
-         or tool not listed here: she never puts one in.
+         that they carry (their pack or a chest in reach) and the station lacks
+         goes into its own slot when they craft, and stay there. A station
+         or tool not listed here: they never put one in.
          AnimStations: the craft clip set each station area plays (a set id
          from AnimSets), in the same area=value shape as StationTools. An
          area with no set here plays the rummage pose (a line, once).
          AnimSets: the clip sets, set id then its clips by slot
          (in:clip,loop:clip,accent:clip,light:clip,refuel:clip,out:clip; a
-         slot may be left out). in plays when she starts working, loop
-         plays while she works (it restarts at its cap), accent plays once
-         now and then while the loop runs, light plays once when she lights
-         the station, refuel plays once when she feeds it fuel, and out
+         slot may be left out). in plays when they start working, loop
+         plays while they work (it restarts at its cap), accent plays once
+         now and then while the loop runs, light plays once when they light
+         the station, refuel plays once when they feed it fuel, and out
          plays once when the order ends. A set id with no row plays the
          rummage pose (a line, once). lootLow and lootStand are the loot
          rummage sets (a low container or a bag: the kneel; else the standing
-         lean): in, the loop while she rummages, out when she is done. A
+         lean): in, the loop while they rummage, out when they are done. A
          missing loot row plays the crouch instead.
          AnimBackpackSet: the set id a backpack order plays.
-         RaisedStationSet: the set id a station plays when she works it
+         RaisedStationSet: the set id a station plays when they work it
          from the floor level below it (a campfire on a counter): a
          standing set. A set id with no AnimSets row: the station keeps
          its own set (a line, once).
          StationPose: a station's pose override, area=value entries
          separated by commas (e.g. campfire=auto,forge=stand). auto: its
-         AnimStations set, or RaisedStationSet when she works it from the
+         AnimStations set, or RaisedStationSet when they work it from the
          level below. kneel: its own set always. stand: RaisedStationSet
          always. An area not listed is auto; an unknown value is auto (a
          line, once).
@@ -714,15 +732,15 @@
          LoopClipMaxSeconds: a set's looping loop clip runs at most this
          many seconds at a time, then starts again (a set with only a loop
          shows the restart). Clamped 5 to 600, default 20.
-         AnimLightAtSeconds: a forge or campfire waits for her: she lights
-         it when she is at her spot, this many seconds into her light clip
+         AnimLightAtSeconds: a forge or campfire waits for them: they light
+         it when they are at their spot, this many seconds into their light clip
          (0 = as the clip starts); a station whose clip set has no light
-         clip is lit as she arrives. Clamped 0 to 30, default 4.
-         HomeStationReachMetres: the station she last crafted at is her
-         home (it stays her home through any order until she crafts at
+         clip is lit as they arrive. Clamped 0 to 30, default 4.
+         HomeStationReachMetres: the station they last crafted at is their
+         home (it stays their home through any order until they craft at
          another one). A station recipe you order away from a station of
-         its kind is made at her home station when it is within this many
-         metres of her: she walks there and uses the chests near it.
+         its kind is made at their home station when it is within this many
+         metres of them: they walk there and use the chests near it.
          Clamped 5 to 200, default 60. -->
     <Crafting>
         <PostReachMetres>4</PostReachMetres>
@@ -759,41 +777,41 @@
         <AnimLightAtSeconds>4</AnimLightAtSeconds>
         <HomeStationReachMetres>60</HomeStationReachMetres>
     </Crafting>
-    <!-- [SDCS-MEDIC] The low-health lines the medic treats a patient at, in percent of the patient's max health. InCombatHealthPercent applies while an enemy is visible (in combat, only low health counts) and AfterCombatHealthPercent applies once the combat-ended clock has passed its grace. SelfHealHealthPercent is the survivor's own low-health self-heal line, DireHealthPercent the dire line below it (the first aid kit and the pain pills tier), SelfHealCooldownSeconds the wait between low-health self-heals, BleedRecheckSeconds the wait before a new bleed may trigger another treatment, and WalkRetrySeconds how long she skips the patient after a walk to him stalled before she may seek him again. The three percent lines clamp to 1 to 99 (a dire line at or above the self-heal line warns once and keeps 25), the three seconds lines clamp at 0, and a missing or unreadable node warns once and keeps its default. All seven effective values print once at first read as the [SDCS-MEDIC] line. -->
+    <!-- [SDCS-MEDIC] The low-health lines the medic treats a patient at, in percent of the patient's max health. InCombatHealthPercent applies while an enemy is visible (in combat, only low health counts) and AfterCombatHealthPercent applies once the combat-ended clock has passed its grace. SelfHealHealthPercent is the survivor's own low-health self-heal line, DireHealthPercent the dire line below it (the first aid kit and the pain pills tier), SelfHealCooldownSeconds the wait between low-health self-heals, BleedRecheckSeconds the wait before a new bleed may trigger another treatment (0 = a new bleed is treated at once, no wait; any value adds a wait), and WalkRetrySeconds how long they skip the patient after a walk to them stalled before they may seek them again. The three percent lines clamp to 1 to 99 (a dire line at or above the self-heal line warns once and keeps 25), the three seconds lines clamp at 0, and a missing or unreadable node warns once and keeps its default. All seven effective values print once at first read as the [SDCS-MEDIC] line. -->
     <Medic>
         <InCombatHealthPercent>50</InCombatHealthPercent>
         <AfterCombatHealthPercent>50</AfterCombatHealthPercent>
         <SelfHealHealthPercent>70</SelfHealHealthPercent>
         <DireHealthPercent>25</DireHealthPercent>
         <SelfHealCooldownSeconds>30</SelfHealCooldownSeconds>
-        <BleedRecheckSeconds>10</BleedRecheckSeconds>
+        <BleedRecheckSeconds>0</BleedRecheckSeconds>
         <WalkRetrySeconds>10</WalkRetrySeconds>
     </Medic>
     <!-- [SDCS-COMBAT] The six combat rules, read once at boot with the same
          lazy, warn-once shape as the other sections; a missing or unreadable
          node warns once and keeps the value below (which is the value the
          code used before this section existed), so nothing changes in play.
-         WildTargetedRadiusMetres: how far a zombie that HAS HER as its
+         WildTargetedRadiusMetres: how far a zombie that HAS THEM as its
              target still provokes a wild (unhired) survivor into fighting
              it. The voice mod's engagement consideration reads the same
              effective value through the mod bridge. Clamped 1 to 60.
          WildHelpMetres: how far from a wild (unhired) survivor an enemy
              that is attacking the player or another survivor may be and
-             still draw her into the fight (the HELP reason, checked last
+             still draw them into the fight (the HELP reason, checked last
              so every other wild label is unchanged). 0 = off. Clamped 0
              to 40. The base enemy-near veto uses the same rule, so such
-             an enemy also stops her wander, loot and chat.
+             an enemy also stops their wander, loot and chat.
          DefensiveZombieMetres: how near to a Defensive hire a zombie or
-             hostile animal must be for her to fight it, whatever it is
-             attacking (she must have heard it within the hearing window or
+             hostile animal must be for them to fight it, whatever it is
+             attacking (they must have heard it within the hearing window or
              have a clear line to it). Bandits and other humans still have
              to come for the squad first. 0 = off. Clamped 0 to 30.
          CloseMeleeEnterMetres: an NPC holding a ranged weapon swaps to melee
              at/below this distance. Clamped 0.5 to 20.
          MeleeDefendMateMetres: how far from a melee hire an enemy attacking one
-             of her squad mates may be and still be approached even when she
+             of their squad mates may be and still be approached even when they
              cannot see it (the leader case stays a fixed 10 m cap). 0 = off,
-             she answers only what she sees. Clamped 0 to 40.
+             they answer only what they see. Clamped 0 to 40.
          CloseMeleeExitMetres: the swap back to the ranged weapon beyond this
              distance. It must sit ABOVE CloseMeleeEnterMetres (the hysteresis
              band); if it does not, the mod warns once and uses Enter + 2.
@@ -801,13 +819,13 @@
              exit is allowed, so a poking enemy cannot ping-pong the hand.
              Clamped 0 to 30.
          CloseMeleeClosingMetres: the close-melee ENTER guard. A target earns
-             the swap only if it is within her melee reach OR its distance to
-             her fell by at least this many metres over CloseMeleeClosingSeconds
-             (a target parked at a one-block opening is neither, so she keeps
+             the swap only if it is within their melee reach OR its distance to
+             their fell by at least this many metres over CloseMeleeClosingSeconds
+             (a target parked at a one-block opening is neither, so they keep
              the gun). 0 = the guard is off (reach only). Clamped to not
              negative.
          CloseMeleeClosingSeconds: the window, in seconds, over which that
-             closing drop is measured (her distance history, sampled on the
+             closing drop is measured (their distance history, sampled on the
              close-melee tick's 0.2 s grid). 0 = the guard is off (reach
              only). Clamped to not negative.
          CloseMeleeWallReenterSeconds: after the wall term (a SOLID block on
@@ -822,100 +840,107 @@
          CrawlerAimBellyMetres: the belly aim point, the same way. It must sit
              BELOW CrawlerAimHeadMetres; if it does not, the mod warns once
              and uses Head - 0.2.
-         ClearShotStepMetres: a gun-armed hire whose leader stands in her line of fire
-             to an enemy going for him steps this far aside (away from him) for a
+         ClearShotStepMetres: a gun-armed hire whose leader stands in their line of fire
+             to an enemy going for the leader steps this far aside (away from the leader) for a
              clear shot. Clamped 1 to 5.
          ClearShotLeaderRadiusMetres: only for an enemy this close to the leader.
              Clamped 2 to 60.
          KneelChance: a gun holder (survivor or bandit) standing still kneels
              to shoot with this chance per target (0 never, 1 always), only
              when the target is at least KneelMinTargetMetres away and no other
-             enemy is within KneelNoEnemyWithinMetres of her. She stands up
-             when she moves, the target closes in or changes, or an enemy
+             enemy is within KneelNoEnemyWithinMetres of them. The survivor stands up
+             when they move, the target closes in or changes, or an enemy
              comes near. Kneeling uses the gun's own crouch accuracy, as for a
              player. A player's crouch or stand order wins. Clamped 0 to 1.
          KneelMinTargetMetres: the long shot distance for KneelChance.
              Clamped 3 to 100.
          KneelNoEnemyWithinMetres: no kneel while another enemy is this close
-             to her. Clamped 2 to 40.
+             to them. Clamped 2 to 40.
          KneelForAllySeconds: an ally (survivor or bandit) standing still in a
              shooter's line kneels this long when the shot then clears over
-             her, else the shooter steps aside. Clamped 1 to 10.
+             them, else the shooter steps aside. Clamped 1 to 10.
          HealGunThreatMetres: a survivor or a bandit does not stop to bandage
-             herself while an enemy holding a gun has her in sight this close
-             (her gunfire threat list, the one cover uses): she keeps fighting
-             and asks again a second later. Nothing is spent while she waits. A
-             melee enemy never holds the heal (in melee reach she rolls away
-             first, as before), and while she is on fire she heals anyway.
+             themselves while an enemy holding a gun has them in sight this close
+             (their gunfire threat list, the one cover uses): they keep fighting
+             and asks again a second later. Nothing is spent while they wait. A
+             melee enemy never holds the heal (in melee reach they roll away
+             first, as before), and while they are on fire they heal anyway.
              0 = never held.
              Clamped 0 to 60.
-         BreakThroughDoors: before every melee swing she checks that nothing
-             solid stands between her and her target. A closed unlocked door
-             she opens (never another player's). A door she cannot open, a
-             window or bars: true = she breaks through with the melee item she
-             carries that does the most block damage, and switches to her gun
-             the moment the opening gives it a line of fire; false = she does
-             not swing at it. A wall she never swings at.
-         HoldUnseenGiveUpSeconds: a hire holding on an enemy she has not
-             seen gives it up (the hold ends, her engagement commitment is
-             dropped, she follows again) after this long unseen AND unheard,
-             when the enemy has not hit her. She takes it up again only when
-             she sees or hears it or it hits her. Clamped 2 to 60.
-         MeleeUnreachableSeconds: a melee holder (her held item's first
-             action is not ranged) whose attack target sits outside her
+         BreakThroughDoors: before every melee swing they check that nothing
+             solid stands between them and their target. A closed unlocked door
+             they open (never another player's). A door they cannot open, a
+             window or bars: true = they break through with the melee item they
+             carry that does the most block damage, and switches to their gun
+             the moment the opening gives it a line of fire; false = they do
+             not swing at it. A wall they never swing at.
+         HoldUnseenGiveUpSeconds: a hire holding on an enemy they have not
+             seen gives it up (the hold ends, their engagement commitment is
+             dropped, they follow again) after this long unseen AND unheard,
+             when the enemy has not hit them. The survivor takes it up again only when
+             they see or hear it or it hits them. Clamped 2 to 60.
+         MeleeUnreachableSeconds: a melee holder (their held item's first
+             action is not ranged) whose attack target sits outside their
              melee reach and whose own position makes no progress (at least
              1 m of movement resets the clock) gets the pair marked
-             unreachable after this long, so her combat actions stop
+             unreachable after this long, so their combat actions stop
              scoring that target and a reachable enemy wins (a hire with no
-             reachable enemy falls back to her follow / stay / guard). The
-             mark drops early when she is within reach of that target.
+             reachable enemy falls back to their follow / stay / guard). The
+             mark drops early when they are within reach of that target.
              0 = the feature is off. Clamped to not negative.
          AttackerPrioritySeconds: seconds after a hit at which the enemy
              that did the damaging still beats the keep-target preference:
-             while fresh, an attacker within her melee reach (or a gun in
-             the hand, which shoots through the gap) scores the same as her
-             current target, so she turns and fights back instead of
-             holding on a target that is not hitting her. The hit read is
+             while fresh, an attacker within their melee reach (or a gun in
+             the hand, which shoots through the gap) scores the same as their
+             current target, so they turn and fight back instead of
+             holding on a target that is not hitting them. The hit read is
              the game's own revenge target (set on every hit, its 25 s
              timer re-armed each time). 0 = the exception is off.
              Clamped 0 to 15.
          MeleeUnreachableForgetSeconds: how long a marked pair stays
-             ignored before she tries that target again (with a fresh
+             ignored before they try that target again (with a fresh
              no-progress window). Clamped to not negative.
          MeleeUnreachableNearMetres: how close a melee holder must be to
-             her OUT-OF-REACH target for a STILL trying tick to count:
-             standing at an opening, she sees her target and cannot close
-             to it, so the stuck time runs while she holds, whatever
-             action she is in (a hold, a crouch, a blast, cover). Walking
+             their OUT-OF-REACH target for a STILL trying tick to count:
+             standing at an opening, they see their target and cannot close
+             to it, so the stuck time runs while they hold, whatever
+             action they are in (a hold, a crouch, a blast, cover). Walking
              within any distance still counts as before. 0 = off (only a
              walking holder bills the stuck time). Clamped to not negative.
+         MeleeStoreyMetres: the vertical gap at which an OUT-OF-REACH target
+             is a storey away and cannot be closed to with a melee swing from
+             this floor, so its pair gets marked unreachable AT ONCE (the same
+             mark as the no-progress line above, with that mark's own lifetime,
+             cap and forget window) instead of after MeleeUnreachableSeconds.
+             She is held on it again only when the mark expires or the target
+             comes to her floor. Clamped 1.5 to 6.
          TimidFleeDistanceMetres: the radius in metres at which a class that
              sets the $Timid cvar (the SdcsNpcVillager Flee action) flees an
              enemy it can see instead of fighting; npcSdcsSurvivorFemaleTimid
              is the example class. 0 = never flee (the kill switch).
              Clamped to not negative.
          SightStealthOnlyWhileLeaderCrouches: the sight hold SCore puts
-             on a hired survivor while her player leader is invisible to
+             on a hired survivor while their player leader is invisible to
              an enemy (the enemy cannot see the leader at this distance
              and light level) applies ONLY while the leader crouches.
-             Standing, the hold is skipped and she fights normally.
+             Standing, the hold is skipped and they fight normally.
              false = SCore's own answer (the hold applies whether the
              leader crouches or stands).
-         SightThroughPlants: her sight ray passes see-through plants
+         SightThroughPlants: their sight ray passes see-through plants
              (grass, bushes, flowers, crops; never a tree trunk, the
-             same rule her aim and melee reach use) up to a bounded
+             same rule their aim and melee reach use) up to a bounded
              number of plants, so an enemy standing in tall grass is
-             seen. false = SCore's own answer (the first plant her ray
-             hits blocks her sight).
+             seen. false = SCore's own answer (the first plant their ray
+             hits blocks their sight).
          SightStealth: for a player or one of our NPCs (the ELIGIBLE
-             targets), her sight test uses the game's stealth value on
+             targets), their sight test uses the game's stealth value on
              the SIGHT target itself (the player's or the survivor's
              player-like light level, crouch and speed included), the
              way the stealth indicator does, instead of SCore's own step
              which tests only its ATTACK target and never an NPC sight
-             target (while she picks a target, stealth never counts).
+             target (while they pick a target, stealth never counts).
              Seen when the target's light, lowered per plant, is above
-             her own class's SightLightThreshold at that distance
+             their own class's SightLightThreshold at that distance
              (CanSeeStealth: per class, no global multiplier). The
              answer goes both ways: a target SCore's own true answer
              cached is lost when its light drops, within the see cache
@@ -934,18 +959,18 @@
              standing exposes the target to the plain factor). Clamped
              to not negative.
          SightAttackerExemptSeconds: for this many seconds after an
-             enemy hurts her, that enemy is seen whatever way she faces,
-             so she turns and fights back at any range. Her view cone is
-             her class's MaxViewAngle. 0 = no exemption. Clamped 0 to 25.
-         HearingLevel: how loud an enemy's footstep must be where she
-             stands for an awake survivor or bandit to hear it (the step's
+             enemy hurts them, that enemy is seen whatever way they face,
+             so they turn and fight back at any range. Their view cone is
+             their class's MaxViewAngle. 0 = no exemption. Clamped 0 to 25.
+         HearingLevel: how loud an enemy's footstep must be where they
+             stand for an awake survivor or bandit to hear it (the step's
              noise, 3 to 15 by surface, doubled when running, x0.4 when an
              NPC crouches, falling off with distance as for a sleeping
              zombie). 3: a walk is heard about 2 to 5 m away, a run 5 to
              11 m, a crouched NPC within 2 m. Higher = duller. 0 = no
              hearing. Clamped 0 to 20.
-         HearingSeenSeconds: for this many seconds after she hears an
-             enemy, it counts as inside her view cone, so she notices it
+         HearingSeenSeconds: for this many seconds after they hear an
+             enemy, it counts as inside their view cone, so they notice it
              and turns if nothing blocks the line and it is not too dark
              to see. 0 = hearing changes nothing. Clamped 0 to 25.
          HearingVoiceQuietNoise: the noise of an enemy's quiet voice
@@ -956,10 +981,10 @@
          HearingVoiceLoudNoise: the same for its alert and attack sounds:
              15 is heard about 8 m away. 0 = not heard. Clamped 0 to 60.
          DeathGuardLeashMetres: the leash radius of the DEATH-GUARD
-             hire (her leader died, she guards his dropped bag: every
-             fight move of hers stays this far flat of his death spot,
+             hire (their leader died, they guard the leader's dropped bag: every
+             fight move of theirs stays this far flat of the leader's death spot,
              the level band staying the bandit's, SentryLevelMetres).
-             Her own radius, wider than the bandit's SentryLeashMetres:
+             Their own radius, wider than the bandit's SentryLeashMetres:
              there is no 1.5 m of cover at a bag, but real cover within
              a few metres of one. Bandits keep SentryLeashMetres.
              Clamped 2 to 30. -->
@@ -989,6 +1014,9 @@
         <MeleeUnreachableSeconds>3</MeleeUnreachableSeconds>
         <MeleeUnreachableForgetSeconds>20</MeleeUnreachableForgetSeconds>
         <MeleeUnreachableNearMetres>3</MeleeUnreachableNearMetres>
+        <MeleeStoreyMetres>2.5</MeleeStoreyMetres>
+        <!-- UnreachableDropSeconds: a holder whose swing at their target stays blocked by a door or a wall inside their reach drops it after this long and ignores it until it is reachable again (a shut door keeps it ignored), s (3 to 60). -->
+        <UnreachableDropSeconds>10</UnreachableDropSeconds>
         <AttackerPrioritySeconds>3</AttackerPrioritySeconds>
         <!-- [SDCS-MARKWALK] The mark walk-in give-up: a Hunting or Aggressive gun hire
              whose walk to the leader's marked enemy stalls (the walk goes nowhere)
@@ -999,12 +1027,12 @@
         <!-- [SDCS-MELEEREACH] The swing arc. A swinging
              weapon (a club, a sledge, a bat) models its arc: MeleeArcRays
              rays spread across the weapon's own SwingDegrees, swept about
-             her up axis when the weapon's action is IsHorizontalSwing, else
-             about her right axis, each rolled by the weapon's SwingAngle
+             them up axis when the weapon's action is IsHorizontalSwing, else
+             about their right axis, each rolled by the weapon's SwingAngle
              about the eye-to-chest line and cast with the weapon's Sphere
              thickness, each only as long as the distance to the target.
              Any arc ray meeting a solid block blocks the swing (the target
-             counts unreachable, she retargets or switches to a thrusting
+             counts unreachable, they retarget or switch to a thrusting
              weapon or a gun). A thrusting weapon (spear, knife, knuckles by
              the tag lists below) keeps the single eye-to-chest ray and
              NpcThrustPiercesBars lets it cast with the arrow mask, so bars
@@ -1028,9 +1056,9 @@
         <MeleeSwingTags></MeleeSwingTags>
         <!-- [SDCS-MELEEREACH] A blocked swing may hit the blocking block:
              on, and the held weapon's block damage at or above
-             MeleeSwingBlockDamageMin, she swings at the solid block and
-             damages it (hires and bandits alike); below the threshold, or
-             off, she does not swing at all and the target counts
+             MeleeSwingBlockDamageMin, they swing at the solid block and
+             damage it (hires and bandits alike); below the threshold, or
+             off, they do not swing at all and the target counts
              unreachable. Only high block damage weapons hit block, the
              way a player with a sledge hammer would. -->
         <MeleeSwingHitsBlocks>false</MeleeSwingHitsBlocks>
@@ -1073,16 +1101,16 @@
              Clamped 5 to 30. -->
         <InViewReloadDeadlineSeconds>8</InViewReloadDeadlineSeconds>
     </Combat>
-    <!-- [SDCS-FOLLOW] How a hired survivor paces herself while following
+    <!-- [SDCS-FOLLOW] How a hired survivor paces themselves while following
          you, read once at boot; a missing or unreadable node warns once and
          keeps the value below (the value the code used before this section).
-         PaceNearDistMetres: at or below this distance from you she walks.
+         PaceNearDistMetres: at or below this distance from you they walk.
              Clamped 1 to 60.
-         PaceFarDistMetres: at or above this distance she moves at the full
-             speed her task asks for; between the two the speed blends. It
+         PaceFarDistMetres: at or above this distance they move at the full
+             speed their task asks for; between the two the speed blends. It
              must sit ABOVE PaceNearDistMetres (max 80); if it does not, the
              mod warns once and uses Near + 2.
-         PaceNearWalkSpeedMps: her walking speed near you, in metres per
+         PaceNearWalkSpeedMps: their walking speed near you, in metres per
              second. It must be at least 0.5 and BELOW the run-gait switch
              (2.75), or walking beside you plays as a run; if it is not, the
              mod warns once and uses 2.
@@ -1090,69 +1118,82 @@
              (the game's reach, 3.5 m in survival, stays for everyone else),
              so a hire on Far spacing still answers E. 2 to 10, default 6. -->
     <Follow>
-        <PaceNearDistMetres>8</PaceNearDistMetres>
-        <PaceFarDistMetres>10</PaceFarDistMetres>
+        <PaceNearDistMetres>3</PaceNearDistMetres>
+        <PaceFarDistMetres>6</PaceFarDistMetres>
         <PaceNearWalkSpeedMps>2</PaceNearWalkSpeedMps>
         <HireActivateReachMetres>6</HireActivateReachMetres>
     </Follow>
-    <!-- [SDCS-LOOT] What a hired survivor keeps from her looting and how far
-         she ranges, read once at boot; a missing or unreadable node warns
+    <!-- [SDCS-LOOT] What a hired survivor keeps from their looting and how far
+         they range, read once at boot; a missing or unreadable node warns
          once and keeps the value below (the value the code used before this
          section).
-         BagMaxMedical: medical units she keeps in her own bag; the rest goes
+         BagMaxMedical: medical units they keep in their own bag; the rest goes
              to your harvest window. 0 keeps none. Clamped 0 to 100.
-         BagMaxAmmoStacks: full stacks of each carried gun's ammo she keeps
-             in her own bag. 0 keeps none. Clamped 0 to 20.
-         BagMaxDrinks: douse drinks a gift puts in her own bag. 0 takes none. Clamped 0 to 100.
-         VerticalReachMetres: how far above or below you she loots: one
-             storey by default, so she clears the room above or below you
+         BagMaxAmmoStacks: full stacks of each carried gun's ammo they keep
+             in their own bag. 0 keeps none. Clamped 0 to 20.
+         BagMaxDrinks: douse drinks a gift puts in their own bag. 0 takes none. Clamped 0 to 100.
+         VerticalReachMetres: how far above or below you they loot: one
+             storey by default, so they clear the room above or below you
              but not the whole building. The horizontal reach is the loot
              action's own leaderRange. Clamped 1 to 20.
-         BagRangeMetres: how far from you, flat, she still takes a loot bag
-             on the ground: the bag is her top priority and it despawns, so
+         BagRangeMetres: how far from you, flat, they still take a loot bag
+             on the ground: the bag is their top priority and it despawns, so
              it gets its own range, wider than the container leaderRange.
-             Unlike the container it has no vertical limit: she takes a bag
-             on any floor she has a path to. Clamped 1 to 100.
+             Unlike the container it has no vertical limit: they take a bag
+             on any floor they have a path to. Clamped 1 to 100.
          ReturnTeleportMetres: after "loot around here" ends, within this
-             distance she walks back to you; beyond it she teleports. Kept
+             distance they walk back to you; beyond it they teleport. Kept
              below the stay-post leash 45. Clamped 5 to 44.
          DonePitMetres: a job that ends with you more than this many
-             metres above her feet (she is in a pit) places her beside you
+             metres above their feet (they are in a pit) places them beside you
              instead of walking. 0 disables.
          LowTopMetres: a container whose top is at most this far above
-             her feet is looted kneeling (a step in, a low reach) when she
-             stands far enough back; a taller one, waist high and up, she
-             leans into on her feet. A loot bag on the ground is always
-             looted kneeling, however close she stands. Clamped 0.3 to 3.
-         ChainMetres: when her next bag or low container is this close
-             (flat, from where she knelt), she stays kneeling and steps or
-             turns to it: the stand up clip plays only when the chain ends.
+             their feet is looted kneeling (a step in, a low reach) when they
+             stand far enough back; a taller one, waist high and up, they
+             lean into on their feet. A loot bag on the ground is always
+             looted kneeling, however close they stand. Clamped 0.3 to 3.
+         ChainMetres: when their next bag or low container is this close
+             (flat, from where they knelt), they stay kneeling and step or
+             turn to it: the stand up clip plays only when the chain ends.
              0 turns chaining off. Clamped 0 to 4.
          BagSightLift: a loot bag's eye line is checked to a point this far
              above the bag, so a bag lying in a dip of the ground is still
              seen; the ground right at the bag never hides it, a wall or a
-             hill between her and it still does. Clamped 0 to 1.5.
+             hill between them and it still does. Clamped 0 to 1.5.
          ChainHoldSeconds: after a rummage with a close target left, how long
-             she stays kneeling for the next one before she stands up after
+             they stay kneeling for the next one before they stand up after
              all. Clamped 0 to 10.
-         FaceWaitSeconds: the longest she turns toward a bag or container
-             before her rummage starts anyway. Clamped 0 to 5.
-         TurnDegreesPerSecond: how fast she turns to face what she loots, in
+         FaceWaitSeconds: the longest they turn toward a bag or container
+             before their rummage starts anyway. Clamped 0 to 5.
+         TurnDegreesPerSecond: how fast they turn to face what they loot, in
              degrees per second. Clamped 90 to 1080.
-         RummageBreakMetres: while she follows you and rummages a bag or a
-             container, she stays at it as long as you are within this many
-             metres; farther away she breaks off and follows (the items stay
+         RummageBreakMetres: while they follow you and rummage a bag or a
+             container, they stay at it as long as you are within this many
+             metres; farther away they break off and follow (the items stay
              where they were). Clamped 4 to 40.
-         DrawGraceSeconds: after a rummage ends her weapon stays stowed this
-             long; the next container she opens inside it keeps the stow, so
+         FailedRetrySeconds: how long a container she could not reach
+             or see is left out of her loot scans, seconds; 30 to 900.
+         BlockedNearMetres: a loot walk pressed into something counts as having
+             no path only this close to its target; farther away they keep
+             trying. Clamped 0.5 to 6.
+         ClimbGraceSeconds: a loot walk that climbs a tall step (the stand,
+             the jump) still counts as climbing this long after; a walk that
+             finds no path while climbing gets one more path request instead
+             of giving up, seconds; 0.5 to 10.
+         ClimbExtraSeconds: a loot walk that climbed gets this much more
+             total walking time before it gives up, seconds; 0 to 60.
+         DrawGraceSeconds: after a rummage ends their weapon stays stowed this
+             long; the next container they open inside it keeps the stow, so
              the gun does not flash out between containers. A fight draws at
              once. 0 draws as soon as the rummage ends. Clamped 0 to 30.
-         ResumeFreeSlots: when her pack fills, a loot, harvest, mine, clay,
-             pick or butcher job pauses instead of ending: she comes back to
-             you as before, and once you empty her pack to at least this many
-             free slots she goes back to the job and its post. Clamped 1 to 100.
+         PoiScanMaxChunks: the most chunks a POI clear scans for containers; a
+             building larger than this scans the chunks nearest them. Clamped 9 to 49.
+         ResumeFreeSlots: when their pack fills, a loot, harvest, mine, clay,
+             pick or butcher job pauses instead of ending: they come back to
+             you as before, and once you empty their pack to at least this many
+             free slots they go back to the job and its post. Clamped 1 to 100.
          ResumeMinutes: how long the pause waits for an empty pack; after
-             that, or when you give her any other order, it is plain follow.
+             that, or when you give their any other order, it is plain follow.
              0 turns the pause off (a full pack ends the job). Clamped 0 to 240. -->
     <Loot>
         <BagMaxMedical>5</BagMaxMedical>
@@ -1172,37 +1213,80 @@
         <FaceWaitSeconds>1.5</FaceWaitSeconds>
         <TurnDegreesPerSecond>360</TurnDegreesPerSecond>
         <RummageBreakMetres>12</RummageBreakMetres>
+        <FailedRetrySeconds>180</FailedRetrySeconds>
+        <PoiScanMaxChunks>25</PoiScanMaxChunks>
+        <BlockedNearMetres>2</BlockedNearMetres>
+        <ClimbGraceSeconds>3</ClimbGraceSeconds>
+        <ClimbExtraSeconds>15</ClimbExtraSeconds>
     </Loot>
 
     <!-- [SDCS-AMMO] A hired survivor inside your land claim (or an ally's)
-         tops up the ammo for her gun from the base's containers when her
-         spare rounds for it drop below one magazine: broadcast storage
+         tops up the ammo for their gun from the base's containers when their
+         spare rounds for it drop below half of the restock target: broadcast storage
          anywhere in the claims and the unlocked chests you or your allies
-         placed within BaseKeeper ChestReachMetres of her, never her own pack
-         and never another player's box. She takes it from where she stands,
-         into her pack. Read once at boot; a missing or unreadable node warns
+         placed within BaseKeeper ChestReachMetres of them, never their own pack
+         and never another player's box. The survivor takes it from where they stand,
+         into their pack. Read once at boot; a missing or unreadable node warns
          once and keeps the value below.
-         RestockTarget: the spare rounds she tops up to, per gun. 0 = she
-             never restocks. Clamped 0 to 5000.
-         RestockCheckSeconds: how often she checks. Clamped 1 to 120.
+         RestockTarget: the spare rounds they top up to, per gun. 0 = they
+             never restock. Clamped 0 to 5000.
+         RestockBelowFraction: they restock when their spare rounds fall
+             under this share of RestockTarget. Clamped 0.1 to 1.
+         RestockCheckSeconds: how often they check. Clamped 1 to 120.
          RestockRetrySeconds: after a check that took nothing (no ammo in
-             the base, or she is outside it), the wait before the next.
-             Clamped 5 to 600. -->
+             the base, or they are outside it), the wait before the next.
+             Clamped 5 to 600.
+         DryWarnCooldownSeconds: the least time between two "out of ammo" lines from one survivor, in seconds. Clamped 10 to 600. -->
     <Ammo>
         <RestockTarget>120</RestockTarget>
+        <RestockBelowFraction>0.5</RestockBelowFraction>
         <RestockCheckSeconds>5</RestockCheckSeconds>
         <RestockRetrySeconds>30</RestockRetrySeconds>
+        <DryWarnCooldownSeconds>60</DryWarnCooldownSeconds>
     </Ammo>
+
+    <!-- [SDCS-ADS] A survivor raises her gun to aim down the sights when she shoots
+         at range at a target she can see. The ranges sit with the kneel (Combat KneelMinTargetMetres):
+         close up she fires from the hip. The pose does not change her accuracy:
+         that stays her level's (Progression), whether she aims or not; aimed only
+         perk effects on her gun do apply while she aims. Read once at boot; a
+         missing or unreadable node warns once and keeps the value below.
+         Enabled: true = she aims down the sights at range; false = never.
+         EnterMetres: she aims at targets this far or farther. 0 or more.
+         ExitMetres: once aiming, she keeps aiming down to this distance. Must
+             be below EnterMetres, else it becomes EnterMetres minus 1 (not under 0).
+         MixedZoneMetres: from EnterMetres out to this distance a roll per target
+             decides hip fire or the sights (it sticks for that target). Never
+             below EnterMetres.
+         MixedZoneChancePercent: the chance of the sights in that zone. 0 to 100.
+         MinHoldSeconds: the least time a pose is held before it changes. 0 or more.
+         ReleaseSeconds: after she loses the target or the sight of it, how long
+             she keeps aiming. 0 or more.
+         SightGraceSeconds: how long a lost sight of the target is forgiven. 0 or more.
+         ZombiesOnly: true = she aims only at zombies; false = at any target.
+         InVehicle: true = a seated survivor shooting from a vehicle aims too. -->
+    <Ads>
+        <Enabled>true</Enabled>
+        <EnterMetres>10</EnterMetres>
+        <ExitMetres>8</ExitMetres>
+        <MixedZoneMetres>15</MixedZoneMetres>
+        <MixedZoneChancePercent>50</MixedZoneChancePercent>
+        <MinHoldSeconds>0.4</MinHoldSeconds>
+        <ReleaseSeconds>0.8</ReleaseSeconds>
+        <SightGraceSeconds>0.5</SightGraceSeconds>
+        <ZombiesOnly>true</ZombiesOnly>
+        <InVehicle>false</InVehicle>
+    </Ads>
 
     <!-- [SDCS-LEAD] Your Charismatic Nature perk on your hired survivors (the game's
          perk reaches only other players): its ranks as the game has them, read from
          your current rank once a second; nothing while you are not in the world.
          Read once at boot; a missing or unreadable node warns once and keeps the
          value below (the game's own number).
-         RegenPerSecond: rank 1 and up, health she regains per second. Clamped 0 to 5.
-         DamageBonus: rank 2 and up, the extra damage she deals (0.2 = 20 percent),
+         RegenPerSecond: rank 1 and up, health they regain per second. Clamped 0 to 5.
+         DamageBonus: rank 2 and up, the extra damage they deal (0.2 = 20 percent),
              to blocks too with a melee weapon. Clamped 0 to 1.
-         DamageResist: rank 3 and up, the share of damage she does not take
+         DamageResist: rank 3 and up, the share of damage they do not take
              (0.1 = 10 percent). Clamped 0 to 0.9. -->
     <Leadership>
         <RegenPerSecond>0.5</RegenPerSecond>
@@ -1212,117 +1296,124 @@
 
     <!-- [SDCS-BANDIT] The bandits (npcSdcsBandit* classes).
          PlayerDamage: the damage a bandit deals to a PLAYER, as a multiplier on
-             her weapon's own (1 = full, 0.5 = half). Only players: survivors,
+             their weapon's own (1 = full, 0.5 = half). Only players: survivors,
              zombies and animals take full damage. Change it while playing with
              the console command sdcsbandit damage 0.75 (that lasts until the game
              restarts; edit this value to keep it). Clamped 0 to 5.
-         SpreadByTier: an EXTRA spread for a bandit, by her tier (T1, T2, T3), added to
-             her hip spread on top of her level's aim (Progression
+         SpreadByTier: an EXTRA spread for a bandit, by their tier (T1, T2, T3), added to
+             their hip spread on top of their level's aim (Progression
              BanditAimErrorAtLevel1): 0 = no extra, 1 = one
-             more hip spread of her gun. Clamped 0 to 10 each.
-         SeekMemorySeconds: how long a bandit keeps seeking an enemy she lost sight of,
-             from the last moment she saw it (or was hit by it); then she gives up.
+             more hip spread of their gun. Clamped 0 to 10 each.
+         SeekMemorySeconds: how long a bandit keeps seeking an enemy they lost sight of,
+             from the last moment they saw it (or were hit by it); then they give up.
          SeekArriveMetres: close enough to the last-seen spot to count as having got
              there and start searching.
          SeekArriveHeightMetres: and no farther above or below the spot than this, so a
-             bandit on the floor above or below it keeps walking her path instead of
+             bandit on the floor above or below it keeps walking their path instead of
              stopping over it. Kept below one storey. Also used by an Aggressive hire's
              seek. Clamped 1 to 10.
-         SeekSearchSeconds: how long she searches the spot for it before giving up
+         SeekSearchSeconds: how long they search the spot for it before giving up
              and resting.
          SeekHitSeedSeconds: a shot re-seeds the seek only this fresh (measured from
-             the last time she was hit by anyone); a give-up does not re-arm the
+             the last time they were hit by anyone); a give-up does not re-arm the
              seek until a new shot lands inside this window.
-         SeekLookTurnSeconds: during the search, her look turns to a fresh random
+         SeekLookTurnSeconds: during the search, their look turns to a fresh random
              point at this interval.
          SeekLookMetres: how far away those search look points are. These Seek* keys also
-             time an Aggressive hire's seek of a bandit she lost sight of (the hire seek
+             time an Aggressive hire's seek of a bandit they lost sight of (the hire seek
              reuses the bandits' seek task and these settings; its leash is Cover
              GunThreatLeashMetres, not a key here).
          MatesMinMetres, MatesMaxMetres: when a biome line spawns a bandit whose class
-             names mates (SdcsSpawnMates), each mate spawns this far from her, in whole
+             names mates (SdcsSpawnMates), each mate spawns this far from them, in whole
              metres, on a spot a zombie could spawn on. Clamped 0 to 31 and 1 to 32;
              the maximum is kept above the minimum.
          MatesMinPlayerMetres: a mate's spot is at least this far from every player, so
-             she does not appear in front of one. The console test command
+             they do not appear in front of one. The console test command
              sdcsbandit group places its mates beside the player and ignores it.
              Clamped 0 to 100.
          LineCooldownSeconds: the moment a bandit locks onto a person to fight (a
-             player or an NPC, never a zombie or an animal) she says one cold line
-             from her personality's CombatLines (the voice mod's personalities.xml),
+             player or an NPC, never a zombie or an animal) they say one cold line
+             from their personality's CombatLines (the voice mod's personalities.xml),
              then not again for this long. Spoken by text to speech only: with it
-             off she stays silent. Clamped 0 to 3600.
+             off they stay silent. Clamped 0 to 3600.
          LineGroupQuietSeconds, LineGroupMetres: after a bandit's line, every other
-             bandit within LineGroupMetres of where she said it stays quiet for
+             bandit within LineGroupMetres of where they said it stays quiet for
              LineGroupQuietSeconds, so only the first of a group speaks. Clamped 0
              to 3600 and 0 to 200.
-         SleepWake: true = a sleeping bandit wakes when she hears or sees someone,
+         SleepWake: true = a sleeping bandit wakes when they hear or see someone,
              the way a sleeping zombie does, in a room you have not entered too:
              your noise (a gunshot carries far, a crouched step barely), or you in
-             her sleeping view; she wakes with you as her target and goes to where
-             she noticed you. A survivor she hears or sees wakes her the same way.
-             Walking into her room still wakes the room. false = she wakes only
-             when her room wakes, when she is hurt or when a blast hits her. Her
-             hearing and sleeping sight thresholds are her class's Sleeper*
+             their sleeping view; they wake with you as their target and go to where
+             they noticed you. A survivor they hear or see wakes them the same way.
+             Walking into their room still wakes the room. false = they wake only
+             when their room wakes, when they are hurt or when a blast hits them. Their
+             hearing and sleeping sight thresholds are their class's Sleeper*
              properties (entityclasses.xml npcSdcsBase, the zombie's own values).
          WakeCheckSeconds: how often a sleeping bandit's senses run. Clamped 0.25
              to 2.
-         WakeSightMetres: how far she sees while asleep. Clamped 2 to 20.
-         WakeSightAngle: her sleeping view cone, in degrees, around the way she
-             faces. Clamped 30 to 360.
-         WakeSightCurveMetres: the distance over which the light she needs to
-             wake rises from her point blank value to her far one, so a lit player
-             wakes her from farther than a dark one. Clamped 10 to 60, and never
+         WakeSightMetres: how far they see while asleep. Clamped 2 to 20.
+         WakeSightAngle: their sleeping view cone, in degrees, around the way they
+             face. Clamped 30 to 360.
+         WakeSightCurveMetres: the distance over which the light they need to
+             wake rises from their point blank value to their far one, so a lit player
+             wakes them from farther than a dark one. Clamped 10 to 60, and never
              below WakeSightMetres.
-         NoCoverRetrySeconds: a melee bandit with no cover to hop to charges her
-             target instead (her approach while she sees him, her seek while she
-             does not), and looks for cover again only after this long. Clamped
+         NoCoverRetrySeconds: a melee bandit with no cover to hop to charges their
+             target instead (their approach while they see the target, their seek while they
+             do not), and looks for cover again only after this long. Clamped
              0.5 to 30.
-         DropUnseenSeconds: a bandit holds on to an enemy only while she has seen
+         DropUnseenSeconds: a bandit holds on to an enemy only while they have seen
              it, heard it or been hurt by it within this many seconds; after that
-             she drops it and goes back to her post or her patrol. Clamped 2 to 60.
-         SentryLeashMetres: a posted bandit holds her post in a fight. Posted: a
-             sentry (the Bandits Sentry and SentryRanged sleeper groups: she wakes on
-             her sleeper spot on the Stay order, her post there) or any bandit on the
-             Stay or Guard order (the guard spawn blocks). She may step this far, flat,
-             from her post for cover or a clear shot, never off its level (more than
-             SentryLevelMetres up or down); she does not approach, back off, seek
-             or follow a noise, and she still shoots, throws and fights in melee from
-             there. Knocked off it she walks back. Clamped 0.5 (her own cell only)
+             they drop it and go back to their post or their patrol. Clamped 2 to 60.
+         SentryLeashMetres: a posted bandit holds their post in a fight. Posted: a
+             sentry (the Bandits Sentry and SentryRanged sleeper groups: they wake on
+             their sleeper spot on the Stay order, their post there) or any bandit on the
+             Stay or Guard order (the guard spawn blocks). The survivor may step this far, flat,
+             from their post for cover or a clear shot, never off its level (more than
+             SentryLevelMetres up or down); they do not approach, back off, seek
+             or follow a noise, and they still shoot, throw and fight in melee from
+             there. Knocked off it they walk back. Clamped 0.5 (their own cell only)
              to 6. A gun holder keeps this leash in a fight; a melee holder keeps it
-             out of a fight (SentryMeleeLeashMetres below).
+             out of a fight (SentryMeleeLeashMetres below). A class may override it
+             for itself with SdcsWildLeashMetres (entityclasses.xml).
          SentryMeleeLeashMetres: a posted survivor holding a melee weapon (bare hands
              count; a bandit or a friendly sentry, or a bandit on the Stay or Guard
-             order) fights like a guard at a gate: in a fight she steps out to an
-             enemy within this far, flat, of her post, fights it, and walks back to
-             her post when the fight is over. The level band is the same
-             SentryLevelMetres: the enemy must stand on her post's level, so she
-             never drops or jumps off it to reach one. A gun holder (and a gun holder
-             swapped to her knife for an enemy at her feet) keeps SentryLeashMetres.
+             order) fights like a guard at a gate: in a fight they step out to an
+             enemy within this far, flat, of their post, fights it, and walks back to
+             their post when the fight is over. The level band is the same
+             SentryLevelMetres: the enemy must stand on their post's level, so they
+             never drop or jumps off it to reach one. A gun holder (and a gun holder
+             swapped to their knife for an enemy at their feet) keeps SentryLeashMetres.
              Hires and roaming bandits are not posted and do not use it. Clamped 1.5
-             to 15.
-         SentryEngageMetres: a friendly sentry on her post (not hired yet) fights any
-             enemy this close to her POST, not only one that hurt her, stands at her
-             feet or comes for her, so a zombie cannot walk past her post to you. Her
-             leash still holds her on the post, and she still needs to see it and have
+             to 15. A class may override it for itself with SdcsWildMeleeLeashMetres
+             (entityclasses.xml).
+         SentryEngageMetres: a friendly sentry on their post (not hired yet) fights any
+             enemy this close to their POST, not only one that hurt them, stands at their
+             feet or comes for them, so a zombie cannot walk past their post to you. Their
+             leash still holds them on the post, and they still need to see it and have
              a clear shot. A bandit sentry is hostile and fights on sight anyway, so
-             she does not use it. Clamped 5 to 40.
-         SentryLevelMetres: how far above or below her post's floor still counts as on
+             they do not use it. A hire on the Guard order uses it the same way around
+             her guard post. The radius is capped by the guard's held gun's range (a
+             shotgun reaches about 10 m, a pipe pistol 40, a rifle 80); a guard with no
+             gun keeps 40 at most. At the default of 80 m, and clamped 5 to 80, so the
+             default is also the ceiling: past 80 the game's sight stops.
+             A class may override it for itself with SdcsWildEngageMetres (entityclasses.xml).
+         SentryLevelMetres: how far above or below their post's floor still counts as on
              it for a posted bandit (the leash's height band, separate from the
-             seek's SeekArriveHeightMetres): her cover spot, her cover path, her step
-             out and her dodge step all stay within it of the post's floor, and
-             knocked farther off she walks back. A full block is 1.0 m, so at the
-             default only her own floor counts. Clamped 0.25 to 2.5.
-         SentryShoveReturnMetres: how far flat of where she stood a shoved posted
-             survivor must be before she takes a short walk back to that spot. The
+             seek's SeekArriveHeightMetres): their cover spot, their cover path, their step
+             out and their dodge step all stay within it of the post's floor, and
+             knocked farther off they walk back. A full block is 1.0 m, so at the
+             default only their own floor counts. Clamped 0.25 to 2.5.
+         SentryShoveReturnMetres: how far flat of where they stood a shoved posted
+             survivor must be before they take a short walk back to that spot. The
              game's body overlap recovery separates overlapping bodies by direct
-             position shifts, and a survivor standing still with no move of her own
+             position shifts, and a survivor standing still with no move of their own
              drifts at the nudge rate (a walking one's own drive cancels it): pushed
-             farther than this from where she stood while standing still, she steps
-             back, and her own walk counters the nudge. The reference is where she
-             stopped, not the post, so her own step-outs (a sentry to cover or a clear
+             farther than this from where they stood while standing still, they step
+             back, and their own walk counters the nudge. The reference is where they
+             stopped, not the post, so their own step-outs (a sentry to cover or a clear
              shot, a melee guard to fight) are not undone. The step-back runs on a
-             0.2 s pass while she is posted, standing still and on her post's floor
+             0.2 s pass while they are posted, standing still and on their post's floor
              (within SentryLevelMetres of it); a sentry already off the edge is the
              guard walk-back's job, not this nudge's. Clamped 0.1 to 1.5.
          PoiTierFloors: a POI's difficulty tier (the skulls the game shows) sets a
@@ -1358,16 +1449,16 @@
         <DropUnseenSeconds>10</DropUnseenSeconds>
         <SentryLeashMetres>1.5</SentryLeashMetres>
         <SentryMeleeLeashMetres>6</SentryMeleeLeashMetres>
-        <SentryEngageMetres>20</SentryEngageMetres>
+        <SentryEngageMetres>80</SentryEngageMetres>
         <SentryLevelMetres>0.6</SentryLevelMetres>
         <SentryShoveReturnMetres>0.3</SentryShoveReturnMetres>
         <PoiTierFloors>1:1,2:1,3:100,4:100,5:400,6:400</PoiTierFloors>
     </Bandits>
 
     <!-- [SDCS-REPAIRSKILL] A hired keeper learns to repair by repairing. Every paid
-         repair swing and every rebuilt block pays her the repair XP a player earns
-         for the same materials, into her repair XP and her level. Her repair XP sets
-         the strongest building material she may work; workstations, traps and
+         repair swing and every rebuilt block pays them the repair XP a player earns
+         for the same materials, into their repair XP and their level. Their repair XP sets
+         the strongest building material they may work; workstations, traps and
          electrics are open to every keeper. Read once at boot; a missing or
          unreadable node warns once and keeps the value below.
          Enabled: false = every keeper repairs everything (the XP still counts).
@@ -1390,15 +1481,15 @@
         <ConcreteMaxDamage>5000</ConcreteMaxDamage>
     </RepairSkill>
 
-    <!-- [SDCS-CRAFTSKILL] A specialist learns her craft by crafting. Every craft a
-         workstation makes for her counts in each role she holds whose stations
-         (Crafting, CookStations and the rest) include that station. Her skill in
+    <!-- [SDCS-CRAFTSKILL] A specialist learns their craft by crafting. Every craft a
+         workstation makes for their counts in each role they hold whose stations
+         (Crafting, CookStations and the rest) include that station. Their skill in
          the role is those crafts divided by CraftsPerLevel, and each of the game's
-         crafting skills on the role's list is raised to at least that level in her
+         crafting skills on the role's list is raised to at least that level in their
          own progression: the game's recipe unlocks and craft quality read it there,
          the same way they read a player's. A skill never drops, and it stays when
-         she drops the role. Backpack crafts do not count. Read once at boot.
-         Enabled: false stops the learning (what she has learned stays).
+         they drop the role. Backpack crafts do not count. Read once at boot.
+         Enabled: false stops the learning (what they have learned stays).
          CraftsPerLevel: the crafts a skill level takes, clamped 1 to 1000. With 10,
              a new Cook can make corn on the cob after 20 crafts at the campfire.
          CookSkills, BlacksmithSkills, ChemistSkills, CrafterSkills: the game's
@@ -1414,35 +1505,36 @@
         <CrafterSkills>craftingArmor,craftingBackpack,craftingBlades,craftingBows,craftingClubs,craftingElectrician,craftingExplosives,craftingHandguns,craftingHarvestingTools,craftingKnuckles,craftingMachineGuns,craftingRepairTools,craftingRifles,craftingRobotics,craftingSalvageTools,craftingShotguns,craftingSledgehammers,craftingSpears,craftingTraps,craftingVehicles,craftingWorkstations</CrafterSkills>
     </CraftSkill>
 
-    <!-- [SDCS-TRADE] Selling to a wild survivor: she buys what she can use (medical,
-         and ammo for a gun she carries up to her Loot bag cap) at the game's normal
-         price, paid from the coins in her bag. Read once at boot.
+    <!-- [SDCS-TRADE] Selling to a wild survivor: they buy what they can use (medical,
+         and ammo for a gun they carry up to their Loot bag cap) at the game's normal
+         price, paid from the coins in their bag. Read once at boot.
          StartCoinsMin, StartCoinsMax: the coins a NEW wild survivor starts with, an
-             even roll between the two (her purse before anyone buys from her).
-             0 and 0 = she starts with none. Clamped 0 to 20000.
-         BuyMaxMedical: she buys medical items while her bag holds fewer units than
-             this. Keep it above Loot BagMaxMedical: her start kit fills her bag to
-             that cap, so at the same value she never buys medical. Clamped 0 to 100. -->
+             even roll between the two (their purse before anyone buys from them).
+             0 and 0 = they start with none. Clamped 0 to 20000.
+         BuyMaxMedical: they buy medical items while their bag holds fewer units than
+             this. Keep it above Loot BagMaxMedical: their start kit fills their bag to
+             that cap, so at the same value they never buy medical. Clamped 0 to 100. -->
     <Trade>
         <StartCoinsMin>50</StartCoinsMin>
         <StartCoinsMax>150</StartCoinsMax>
         <BuyMaxMedical>10</BuyMaxMedical>
     </Trade>
 
-    <!-- [SDCS-PICKPOCKET] A wild survivor whose class sets SdcsPickpocket="true" (off by
-         default: most survivors never steal) picks a player's pocket: one stack from
-         his backpack, of the wild loot filter's kind (ListedTags, or worth MinValue a
-         unit, dukes always, at most MaxCoins of them). He stops her when he sees her:
-         she says a line and backs off for BackOffSeconds, no fight. What she takes goes
-         where her loot goes: what she can use into her bag, the rest into her stock for
-         sale, so you can buy it back. Single player and the host's own player for now.
-         Read once at boot.
-         Enabled: false turns pickpocketing off for every survivor, whatever her class
-             sets (thief-class survivors still spawn and act as survivors).
+    <!-- [SDCS-PICKPOCKET] A wild survivor whose class sets SdcsThief="true" (off by
+         default: most survivors never steal; the old SdcsPickpocket still works) steals
+         from a player's pockets: one stack from their backpack, of the wild loot filter's
+         kind (ListedTags, or worth MinValue a unit, dukes always, at most MaxCoins of
+         them). The player stops the survivor when the player sees the survivor: they say
+         a line and back off for BackOffSeconds, no fight. What they take goes where their
+         loot goes: what they can use into their bag, the rest into their stock for sale,
+         so you can buy it back. A thief tries the nearest player, on a dedicated server too,
+         and skips one whose backpack is open. Read once at boot.
+         Enabled: false turns stealing off for every survivor, whatever their class
+             sets (a thief class survivor still spawns and acts as a survivor).
          SurvivorMinutes: one attempt per thief per this many minutes.
          VictimMinutes: one attempt on the same player per this many minutes.
-         ReachMetres: how close she must be. -->
-    <Pickpocket>
+         ReachMetres: how close they must be. -->
+    <Thief>
         <Enabled>true</Enabled>
         <SurvivorMinutes>10</SurvivorMinutes>
         <VictimMinutes>30</VictimMinutes>
@@ -1451,28 +1543,35 @@
         <MinValue>100</MinValue>
         <ListedTags>medical,ammo,food,drinks,csm</ListedTags>
         <BackOffSeconds>5</BackOffSeconds>
-    </Pickpocket>
+    </Thief>
 
     <!-- [SDCS-GUARD] Survivors told to guard the same spot (a squad Guard order,
          or one Guard order after another from where you stand) spread out
          instead of crowding onto it: the newer posts step aside into a line
          abreast facing your way, then a rank behind.
          SpacingBlocks: blocks between neighbouring posts, 1 to 5.
-         PatrolMetres: on Guard and return she walks out to a spot within this
-         many metres of her post, looks outward 4 to 10 s, walks back, faces your
-         way 4 to 10 s, and repeats (a fight or a talk sends her back first).
-         0 = she holds her post. Clamped 0 to 20. -->
+         PatrolMetres: on Guard and return they walk out to a spot within this
+         many metres of their post, looks outward 4 to 10 s, walks back, faces your
+         way 4 to 10 s, and repeats (a fight or a talk sends them back first).
+         0 = they hold their post. Clamped 0 to 20.
+         RoamMetres: a roaming guard's area is the POI box she stands in, within this
+         many metres of her post; a class may set its own with SdcsWildRoamMetres (entityclasses.xml).
+         Clamped 5 to 60.
+         RoamMarginMetres: how far past that area a roaming guard chases before walking back;
+         a class sets its own with SdcsWildRoamMarginMetres. Clamped 0 to 20. -->
     <Guard>
         <SpacingBlocks>2</SpacingBlocks>
         <PatrolMetres>6</PatrolMetres>
+        <RoamMetres>20</RoamMetres>
+        <RoamMarginMetres>10</RoamMarginMetres>
     </Guard>
     <!-- [SDCS-WANDER] A survivor or bandit wandering (no order, or the Wander
          order) who gets nowhere, pressed into a car wreck while the wander keeps
-         picking new points, gives that wander up and rests a moment before she
-         wanders again (the hidden SdcsWanderRest buff in buffs.xml, 10 s).
-         StuckMetres: she counts as getting somewhere once she is this far from
-             where she last was. Clamped 1 to 10.
-         StuckSeconds: she gives up when she has not got that far for this long.
+         picking new points, gives that wander up and rests a moment before they
+         wander again (the hidden SdcsWanderRest buff in buffs.xml, 10 s).
+         StuckMetres: they count as getting somewhere once they are this far from
+             where they last were. Clamped 1 to 10.
+         StuckSeconds: they give up when they have not got that far for this long.
              Clamped 2 to 60. -->
     <Wander>
         <StuckMetres>3</StuckMetres>
@@ -1481,43 +1580,53 @@
 
     <!-- [SDCS-SEEK] The shared point walk (a resident's routine walk, the
          seek, the medic walk): its stall uses the Wander StuckMetres and
-         StuckSeconds above, and the door on her path.
-         StallMinMetres: near the end of a walk she needs only what is left
-             outside her arrival band to count as getting somewhere, never
+         StuckSeconds above, and the door on their path.
+         StallMinMetres: near the end of a walk they need only what is left
+             outside their arrival band to count as getting somewhere, never
              less than this. Clamped 0.1 to 3.
-         DoorOpenMetres: a closed, unlocked door that is one of her path's
-             next two nodes opens when she is this close to it (flat).
+         DoorOpenMetres: a closed, unlocked door that is one of their path's
+             next two nodes opens when they are this close to it (flat).
              Clamped 0.5 to 3.
-         DoorCloseSeconds: the door she opened closes again this long after.
+         DoorCloseSeconds: the door they opened closes again this long after.
              Clamped 1 to 30.
-         DoorSeekMetres: when her walk stalls, or her path ends short of the
-             spot, a closed unlocked door within this many metres of her is
-             the way through when it is nearer the spot than she is (on her
-             way) or within DoorSeekSpotMetres of the spot: she walks to the
-             cell in front of it on her side, opens it and walks through.
+         DoorSeekMetres: when their walk stalls, or their path ends short of the
+             spot, a closed unlocked door within this many metres of them is
+             the way through when it is nearer the spot than they are (on their
+             way) or within DoorSeekSpotMetres of the spot: they walk to the
+             cell in front of it on their side, opens it and walks through.
              Once per walk. The search reads every block of a box this many
-             metres round her, once per seek. Clamped 2 to 32.
+             metres round them, once per seek. Clamped 2 to 32.
          DoorSeekSpotMetres: a door this close to the spot also counts when
-             it is not on her way (a spot just through a wall from her, the
-             door round the side). 0 seeks only doors on her way. Clamped 0
+             it is not on their way (a spot just through a wall from them, the
+             door round the side). 0 seeks only doors on their way. Clamped 0
              to 32.
-         DoorSeekRepathSeconds: when her walk through the door she sought
-             fails, she paths to the spot at once and again this long after,
+         DoorSeekRepathSeconds: when their walk through the door they sought
+             fails, they path to the spot at once and again this long after,
              when the path grid has taken in the open door. Clamped 0.5 to 10.
-         DoorPassMetres: after opening the door she sought she walks through
+         DoorPassMetres: after opening the door they sought they walk through
              it (the cell in front, the door cell, the cell beyond) and then
-             paths to the spot; the door stays open until she is this many
+             paths to the spot; the door stays open until they are this many
              metres past the door cell, then closes DoorCloseSeconds later.
              Clamped 0.5 to 3.
          DoorHoldMaxSeconds: the most seconds that door is held open (a walk
              that gets stuck lets it go after this). Clamped 4 to 60.
-         OffFurnitureSnapMetres: when her walk stalls or a wander gives up
-             while she stands on a bed, a counter or a model block, she steps
+         OffFurnitureSnapMetres: when their walk stalls or a wander gives up
+             while they stand on a bed, a counter or a model block, they step
              to the nearest floor cell within 2 m (the work step's seconds,
-             Routine WorkStepSeconds); still off it after them, she is moved
-             onto it when it is within this many metres. 0 never moves her.
+             Routine WorkStepSeconds); still off it after them, they are moved
+             onto it when it is within this many metres. 0 never moves them.
              Clamped 0 to 3. -->
     <PointWalk>
+        <!-- StraightFirst: true = every walk goes straight at its spot when the open-ground line is clear (false = A* always) (true or false). -->
+        <StraightFirst>true</StraightFirst>
+        <!-- LineMetres: how far a straight walk may go at its spot before it falls back to A*, m, for every straight walk incl. POI clear (6 to 40). -->
+        <LineMetres>20</LineMetres>
+        <!-- LineCheckSeconds: how often the direct line is re-checked and the straight walk's move order renewed, s (0.1 to 0.5; the game drops a move order after about half a second). -->
+        <LineCheckSeconds>0.25</LineCheckSeconds>
+        <!-- LineMaxStepMetres: the largest floor step a straight-line walker accepts between two samples, m (0.3 to 1.5). -->
+        <LineMaxStepMetres>1.0</LineMaxStepMetres>
+        <!-- LineMaxRiseMetres: the most height between her feet and a straight walk's target, m; a target further up or down is on another floor and gets a path (0.5 to 4). -->
+        <LineMaxRiseMetres>1.5</LineMaxRiseMetres>
         <StallMinMetres>0.5</StallMinMetres>
         <DoorOpenMetres>1.5</DoorOpenMetres>
         <DoorCloseSeconds>4</DoorCloseSeconds>
@@ -1527,10 +1636,28 @@
         <DoorSeekRepathSeconds>3</DoorSeekRepathSeconds>
         <DoorPassMetres>1</DoorPassMetres>
         <DoorHoldMaxSeconds>12</DoorHoldMaxSeconds>
+        <!-- ClimbStandRiseMetres: a crouched walker stands up before jumping a next point that rises more than this high (a crouched jump cannot fire on such a step), m (0.8 to 1.9). -->
+        <ClimbStandRiseMetres>1.1</ClimbStandRiseMetres>
+        <!-- ClimbStandReachMetres: the tall point must be at most this far ahead, flat, to count as her next step (0.5 to 3). -->
+        <ClimbStandReachMetres>1.5</ClimbStandReachMetres>
+        <!-- ClimbStandHoldSeconds: crouch requests are dropped while the stand for that step holds, s (0.5 to 5). -->
+        <ClimbStandHoldSeconds>1.5</ClimbStandHoldSeconds>
+        <!-- ClimbJump: while that stand holds and she stands at the step without getting closer, she jumps it herself (the game's own blocked jump can miss a step near 1.45 m, and its stuck jump never runs for a survivor). false = only the game's jump. -->
+        <ClimbJump>true</ClimbJump>
+        <!-- ClimbJumpStallSeconds: how long she stands at the tall step without progress before she jumps it, s (0.2 to 3; keep it under 1, the stuck stop that drops her move after about a second). -->
+        <ClimbJumpStallSeconds>0.5</ClimbJumpStallSeconds>
+        <!-- ClimbJumpProgressMetres: getting this much closer to the step, flat, restarts that wait, m (0.02 to 0.5). -->
+        <ClimbJumpProgressMetres>0.1</ClimbJumpProgressMetres>
+        <!-- ClimbJumpDistanceMetres: the jump's forward distance, m (0.3 to 1.5). -->
+        <ClimbJumpDistanceMetres>0.7</ClimbJumpDistanceMetres>
+        <!-- ClimbJumpHeightMetres: the jump's height, m (0.5 to 2). -->
+        <ClimbJumpHeightMetres>1.3</ClimbJumpHeightMetres>
+        <!-- ClimbBridgeSettleSeconds: while she climbs a tall step (the stand, her jump in the air) and this long after, the follow bridge leaves her move alone instead of steering her at the leader, s (0 to 5). -->
+        <ClimbBridgeSettleSeconds>1</ClimbBridgeSettleSeconds>
     </PointWalk>
 
     <!-- Cover (the cover spot scan, [SDCS-COVER]): the scan builds a ring
-         of standable cells around her and probes the sides that face the
+         of standable cells around them and probes the sides that face the
          threat, by block facts first and short bullet-stop rays second.
          SearchRadiusBlocks: the ring radius in blocks (Chebyshev) of the
              sdcscover console bench ONLY. Clamped 1 to 12. The live scans
@@ -1548,23 +1675,23 @@
              on the same frame, and without the cap every scan would run in
              that one frame; a pick that does not fit this frame retries next
              frame. Clamped 1 to 16. The sdcscover bench is exempt.
-         LowCoverMinMetres: a side is low cover (she is hidden crouched) when
+         LowCoverMinMetres: a side is low cover (they are hidden crouched) when
              its blocked run from the floor reaches this height in metres.
-         StandCoverMinMetres: a side is standing cover (she is hidden
+         StandCoverMinMetres: a side is standing cover (they are hidden
              standing) when its blocked run reaches this height in metres.
          OverShotMetres: the sample height in metres of the over-the-top
-             shot test for low cover (her shot toward the threat from
+             shot test for low cover (their shot toward the threat from
              standing height, blocked within the first 0.6 m or not).
          ThreatRadiusMetres: the true distance in metres the threat scan
              looks for gunfire threats (players, bandits, gun-armed
              survivors; zombies never count).
-         ThreatMemorySeconds: how long a threat she stopped seeing stays
-             on her list before it expires.
-         MaxThreats: the most threats her list keeps, nearest first.
+         ThreatMemorySeconds: how long a threat they stopped seeing stays
+             on their list before it expires.
+         MaxThreats: the most threats their list keeps, nearest first.
              Clamped 1 to 8.
          ThreatRefreshSeconds: the most often the threat list refreshes,
              in seconds.
-         ThreatHitWindowSeconds: a threat scan runs while she was hit
+         ThreatHitWindowSeconds: a threat scan runs while they were hit
              within this many seconds.
          LeanBodyDegrees: the full lean-out-to-fire in degrees at a lean
              amount of 1, spread across the three spine bones. Clamped
@@ -1572,21 +1699,21 @@
          LeanSpeed: the lean amount per second the lean eases at. Clamped
              0.5 to 20.
          LeanWallMarginMetres: the clearance in metres the lean keeps
-             between her head and a wall (the wall stop).
+             between their head and a wall (the wall stop).
          LeanHeadOffsetMetres: the sideways head shift in metres at a
              full lean, which LeanBodyDegrees produces (change the two
              together). The wall stop limits the lean with it, and the
-             cover scan puts her lean peek this far to each side.
+             cover scan puts their lean peek this far to each side.
          ArriveMetres: the flat distance in metres to the spot that counts
              as arrived; the last metre is walked directly.
-         MinHoldSeconds: how long she holds a spot before she may leave it
-             when she is not flanked.
+         MinHoldSeconds: how long they hold a spot before they may leave it
+             when they are not flanked.
          AdvanceHoldSeconds: the shorter hold while advancing between
              spots (P4c1 holds the base hold for everyone).
-         ReentryCooldownSeconds: the no-cover wait after she leaves a
+         ReentryCooldownSeconds: the no-cover wait after they leave a
              spot, so a flanked leave does not re-commit at once.
          FollowAreaMetres: the area radius for a hired follow order,
-             around her leader.
+             around their leader.
          FlankCheckSeconds: the most often the held spot is re-traced for
              a flank, in seconds.
          NoSpotCooldownSeconds: the no-cover wait after a scan finds no
@@ -1604,9 +1731,9 @@
         <MaxThreats>4</MaxThreats>
         <ThreatRefreshSeconds>0.5</ThreatRefreshSeconds>
         <ThreatHitWindowSeconds>5</ThreatHitWindowSeconds>
-        <!-- GunThreatMemorySeconds: after a threat has engaged (it targeted her, her leader or a squad mate; a bandit, another bandit; or it hurt her), it still counts as a GUN THREAT for this long, s. -->
+        <!-- GunThreatMemorySeconds: after a threat has engaged (it targeted them, their leader or a squad mate; a bandit, another bandit; or it hurt them), it still counts as a GUN THREAT for this long, s. -->
         <GunThreatMemorySeconds>15</GunThreatMemorySeconds>
-        <!-- GunThreatLeashMetres: how far from her leader a gun threat may sit and still authorise a Defensive hire to answer it, and holds her engagement commitment to it, m. -->
+        <!-- GunThreatLeashMetres: how far from their leader a gun threat may sit and still authorise a Defensive hire to answer it, and holds their engagement commitment to it, m. -->
         <GunThreatLeashMetres>40</GunThreatLeashMetres>
         <LeanBodyDegrees>25</LeanBodyDegrees>
         <LeanSpeed>4</LeanSpeed>
@@ -1617,53 +1744,58 @@
         <AdvanceHoldSeconds>3</AdvanceHoldSeconds>
         <ReentryCooldownSeconds>2</ReentryCooldownSeconds>
         <FollowAreaMetres>8</FollowAreaMetres>
-        <!-- LeaderMoveMarginMetres: slack beyond her follow cover area; her held spot is left and re-picked at the leader's current position when the leader is this far past it, m. -->
+        <!-- LeaderMoveMarginMetres: slack beyond their follow cover area; their held spot is left and re-picked at the leader's current position when the leader is this far past it, m. -->
         <LeaderMoveMarginMetres>2</LeaderMoveMarginMetres>
         <FlankCheckSeconds>0.5</FlankCheckSeconds>
         <NoSpotCooldownSeconds>3</NoSpotCooldownSeconds>
-        <!-- HideSeconds: how long she stays hidden in cover before she pops out to fire, s. -->
+        <!-- HideSeconds: how long they stay hidden in cover before they pop out to fire, s. -->
         <HideSeconds>2</HideSeconds>
         <!-- FireMinSeconds: the shortest out-of-cover firing window one cycle rolls, s. -->
         <FireMinSeconds>1</FireMinSeconds>
         <!-- FireMaxSeconds: the longest out-of-cover firing window one cycle rolls, s. -->
         <FireMaxSeconds>2.5</FireMaxSeconds>
-        <!-- LeanSettleSeconds: how long her lean gets to reach out before she aims, s. -->
+        <!-- LeanSettleSeconds: how long their lean gets to reach out before they aim, s. -->
         <LeanSettleSeconds>0.3</LeanSettleSeconds>
-        <!-- PeekMaxSeconds: the longest she stays out of cover without seeing the target before she goes back, and a blind loss longer than this ends the firing window early, s. -->
+        <!-- PeekMaxSeconds: the longest they stay out of cover without seeing the target before they go back, and a blind loss longer than this ends the firing window early, s. -->
         <PeekMaxSeconds>1.5</PeekMaxSeconds>
-        <!-- PeekCheckSeconds: the cadence of her head-to-target sight check while out of cover, s. -->
+        <!-- PeekCheckSeconds: the cadence of their head-to-target sight check while out of cover, s. -->
         <PeekCheckSeconds>0.1</PeekCheckSeconds>
-        <!-- PeekMissesBeforeMove: pop-outs in a row that never see the target before she leaves the spot and re-picks one she can fire from. -->
+        <!-- PeekMissesBeforeMove: pop-outs in a row that never see the target before they leave the spot and re-picks one they can fire from. -->
         <PeekMissesBeforeMove>2</PeekMissesBeforeMove>
-        <!-- BadSpotSeconds: how long a spot she left for no sight stays skipped by her re-picks, s. -->
+        <!-- BadSpotSeconds: how long a spot they left for no sight stays skipped by their re-picks, s. -->
         <BadSpotSeconds>10</BadSpotSeconds>
+        <!-- WalkStuckMetres and WalkStuckSeconds: a cover or hold walk that moves less than this far in this long gives up, m and s. -->
+        <WalkStuckMetres>3</WalkStuckMetres>
+        <WalkStuckSeconds>6</WalkStuckSeconds>
         <!-- RetakeAfterSeconds: a holder without cover re-takes a shot position (moves to a cell that sees the last-seen point) after this long unseen, s. -->
         <RetakeAfterSeconds>1</RetakeAfterSeconds>
         <!-- RetakeCooldownSeconds: the wait between two re-take attempts for one holder, s. -->
         <RetakeCooldownSeconds>3</RetakeCooldownSeconds>
         <!-- RetakeMoveMaxSeconds: a re-take walk that has not arrived after this long gives up (stall or timeout), s. -->
         <RetakeMoveMaxSeconds>5</RetakeMoveMaxSeconds>
-        <!-- PeekLookSeconds: how long a melee holder (Wait mode) looks at the threat once she sees it before she goes back behind cover, s. -->
+        <!-- PeekLookSeconds: how long a melee holder (Wait mode) looks at the threat once they see it before they go back behind cover, s. -->
         <PeekLookSeconds>0.75</PeekLookSeconds>
-        <!-- BoundStepMetres: the farthest a Bound-mode hop (the Aggressive melee holder) may be from her, m. -->
+        <!-- BoundStepMetres: the farthest a Bound-mode hop (the Aggressive melee holder) may be from them, m. -->
         <BoundStepMetres>12</BoundStepMetres>
         <!-- BoundMinGainMetres: the flat distance a Bound-mode hop must cut toward the threat to be eligible, m. -->
         <BoundMinGainMetres>3</BoundMinGainMetres>
-        <!-- BoundHoldSeconds: how long a Bound-mode holder holds crouched behind a hop before she picks the next one, s. -->
+        <!-- BoundHoldSeconds: how long a Bound-mode holder holds crouched behind a hop before they pick the next one, s. -->
         <BoundHoldSeconds>1.5</BoundHoldSeconds>
         <!-- MeleeCloseMetres: the flat distance at which an Aggressive melee holder steps out of cover to fight the threat, m. -->
         <MeleeCloseMetres>6</MeleeCloseMetres>
         <!-- DefensiveCloseInMetres: the 3D distance at which a Defensive melee holder steps out of cover toward a gunman, with or without a clear line, m (1 to 15). -->
         <DefensiveCloseInMetres>5</DefensiveCloseInMetres>
-        <!-- DefensiveAssistMetres: the distance from her leader at which a Defensive melee holder steps out toward a gunman that targets the party (her, her leader or a squad mate), m (5 to 40). -->
+        <!-- DefensiveAssistMetres: the distance from their leader at which a Defensive melee holder steps out toward a gunman that targets the party (them, their leader or a squad mate), m (5 to 40). -->
         <DefensiveAssistMetres>15</DefensiveAssistMetres>
-        <!-- HuntingLeashMetres: the distance from her leader at which a Hunting hire engages any enemy she sees, and keeps her fight commitment, m (8 to 40). -->
+        <!-- HuntingLeashMetres: the distance from their leader at which a Hunting hire engages any enemy they see, and keeps their fight commitment, m (8 to 40). -->
         <HuntingLeashMetres>20</HuntingLeashMetres>
-        <!-- ShelterMetres: how close to her leader a sheltering (spotless, Wait-mode) hired holder crouches, m. -->
+        <!-- HireDropUnseenSeconds: a hire holds a fight only on an enemy she has seen, heard or been hurt by within this many seconds; after that she lets it go and follows, s (2 to 60). -->
+        <HireDropUnseenSeconds>10</HireDropUnseenSeconds>
+        <!-- ShelterMetres: how close to their leader a sheltering (spotless, Wait-mode) hired holder crouches, m. -->
         <ShelterMetres>2</ShelterMetres>
         <!-- ShelterRescanSeconds: how often a sheltering holder re-scans for a cover spot, s. -->
         <ShelterRescanSeconds>3</ShelterRescanSeconds>
-        <!-- FruitlessRescanMoveMetres: after a cover scan that found nothing, she does not scan again until she, her threat or her cover area centre has moved this far (or her threat, mode or order changed, or FruitlessRescanSeconds passed); meanwhile she takes the same no-cover exit, m (0.5 to 10). -->
+        <!-- FruitlessRescanMoveMetres: after a cover scan that found nothing, they do not scan again until they, their threat or their cover area centre has moved this far (or their threat, mode or order changed, or FruitlessRescanSeconds passed); meanwhile they take the same no-cover exit, m (0.5 to 10). -->
         <FruitlessRescanMoveMetres>2</FruitlessRescanMoveMetres>
         <!-- FruitlessRescanSeconds: the longest a cover scan that found nothing is trusted when nothing moves; it saves scans only when longer than NoSpotCooldownSeconds and ShelterRescanSeconds, s (0.5 to 15). -->
         <FruitlessRescanSeconds>9</FruitlessRescanSeconds>
@@ -1683,13 +1815,13 @@
          stance. Enabled is the kill switch. SpottedDefault is what a hire with
          no personality behaviour (the SdcsSpotted cvar unset) does when the
          target notices the party on the way in (backoff / fight / charge;
-         anything else reads as fight). ApproachSpeedScale is her approach
-         pace as a fraction of her walk speed (0.3 to 1.0). GiveUpSeconds: the
+         anything else reads as fight). ApproachSpeedScale is their approach
+         pace as a fraction of their walk speed (0.3 to 1.0). GiveUpSeconds: the
          approach gives up after this long (5 to 60 s). GiveUpPerMetreSeconds:
          the give-up grows by this many seconds per metre the stalk starts
          beyond its 20 m free line, so a far stalk gets time to arrive (0 to
          5 s/m; 0 keeps the base line for every start). SightGraceSeconds:
-         an ordered quiet kill keeps stalking this long after she loses
+         an ordered quiet kill keeps stalking this long after they lose
          sight of the target, s (0 to 20; 0 = stop at once).
          OrderRangeMetres: how
          far from the player the ordered target may sit when the order lands
@@ -1710,7 +1842,7 @@
         <GiveUpSeconds>30</GiveUpSeconds>
         <!-- GiveUpPerMetreSeconds: the give-up's per-metre extra, s per m past the 20 m free line (0 to 5; 0 = the base line for every start). -->
         <GiveUpPerMetreSeconds>1</GiveUpPerMetreSeconds>
-        <!-- StalkRetrySeconds: after a stalk ends because the target spotted or noticed her, or the approach stalled or timed out, she leaves that target alone this long before she stalks it again; an ordered quiet kill is never held back by it, s (0 to 60; 0 = off). -->
+        <!-- StalkRetrySeconds: after a stalk ends because the target spotted or noticed them, or the approach stalled or timed out, they leave that target alone this long before they stalk it again; an ordered quiet kill is never held back by it, s (0 to 60; 0 = off). -->
         <StalkRetrySeconds>10</StalkRetrySeconds>
         <SightGraceSeconds>10</SightGraceSeconds>
         <OrderRangeMetres>60</OrderRangeMetres>
@@ -1721,28 +1853,95 @@
         <ShotMinMetres>6</ShotMinMetres>
         <!-- ShotMaxMetres: the farthest a bow hire shoots from on an ordered quiet kill, m (8 to 40). -->
         <ShotMaxMetres>20</ShotMaxMetres>
-        <!-- ShotHoldSeconds: how long a bow hire stays crouched after her shot, so the arrow lands while she is still crouched (the bow's sneak bonus reads it at impact), s (0.2 to 3). -->
+        <!-- ShotHoldSeconds: how long a bow hire stays crouched after their shot, so the arrow lands while they are still crouched (the bow's sneak bonus reads it at impact), s (0.2 to 3). -->
         <ShotHoldSeconds>2</ShotHoldSeconds>
-        <!-- ShotRepathMetres: a bow hire walking to her shot re-aims her walk when the target has moved this far, m (0.5 to 5). -->
+        <!-- ShotRepathMetres: a bow hire walking to their shot re-aims their walk when the target has moved this far, m (0.5 to 5). -->
         <ShotRepathMetres>1.5</ShotRepathMetres>
-        <!-- ShotSideStepMetres: a bow hire whose line to the target is blocked at her shooting spot tries spots this far and half this far to either side for a clear line, never inside the target's notice distance, m (0 to 5, 0 off). -->
+        <!-- ShotSideStepMetres: a bow hire whose line to the target is blocked at their shooting spot tries spots this far and half this far to either side for a clear line, never inside the target's notice distance, m (0 to 5, 0 off). -->
         <ShotSideStepMetres>3</ShotSideStepMetres>
-        <!-- SneakHitParity: a hire's sneak hit (she is crouched and the target has not noticed her) deals what the player's hit with the same weapon would: the hit is scaled by the world's Melee or Ranged Damage setting over its Entity Damage setting (true or false). -->
+        <!-- SneakHitParity: a hire's sneak hit (they are crouched and the target has not noticed them) deals what the player's hit with the same weapon would: the hit is scaled by the world's Melee or Ranged Damage setting over its Entity Damage setting (true or false). -->
         <SneakHitParity>true</SneakHitParity>
-        <!-- SightGraceAllStalks: a stalk she starts on her own or on your mark keeps going through a short loss of sight, to where she last saw or heard the target, for SightGraceSeconds; false = only your Stealth kill order does (true or false). -->
+        <!-- SightGraceAllStalks: a stalk they start on their own or on your mark keeps going through a short loss of sight, to where they last saw or heard the target, for SightGraceSeconds; false = only your Stealth kill order does (true or false). -->
         <SightGraceAllStalks>true</SightGraceAllStalks>
-        <!-- HoldCrouchesWithLeader: a hire holding on an enemy stays crouched while you crouch; false = she crouches only under gunfire (true or false). -->
+        <!-- HoldCrouchesWithLeader: a hire holding on an enemy stays crouched while you crouch; false = they crouch only under gunfire (true or false). -->
         <HoldCrouchesWithLeader>true</HoldCrouchesWithLeader>
     </Stealth>
 
+    <!-- [SDCS-POICLEAR] The clear-this-POI hire order: she works the sleepers of the POI her leader stands in,
+         nearest first, and waits for him at the next room. Read once at first use. -->
+    <PoiClear>
+        <!-- LeashMetres: how far from her leader she works, m (20 to 120). -->
+        <LeashMetres>60</LeashMetres>
+        <!-- WaitLeaderMetres: she waits at a room until her leader is this close, m (2 to 20). -->
+        <WaitLeaderMetres>6</WaitLeaderMetres>
+        <!-- StuckSeconds: she gives a walk up when she has not moved for this long, s (5 to 60). -->
+        <StuckSeconds>15</StuckSeconds>
+        <!-- TargetGiveUpSeconds: she drops one target after this long on it, s (10 to 180). -->
+        <TargetGiveUpSeconds>45</TargetGiveUpSeconds>
+        <!-- RunGiveUpSeconds: the whole run ends after this long, s (60 to 1800). -->
+        <RunGiveUpSeconds>600</RunGiveUpSeconds>
+        <!-- TargetSleepingBandits: false = she skips sleeping bandits (entering their room wakes it); true = she takes them as targets (true or false). -->
+        <TargetSleepingBandits>false</TargetSleepingBandits>
+        <!-- LootRooms: true = once the sleepers of a room are dead she loots every container in that room before the next room; false = she only clears (true or false). A full pack stops the looting, never the clearing. -->
+        <LootRooms>true</LootRooms>
+        <!-- LootRoomGiveUpSeconds: she leaves a room she is looting after this long, s (10 to 600). -->
+        <LootRoomGiveUpSeconds>90</LootRoomGiveUpSeconds>
+        <!-- FloorSweep: true = before she leaves a cleared floor she loots every container on it, and when every room is done she makes one last pass over the whole POI for anything left; false = she loots only inside the rooms (true or false). Locked containers stay skipped. -->
+        <FloorSweep>true</FloorSweep>
+        <!-- FloorSweepHeightMetres: how far above her feet a floor sweep looks for containers, m (2 to 8). -->
+        <FloorSweepHeightMetres>4</FloorSweepHeightMetres>
+        <!-- SweepGiveUpSeconds: she ends a floor sweep or the last pass after this long, s (30 to 900). -->
+        <SweepGiveUpSeconds>180</SweepGiveUpSeconds>
+        <!-- FinalPassGraceSeconds: after the run's time limit and its final pass have passed, wait this long before ending the run, s (0 to 300). -->
+        <FinalPassGraceSeconds>30</FinalPassGraceSeconds>
+        <!-- LockedDoors: what she does at a room behind a locked door, which she always leaves until every other room is done: break = she breaks the door with an axe, then clears the room; skip = she leaves the room (break or skip). -->
+        <LockedDoors>break</LockedDoors>
+        <!-- BreakDoorGiveUpSeconds: she stops breaking a door after this long and skips its room, s (10 to 300). -->
+        <BreakDoorGiveUpSeconds>60</BreakDoorGiveUpSeconds>
+        <!-- BreakDoorMaxHealth: a locked door with more health left than this is never broken during a clear; she treats it as a wall and finds another way in or skips the room (100 to 100000). Iron doors have 5000, vault and roll up doors 15000, steel garage doors 30000. -->
+        <BreakDoorMaxHealth>5000</BreakDoorMaxHealth>
+        <!-- RetryUnreachableSeconds: a room she cannot reach comes back for another try after this long instead of being dropped, s (0 to 600; 0 = never, the drop as before). -->
+        <RetryUnreachableSeconds>120</RetryUnreachableSeconds>
+        <!-- NoZombieMetres: a room whose nearest live enemy is farther than this counts as having no zombies near and is looted straight away once she arrives, m (3 to 20). A room whose sleepers have not spawned yet always qualifies. -->
+        <NoZombieMetres>8</NoZombieMetres>
+        <!-- RetryAloneSeconds: while alone on a retry hold the soonest held room is tried again after this long instead of waiting out RetryUnreachableSeconds, s (0 to 120; 0 = never early). -->
+        <RetryAloneSeconds>15</RetryAloneSeconds>
+        <!-- RetryLeaderMoveMetres: while alone on a retry hold the soonest held room is tried again when her leader has moved this far from where she left him, m (1 to 20). -->
+        <RetryLeaderMoveMetres>4</RetryLeaderMoveMetres>
+        <!-- UnreachableTries: a room that came back from its cannot-reach result this many times on one run is skipped for the rest of the run instead of going onto another retry hold (1 to 10; 1 = at once). -->
+        <UnreachableTries>2</UnreachableTries>
+        <!-- RouteReplanMax: how many times one POI clear walk may re-plan around locked doors its route crosses before the room defers (0 to 10; 0 = she breaks a locked door on her route instead of planning round it). -->
+        <RouteReplanMax>0</RouteReplanMax>
+        <!-- BreakMissSwings: how many swings landing off the door steer her aim to its fixed point, and at the door's last stage may finish it (1 to 10). -->
+        <BreakMissSwings>2</BreakMissSwings>
+        <!-- OtherFloorMetres: a route that ends this far below or above a room's spot means the room is on another floor she has no way into; she walks to its door instead, metres (1.5 to 6). -->
+        <OtherFloorMetres>2.5</OtherFloorMetres>
+        <!-- ReachSearchNodes: how many route nodes the search for the reachable cell nearest an unreachable room may visit; 500 to 30000. -->
+        <ReachSearchNodes>6000</ReachSearchNodes>
+        <!-- ReachHeightWeight: how much a metre of height counts against a metre of flat distance in that search; 1 to 10. -->
+        <ReachHeightWeight>3</ReachHeightWeight>
+        <!-- BreakInAfterSeconds: during a clear, a fight target she cannot reach because a door is in the way makes her break that door in after this long, s (1 to 30). -->
+        <BreakInAfterSeconds>3</BreakInAfterSeconds>
+        <!-- BreakLockedDoorMetres: during a clear with LockedDoors = break, a closed locked door on her route within this distance, flat, is broken as she meets it instead of walking up to it and turning away, m (0.8 to 4). -->
+        <BreakLockedDoorMetres>1.5</BreakLockedDoorMetres>
+        <!-- TargetUnreachableMetres: during a clear, her first navigator route to one target that ends this far short of it means no way on this floor and she skips that target at once instead of chasing the dead route, m (2 to 10). A route end another floor away always counts. -->
+        <TargetUnreachableMetres>4</TargetUnreachableMetres>
+        <!-- BreakSealed: when her room loot scan has nothing left she breaks open SEALED crates with her axe (a crate with no storage whose breaking places the open twin that carries its own fresh loot); locked containers stay skipped until lockpicking is added (true or false). -->
+        <BreakSealed>true</BreakSealed>
+        <!-- RouteOrder: true = she works the rooms in the order of her walking route to each (the path she would really walk from where she stands); false = nearest first in a straight line, through walls (true or false). -->
+        <RouteOrder>true</RouteOrder>
+        <!-- RouteOrderWaitSeconds: with RouteOrder on, how long she waits before picking the next room for the walking routes to be measured; rooms not measured by then keep the straight line order, s (0 to 10). -->
+        <RouteOrderWaitSeconds>2</RouteOrderWaitSeconds>
+    </PoiClear>
+
     <!-- [SDCS-THROW] NPCs throw the explosives they carry: a bandit rolls
-         a few at spawn from her class's SdcsThrowables property, a hire
-         throws what is in her pack, and each throw uses one up. Nobody
+         a few at spawn from their class's SdcsThrowables property, a hire
+         throws what is in their pack, and each throw uses one up. Nobody
          throws near friends: the predicted blast must not reach the
-         thrower, her leader, a squad mate (bandits spare bandits), and a
-         hire never throws when it reaches her leader's land claim. Timed
+         thrower, their leader, a squad mate (bandits spare bandits), and a
+         hire never throws when it reaches their leader's land claim. Timed
          charges only at long range. Hold fire never throws.
-         HiresThrow: a hired NPC may throw on her own, by stance.
+         HiresThrow: a hired NPC may throw on their own, by stance.
          BanditsThrow: a bandit may throw.
          MinRangeMetres: the closest target distance a throw may aim at, m.
          MaxRangeMetres: the farthest target distance a throw may aim at, m.
@@ -1759,7 +1958,7 @@
              worth it.
          GroupClaimSeconds: while a friend's throw claim is this fresh,
              nobody else throws at that group (one thrower per group), s.
-         RefusedRetrySeconds: after a refused wind-up she does not try
+         RefusedRetrySeconds: after a refused wind-up they do not try
              again for this long, s.
          ThrowSpeed: the MINIMUM launch speed in metres per second the
              throw's arc is solved for.
@@ -1769,7 +1968,7 @@
          ThrowSpeedMargin: the multiplier on the distance-fitted speed,
              the clearance over the exact reach.
          WindUpSeconds: the wind-up before the release, s.
-         FaceDegrees: the turn phase starts the wind-up when she is facing
+         FaceDegrees: the turn phase starts the wind-up when they are facing
              the aim point within this angle, degrees (1 to 179).
          TurnMaxSeconds: the turn phase gives up after this long and the
              wind-up starts anyway, s.
@@ -1778,10 +1977,10 @@
     <Throw>
         <HiresThrow>true</HiresThrow>
         <BanditsThrow>true</BanditsThrow>
-        <!-- BanditMolotovGroupsOnly: true, a bandit saves her molotov for a group
+        <!-- BanditMolotovGroupsOnly: true, a bandit saves their molotov for a group
              (GroupMinCount enemies within GroupRadiusMetres of the target) and never
              throws it at a lone target hiding in cover; a pipe bomb still goes at a
-             lone hider. false, her molotov also goes at a lone target she lost sight
+             lone hider. false, their molotov also goes at a lone target they lost sight
              of. Hires are not affected. -->
         <BanditMolotovGroupsOnly>true</BanditMolotovGroupsOnly>
         <MinRangeMetres>5</MinRangeMetres>
@@ -1829,7 +2028,7 @@
          bandit's thrown bomb is a danger to everyone in its radius).
          HiresDodge: hired and wild survivors dodge. A wild survivor
              (unhired) dodges with this switch, the bandits' does not
-             cover her.
+             cover them.
          BanditsDodge: the SDCS bandits dodge (grenades included).
          MarginMetres: the margin added to the blast radius for the
              danger test, metres (perks enlarge the radius, the int
@@ -1852,18 +2051,18 @@
         <MolotovFireSeconds>8</MolotovFireSeconds>
     </Dodge>
 
-    <!-- Emotes: short gestures a survivor plays on her own.
+    <!-- Emotes: short gestures a survivor plays on their own.
          Reactions: one group per event.
-             Hire: she salutes right after you hire her.
-             FightEnd: a hire fist bumps when a fight she was in is over
+             Hire: they salute right after you hire them.
+             FightEnd: a hire fist bumps when a fight they were in is over
                  (bandits never do).
-             Greet: she waves with her greeting when it plays toward you.
+             Greet: they wave with their greeting when it plays toward you.
          Each group: Enabled (true or false), Chance (0 to 1, how often it
          plays when it may) and CooldownSeconds (per survivor, s; 0 = none).
-         A reaction is skipped, never saved for later, while she fights,
-         walks, plays another animation, works a job, sits in a vehicle or
-         has an enemy near. The one exception is the hire salute:
-         Hire PendingSeconds (0 to 10, s) is how long it waits for her to be
+         A reaction is skipped, never saved for later, while they fight,
+         walk, play another animation, work a job, sit in a vehicle or
+         have an enemy near. The one exception is the hire salute:
+         Hire PendingSeconds (0 to 10, s) is how long it waits for them to be
          free after the hire before it is dropped. A survivor already hired
          when the world loads never salutes. -->
     <Emotes>
@@ -1872,13 +2071,13 @@
              Clips (clip ids from SdcsAnimClips.xml, comma separated, one
              picked at random each time; an unknown id is skipped with a
              warning). A reaction never plays in a fight, with an enemy
-             near, while she walks, works a job, sits in a vehicle or plays
+             near, while they walk, work a job, sit in a vehicle or play
              another animation: it is skipped, never queued.
-             Hire: she was just hired. FightEnd: a fight she was in is over
-             (hires only). Greet: her greeting plays toward you.
-             Talk: a chat reply of hers starts playing as speech.
-             Nod: she accepts an order (an order wheel or voice order is
-             answered, or she speaks one of the Lines). Shake: she refuses
+             Hire: they were just hired. FightEnd: a fight they were in is over
+             (hires only). Greet: their greeting plays toward you.
+             Talk: a chat reply of theirs starts playing as speech.
+             Nod: they accept an order (an order wheel or voice order is
+             answered, or they speak one of the Lines). Shake: they refuse
              one (the same, or one of its Lines). Lines: the spoken line ids
              that nod or shake, comma separated; an entry ending in a colon
              covers every line id that starts with it. A line in both lists
@@ -1925,47 +2124,47 @@
                 <Lines>job.refused,patrol.none,patrol.far,craft.cant,craft.busy,craft.fuel,craft.noclaim:,craft.trader:,craft.inuse:,ammo.same,ammo.none,ammo.nogun,ammo.unknown,vehicle.noroom,vehicle.far,basekeep.nobase,book.nothing,book.notbook,book.none,harvest.notool,mine.notool,clay.notool,butcher.notool,basekeep.notool</Lines>
             </Shake>
         </Reactions>
-        <!-- FollowBreakDistance: while she follows, a survivor's emote
-             ends when her leader is farther than this, m (1 to 30); the
-             clip holds while she follows and her leader is near, so a small
+        <!-- FollowBreakDistance: while they follow, a survivor's emote
+             ends when their leader is farther than this, m (1 to 30); the
+             clip holds while they follow and their leader is near, so a small
              step does not cancel the dance. On any other order (Stay,
              Guard, wild) the emote completes; the distance is not used.
              A threat or an order still ends any emote. -->
         <FollowBreakDistance>6</FollowBreakDistance>
-        <!-- ClipDrawDelaySeconds: a clip that put her item away (a held
+        <!-- ClipDrawDelaySeconds: a clip that put their item away (a held
              prop such as the craft hammer or the book, or an emote) keeps it
              away this long after it ends on its own or is stopped to make
              way for the next clip, s (0 to 2). A held prop clip that starts
              in that time keeps it away for its own length, so chained clips
-             never show her item in between; otherwise it comes back when the
+             never show their item in between; otherwise it comes back when the
              time is up. 0 brings it back the moment a clip ends. A threat,
-             an order, a move or her death brings it back at once. -->
+             an order, a move or their death brings it back at once. -->
         <ClipDrawDelaySeconds>0.25</ClipDrawDelaySeconds>
         <!-- ClipBlendSeconds: a listed clip (an emote, an idle clip, a craft
-             or a read clip) eases in from the pose she shows and, when it is
+             or a read clip) eases in from the pose they show and, when it is
              interrupted (an order, a move, the leader leaving), back out to
-             her normal pose over this long, s (0 to 2.5). A clip that ends on
+             their normal pose over this long, s (0 to 2.5). A clip that ends on
              its own eases back over ClipBlendOutSeconds instead. Two clips in
              a row ease into each other the same way. 0 snaps, as before. A
-             threat, her death or a rebuilt body ends a clip at once with no
+             threat, their death or a rebuilt body ends a clip at once with no
              ease, and rolls, dodges, bandages and throws never ease. -->
         <ClipBlendSeconds>0.6</ClipBlendSeconds>
         <!-- ClipBlendOutSeconds: a listed clip that ends on its own (its own
-             timer, a driver's stop) eases back out to her normal pose over
+             timer, a driver's stop) eases back out to their normal pose over
              this long, s (0 to 2.5); the slower, relaxed return to idle than
              the ease in. 0 snaps out, as before. -->
         <ClipBlendOutSeconds>1.2</ClipBlendOutSeconds>
         <!-- Idle: a hire who stands still and free now and then plays a short
              idle clip (a stretch, a warm up). Never in a fight, with an enemy
-             near, while she walks, works a job, sits in a vehicle, plays
-             another animation or chats with you, or while the leader she
-             follows walks. Stay, Guard and a still leader count as idle.
+             near, while they walk, work a job, sit in a vehicle, play
+             another animation or chat with you, or while the leader they
+             follow walks. Stay, Guard and a still leader count as idle.
              Enabled: true or false.
-             StillSeconds: how long she stands still and free first, s.
+             StillSeconds: how long they stand still and free first, s.
              MinIntervalSeconds and MaxIntervalSeconds: the random wait between
-             two idle clips of hers, s (each survivor rolls her own).
+             two idle clips of theirs, s (each survivor rolls their own).
              StillMetres: a move of more than this between two looks, once a
-             second (hers, or her leader's while she follows), counts as
+             second (theirs, or their leader's while they follow), counts as
              walking, m.
              Clips: clip ids from SdcsAnimClips.xml, comma separated; an
              unknown id is skipped with a warning.
@@ -2003,30 +2202,30 @@
     </Emotes>
     <!-- Routine (POI residents): a friendly survivor a POI
          maker places with a sleeper volume (the group GroupNPCSurvivors, or
-         any friendly survivor group) lives in that POI: she claims the
-         nearest free bed in the POI as her home and the nearest free work
-         station as her work place, one survivor per bed and per station.
-         A claim frees when she dies or despawns, when its block is gone or
-         when she is hired. Wild survivors from the biome never adopt a POI.
-         Her day: she works at her station by day, heads home a while
-         before dusk, stays near her bed in the evening, sleeps on her bed
-         from a while after dusk to dawn, and idles at home until work
+         any friendly survivor group) lives in that POI: they claim the
+         nearest free bed in the POI as their home and the nearest free work
+         station as their work place, one survivor per bed and per station.
+         A claim frees when they die or despawn, when its block is gone or
+         when they are hired. Wild survivors from the biome never adopt a POI.
+         Their day: they work at their station by day, head home a while
+         before dusk, stay near their bed in the evening, sleep on their bed
+         from a while after dusk to dawn, and idle at home until work
          starts again.
-         Her night: at her bed she lies down onto it (a raised bed) or
-         settles straight onto it (a floor bed or bedroll) and sleeps there
-         until dawn; then she stirs and gets up. With no free bed she
-         sleeps on a bedroll from her pack where she stands (only a look:
-         nobody can take it, and it is gone at dawn). A hostile she sees or
-         hears close by, an attack or an order gets her up at once; a
-         player who talks to her (the E key) wakes her with a stir first,
-         and she goes back to bed a while later if it is still night. Dusk and dawn are the
-         world's own (its daylight length). On a blood moon night she stays
+         Their night: at their bed they lie down onto it (a raised bed) or
+         settle straight onto it (a floor bed or bedroll) and sleep there
+         until dawn; then they stir and get up. With no free bed they
+         sleep on a bedroll from their pack where they stand (only a look:
+         nobody can take it, and it is gone at dawn). A hostile they see or
+         hear close by, an attack or an order gets them up at once; a
+         player who talks to them (the E key) wakes them with a stir first,
+         and they go back to bed a while later if it is still night. Dusk and dawn are the
+         world's own (its daylight length). On a blood moon night they stay
          home from a while before dusk until dawn and never works or walks
-         out. With no work station she idles near home by day; with no bed
-         she idles near work at night. She walks between her places (never
-         a teleport), never leaves her POI, and a fight, an order or a chat
+         out. With no work station they idle near home by day; with no bed
+         they idle near work at night. The survivor walks between their places (never
+         a teleport), never leaves their POI, and a fight, an order or a chat
          still comes first. Hired survivors are untouched.
-         The claims and her day show in the sdcsresident command.
+         The claims and their day show in the sdcsresident command.
          Enabled: true or false.
          BedBlocks and WorkBlocks: block names, comma separated; a name
          ending in * covers every block that starts with it (bed02* is
@@ -2037,111 +2236,111 @@
          by its residents this long, s (5 to 3600).
          WorkStartHours: work starts this long after dawn, game hours (0 to
          12).
-         HomeBeforeDuskHours: she heads home this long before dusk, game
-         hours (0 to 12); on a blood moon night she is home from then on.
-         SleepAfterDuskHours: she sleeps from this long after dusk, game
+         HomeBeforeDuskHours: they head home this long before dusk, game
+         hours (0 to 12); on a blood moon night they are home from then on.
+         SleepAfterDuskHours: they sleep from this long after dusk, game
          hours (0 to 12).
-         AnchorArriveMetres: she has reached her bed or station spot within
+         AnchorArriveMetres: they have reached their bed or station spot within
          this distance, m (0.5 to 5).
-         IdleRadiusMetres: at her spot she idles and wanders within this
-         distance of it; farther out she walks back, m (0.5 to 20, never
+         IdleRadiusMetres: at their spot they idle and wander within this
+         distance of it; farther out they walk back, m (0.5 to 20, never
          below AnchorArriveMetres).
-         WalkRetrySeconds: a walk that gets nowhere stops; she idles where
-         she stopped and tries again after this long, s (5 to 600).
+         WalkRetrySeconds: a walk that gets nowhere stops; they idle where
+         they stopped and try again after this long, s (5 to 600).
          ArriveLevelMetres: a height difference above this is another
-         floor, so she is not at her spot (her walk has not arrived and
-         she reads as away from it), m (0.5 to 4).
-         ArriveHeightMetres: her walk has arrived at her spot only within
-         this height of it, and at her work station only where her eyes
+         floor, so they are not at their spot (their walk has not arrived and
+         they read as away from it), m (0.5 to 4).
+         ArriveHeightMetres: their walk has arrived at their spot only within
+         this height of it, and at their work station only where their eyes
          see the station (never working through a wall), m (0.2 to 2,
          never above ArriveLevelMetres).
-         WorkSeconds: by day at her work station she stands at it, facing
+         WorkSeconds: by day at their work station they stand at it, facing
          it, and plays the station's craft clips (the Crafting AnimStations
          and AnimSets a hire uses while crafting) for a work spell this
          long, min,max s, a random length between them (each 5 to 3600).
-         She crafts nothing: no items, no fuel, the station is untouched.
-         A fight, an order, a talk or a hire ends the work at once; she
-         goes back to it later. A station with no clip set: she idles near
+         The survivor crafts nothing: no items, no fuel, the station is untouched.
+         A fight, an order, a talk or a hire ends the work at once; they
+         go back to it later. A station with no clip set: they idle near
          it.
-         BreakSeconds: after a work spell she takes a break this long (she
-         idles and wanders near the station), min,max s (each 5 to 3600),
+         BreakSeconds: after a work spell they take a break this long (they
+         idle and wanders near the station), min,max s (each 5 to 3600),
          then works again.
          StrollChance: at the start of a break, and once an evening when
-         she is settled at home (never on a horde night), she sometimes
-         strolls instead of wandering near her spot: she walks to a random
-         floor spot anywhere in her POI (opening doors on the way),
+         they are settled at home (never on a horde night), they sometimes
+         stroll instead of wandering near their spot: they walk to a random
+         floor spot anywhere in their POI (opening doors on the way),
          lingers there and walks back. The chance of a stroll, 0 to 1
-         (0 = never, 1 = every time). If her break ends mid stroll she goes
+         (0 = never, 1 = every time). If their break ends mid stroll they go
          back to work; a stroll walk that gets stuck just ends.
-         StrollMinMetres: a stroll spot is at least this far from her spot,
+         StrollMinMetres: a stroll spot is at least this far from their spot,
          m (0 to 200). A POI too small for one: no stroll.
-         StrollLingerSeconds: she lingers at the stroll spot this long,
+         StrollLingerSeconds: they linger at the stroll spot this long,
          min,max s, a random length between them (each 1 to 600).
-         WorkFlame: true = while she works a workstation, every player sees
+         WorkFlame: true = while they work a workstation, every player sees
          it running: the fire of a campfire, forge or chemistry station and
          the moving part a station shows while it crafts (the cement
-         mixer's drum); it stops when she stops. Only the look: no fuel
+         mixer's drum); it stops when they stop. Only the look: no fuel
          burns, the station is untouched and nothing is saved. false = the
          station stays still.
          RotateStations: true = a resident who is the only one working
-         stations in her POI moves to another free station of the POI each
+         stations in their POI moves to another free station of the POI each
          work spell (a random one, never the same twice in a row while
          another is free). Two or more residents working stations there
-         each keep their own. false = she keeps the one she claimed.
+         each keep their own. false = they keep the one they claimed.
          BedTopMetres: how high each bed's lying surface is over its floor,
          m, as family:top entries (comma separated; a family ending in *
          covers every block that starts with it). An entry may add a third
-         number, family:top:yaw, that turns her on that family's beds,
+         number, family:top:yaw, that turns them on that family's beds,
          degrees. The shipped tops are measured from each bed's own shape.
          BedTopFallbackMetres: the top of a bed on BedBlocks that has no
          entry, m (0 to 2).
-         RaisedBedMetres: a bed this high or higher is raised: she lies
-         down onto it and stands straight up at the end; a lower one is a
-         floor bed: she settles onto it and gets up from the floor, m (0 to
+         RaisedBedMetres: a bed this high or higher is raised: they lie
+         down onto it and stand straight up at the end; a lower one is a
+         floor bed: they settle onto it and get up from the floor, m (0 to
          2).
-         BedYawOffsetDegrees: turns her lying body on every bed, degrees
-         (-360 to 360): use it when she lies with her head at the foot.
-         LyingHeight: her body's height for hits and bumps while she lies,
+         BedYawOffsetDegrees: turns their lying body on every bed, degrees
+         (-360 to 360): use it when they lie with their head at the foot.
+         LyingHeight: their body's height for hits and bumps while they lie,
          m (0.3 to 1.8).
-         StirSeconds: how long she stirs before she gets up at dawn, s (0 to
-         12; 0 = no stir). A talk or a loud noise gets her up at once.
-         WakeEnemyMetres: a hostile she sees this close wakes her, m (1 to
+         StirSeconds: how long they stir before they get up at dawn, s (0 to
+         12; 0 = no stir). A talk or a loud noise gets them up at once.
+         WakeEnemyMetres: a hostile they see this close wakes them, m (1 to
          20).
-         WakeHearMetres: a hostile this close wakes her even unseen, m (0
+         WakeHearMetres: a hostile this close wakes them even unseen, m (0
          to 20; 0 = off).
-         WakeCheckSeconds: how often she checks for hostiles while she
-         sleeps, s (0.25 to 5).
-         WakeSightAngle: the width of the cone she sees in, degrees (30 to
+         WakeCheckSeconds: how often they check for hostiles while they
+         sleep, s (0.25 to 5).
+         WakeSightAngle: the width of the cone they see in, degrees (30 to
          360).
-         WakeNoiseToWake: how loud a sound must be where she lies to wake
-         her (the game's sleeper falloff, 1 to 300). A sleeping bandit needs
-         9 to 12, so the default 15 sleeps deeper: a gunshot wakes her from
+         WakeNoiseToWake: how loud a sound must be where they lie to wake
+         them (the game's sleeper falloff, 1 to 300). A sleeping bandit needs
+         9 to 12, so the default 15 sleeps deeper: a gunshot wakes them from
          5 to 11 m, a footstep does not.
-         WakeLoudNoise: a sound from anyone who is not hostile to her (a
-         player, a hire, another survivor, an explosion) wakes her only when
+         WakeLoudNoise: a sound from anyone who is not hostile to them (a
+         player, a hire, another survivor, an explosion) wakes them only when
          it is this loud at its source too, 0 to 300. The default 35 is above
          every footstep (10, trash 15, a running survivor 30) and below an
          unsilenced gunshot (52 to 200) or an explosion (60 to 120).
-         ResleepSeconds: after a wake that was not dawn or a talk she lies
+         ResleepSeconds: after a wake that was not dawn or a talk they lie
          down again no sooner than this, if it is still night, s (5 to 1800).
-         TalkResleepSeconds: at night, after a talk or trade with her closes,
-         she lies down again this long after; while it is open she stays up,
+         TalkResleepSeconds: at night, after a talk or trade with their closes,
+         they lie down again this long after; while it is open they stay up,
          s (0 to 600).
-         TalkWakeSpeakSeconds: woken by a talk, her greeting or reply waits
-         this long after she starts to get up, s (0 to 10).
-         BedStepOffMetres: before she lies down on her bed, a root farther
-         than this from her floor spot beside it (standing on the mattress
+         TalkWakeSpeakSeconds: woken by a talk, their greeting or reply waits
+         this long after they start to get up, s (0 to 10).
+         BedStepOffMetres: before they lie down on their bed, a root farther
+         than this from their floor spot beside it (standing on the mattress
          counts) walks to the spot first, m (0.1 to 2).
          BedStepSeconds: how long that step may take, s (0 to 10).
          BedStepNearMetres: after it, still off but on the spot's floor this
-         near, she lies down where she stands; farther, she tries again
+         near, they lie down where they stand; farther, they try again
          after ResleepSeconds, m (0 to 2).
-         WorkStepOffMetres: arrived at her work station farther than this
-         from her spot, she steps onto it before she works, m (0.1 to 2).
+         WorkStepOffMetres: arrived at their work station farther than this
+         from their spot, they step onto it before they work, m (0.1 to 2).
          WorkStepSeconds: how long that step may take, s (0 to 10).
          WorkStepSnapMetres: after it, still off but on the spot's floor this
-         near, she is moved onto the spot as her work clip starts; farther,
-         she works where she stands, m (0 to 1.5). -->
+         near, they are moved onto the spot as their work clip starts; farther,
+         they work where they stand, m (0 to 1.5). -->
     <Routine>
         <Enabled>true</Enabled>
         <BedBlocks>bedroll*,bed02*,bunkBedMade*,bunkBedMessy*,bedMadeNoFrame*,bedMessyNoFrame*,mattressFlatThin,gurneyBed,hospitalBed</BedBlocks>
@@ -2174,13 +2373,13 @@
         <ChatReplyGapSeconds>0.5</ChatReplyGapSeconds>
         <ChatHoldAfterReplySeconds>5</ChatHoldAfterReplySeconds>
         <ChatTurnDegrees>45</ChatTurnDegrees>
-        <!-- The meet stroll: when her stroll rolls, with ChatMeetChance she walks to a floor cell ChatMeetStandMetres from a
-             free resident of her POI (one farther than ChatMetres) instead of a random cell; on arrival the small talk may fire. -->
+        <!-- The meet stroll: when their stroll rolls, with ChatMeetChance they walk to a floor cell ChatMeetStandMetres from a
+             free resident of their POI (one farther than ChatMetres) instead of a random cell; on arrival the small talk may fire. -->
         <ChatMeetChance>0.5</ChatMeetChance>
         <ChatMeetStandMetres>1.5</ChatMeetStandMetres>
-        <!-- The evening campfire: once a home phase (never on a horde night), with GatherChance she walks to a floor cell
-             GatherRingMetres from a GatherBlocks block of her POI, stands there GatherSeconds ("min,max") facing it with its fire
-             shown lit, and walks back; residents gathered there chat by themselves. A POI without one: her evening stroll. -->
+        <!-- The evening campfire: once a home phase (never on a horde night), with GatherChance they walk to a floor cell
+             GatherRingMetres from a GatherBlocks block of their POI, stands there GatherSeconds ("min,max") facing it with its fire
+             shown lit, and walks back; residents gathered there chat by themselves. A POI without one: their evening stroll. -->
         <GatherChance>1</GatherChance>
         <GatherBlocks>campfire</GatherBlocks>
         <GatherSeconds>30,60</GatherSeconds>

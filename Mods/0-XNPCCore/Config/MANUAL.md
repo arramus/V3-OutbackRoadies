@@ -332,12 +332,13 @@ Press the radial key (default **Semicolon**) to open the order wheel; it stays o
 
 **Three menus, one home per command.** The wheel is for **tactics** (how the squad moves and fights). **Press E** on a hire is the
 **top menu**: talk, hire or dismiss (asks you to confirm first), **Follow me**, **Come here**, **Equipment...** (the equipment window, below), **Craft...**, and two links: **Order
-wheel** opens this wheel on the squad's first page with them shown, and **Jobs and gear** opens it locked on them, on a page that lists their
-hold-E ring's entries (the same entries, for players who never hold E). **Hold E** is their **work and gear**.
+wheel** opens this wheel on the squad's first page with them shown, and **Jobs and orders** opens it locked on them, on a page that lists
+their hold-E ring's job and order entries: **Jobs**, **Orders**, **Roles**, **Emotes**, **Read** and **Your progress** (the same entries, for
+players who never hold E; their gear entries stay on the ring). **Hold E** is their **work and gear**.
 
-**From the E ring.** Hold **E** on one of your hires and the ring shows their own menu after Talk: **Jobs**, **Roles**, **Equipment**,
+**From the E ring.** Hold **E** on one of your hires and the ring shows their own menu after Talk: **Jobs**, **Orders**, **Roles**, **Equipment**,
 **Emotes**, **Read**, **Progress**, **Inventory** and **Pick me up** (Jobs, Roles and Read only on a survivor who can do that work). Pick an
-entry by resting the cursor on it, or by letting go of E over it; a quick tap of E still talks. **Jobs**, **Roles** and **Emotes** open the
+entry by resting the cursor on it, or by letting go of E over it; a quick tap of E still talks. **Jobs**, **Orders**, **Roles** and **Emotes** open the
 wheel straight on that page, locked on them: every pick is theirs, the mouse wheel does not switch to another hire, and resting on the centre
 steps back up their pages, then closes the wheel. **Equipment** opens the equipment window (below). **Read** and **Progress** open their talk
 menu straight on that page: their books, their progress. Their progress page always
@@ -350,9 +351,9 @@ pick it. Only their leader sees these entries. (The game's own **remove** entry 
 | Page | Sockets |
 |------|---------|
 | **0 (root)** | `Follow`, `Stay`, `Come here` commit directly; `Equipment` opens the equipment window for the aimed hire (Guard is the voice order and the Orders page's `Guard and return`); `Orders`, `Stance`, `Position`, `Formation`, `Jobs` open a drill-down page. Jobs, Roles, Emotes and their gear are one survivor's menus: they open from their hold-E ring (above), not from this wheel |
-| **Orders** | `Crouch` (the 0/1 toggle - Crouch / Resume resolved from their state, exactly as before), `Stand up` (the voice `stand up`, SetCrouch arg 2), `Scout` (the voice wander order), `Guard and return` (patrol the spot: walk out within `<Guard><PatrolMetres>` (6 m), look around, come back, face your way, repeat; fight freely, then back to the spot), `Record patrol` / `Run patrol` / `Cancel patrol` (the patrol trio - one survivor's route; a Shift+click goes to the target, not the squad) |
+| **Orders** | `Crouch` (the 0/1 toggle - Crouch / Resume resolved from their state, exactly as before), `Stand up` (the voice `stand up`, SetCrouch arg 2), `Scout` (the voice wander order), `Guard and return` (patrol the spot: walk out within `<Guard><PatrolMetres>` (6 m), look around, come back, face your way, repeat; fight freely, then back to the spot), `Record patrol` / `Run patrol` / `Cancel patrol` (the patrol trio - one survivor's route; a Shift+click goes to the target, not the squad), `Clear building` (the voice "clear this building" for the hire you aim at, with the same answers and refusals - see *Hired survivors: clearing the building*; target only) |
 | **Roles** (from their ring) | One survivor's roles, each a toggle that reads **Stop ...** while they have it (target only, never the squad): `Medic` (the designated medic role), `Cook` (the campfire), `Blacksmith` (the forge), `Chemist` (the chemistry station), `Crafter` (the workbench and cement mixer). A survivor uses a workstation only with its role - see *Hired survivors: crafting* |
-| **Their ring** (Press E > Jobs and gear) | Their hold-E ring's entries for you, in the ring's order; a pick does what the ring entry does |
+| **Their ring** (Press E > Jobs and orders) | Their hold-E ring's job and order entries for you (Jobs, Orders, Roles, Emotes, Read, Your progress - those they have), in the ring's order; a pick does what the ring entry does |
 | **Jobs** (from their ring) | `Follow + loot` (starts **follow and loot**, exactly the voice "loot" command - see *Hired survivors: follow and loot* below), `Loot here`, the `Harvest` and `Mine` drill-downs (the wood / plants / crops / butcher orders and the mine / clay orders), the two base-keeper duties `Base Repair` (most damaged block first, the wheel arg `baserepair`) and `Combat Repair` (a block damaged in the last few seconds first, the wheel arg `combatrepair`), and `Remember base` |
 | **Stance** | `Aggressive` (1), `Hunting` (4), `Defensive` (0), `Hold fire` (2), `Disengage` (3) - the SetEngage args verbatim |
 | **Position** | `Close` (1 m), `Normal` (2.5 m), `Far` (5 m) - the real metres are drawn in the icon slot - `Point` (the voice "take point": the companion leads 2 m ahead of you), `Go there` (aimed at an enemy: the quiet-kill order, see *Hired survivors: stealth kills*), `Jump down`, `Get in` / `Get out` (your vehicle). **Look first, then open the wheel:** `Go there` goes to the spot under your crosshair *when the wheel opened*, not where you aim when you pick it. |
@@ -748,6 +749,17 @@ See the *Hired survivors: relationships* section for what each value does in pla
 | `<DisengageWindow>` | `20` | Seconds a "disengage" NPC keeps self-defending against a live enemy but walks away the moment it is down. |
 | `<DefaultTacticalMode>` | `false` | If true, every existing hire is put into tactical (command-only) mode once at the start of each session (re-applied at boot, not just new hires) |
 | `<FormationDistances/Tier>` | `1=2m, 2=5m` | Slot distances keyed by index. Add tiers with no code change. |
+| `<OpenGroundFollow>` | `true` | Open-ground follow: a hire who falls behind on your level, with floor and no wall all the way to you, runs straight at you instead of riding an A* path (a path caps her speed and turns her at every node); A* takes over the moment the line fails. `false` always uses A* beyond the handover. |
+| `<RerouteFireForgetSeconds>` | `20` | How long a hire may keep closing on the frozen goal of the no-progress reroute clock before that closing clears the count of detours in a row, so the rescue ladder can reach its give-up and rescue rungs. Clamped 12 to 60. |
+| `<OpenGroundMaxMetres>` | `28` | A leader farther than this is left to A*. Clamped 6 to 40. |
+| `<OpenGroundCheckSeconds>` | `0.25` | The least time between two checks of the line for one hire. Clamped 0.1 to 2. |
+| `<OpenGroundMaxStepMetres>` | `1.0` | The largest floor height change between two samples of the line, up or down; a taller step fails it. Clamped 0.3 to 1.5. |
+| `<StuckClockReachMetres>` | `3` | A following hire counts as stuck when she makes no progress toward a fixed point for a while (that starts the help round a snag); within this distance of that point she counts as at it, so chasing you past it is not taken for stuck. Clamped 1 to 6. |
+
+**Walks to a spot are straight first.** Apart from the follow above, a survivor's walk to a spot (a go-there, a job, a craft, a wander, a
+guard's patrol leg, the walk to a container, a building clear) also goes straight while the line is clear open ground, at that walk's own
+pace, and falls back to A* when the line is blocked or she stalls; fights (cover, fleeing, a clear shot) keep A*. Those walks are tuned in
+the base mod's `Settings.xml` `<PointWalk>` section (see *Survivor Settings*), and work without the voice add-on.
 
 The breadcrumb trail itself is recorded from your own movement (`TrailRingSize` 64 crumbs, `TrailSpacing` 1.0 m, `TrailSampleInterval` 0.1 s, `TrailRosterInterval` 2.0 s, `TrailSnapEpsilon` 0.2, `TrailSnapMaxDrop` 1.2, `TrailRecordMaxScan` 3, `TrailMaxAgeSeconds` 180). Tune those only with the log open - the inline comments in `modconfig.xml` carry the reasoning.
 
@@ -792,7 +804,9 @@ voice (**"follow and loot"**, **"loot around here"**, **"scavenge here"**). Thei
   wall, and anything another hired survivor has already claimed.
 - **Reach:** they open a container from up to **4 m** (the player's own reach), measured from their eyes to the nearest part of the container,
   and only with a clear line to it.
-- **Giving up:** a container they cannot get to is left alone for 5 minutes. A trip is dropped if you walk more than **20 m** from that
+- **Giving up:** a container they cannot get to is left alone for 5 minutes; one they set out for but could not see (a floor or wall in the
+  way) or walk to is left out of their scans for `<Loot><FailedRetrySeconds>` (180 s), so they do not loop on a container upstairs they have no
+  way to (one hidden only by a door is not left out). The walk to a container goes straight when the line is clear. A trip is dropped if you walk more than **20 m** from that
   container. A container they have emptied is never picked again; an emptied loose pile disappears.
 - **Danger:** they do not loot with an enemy within 15 m. A sleeper that spots them sends them back to you (follow); once it is dead they can go
   back to the room.
@@ -800,6 +814,10 @@ voice (**"follow and loot"**, **"loot around here"**, **"scavenge here"**). Thei
 - **Debug view:** with `VerboseLogging` on, a smoke marker rises over the container they are heading for. It is off in normal play.
 
 The scan, reach and range numbers are on the hired loot action in `Config/utilityai.xml` (`leaderRange="15"`, `leaderAbortRange="20"`).
+
+**Where they show when not following:** a hire who is loaded but standing on her own - a job, Stay or Guard - shows as a pale blue arrow
+with her name at her position on your map and compass (map and compass only, no in-world part). After a restart it comes back where you
+left her from the saved roster. A dismissed one and a dead one never show it.
 
 ## Hired survivors: the equipment window
 
@@ -1113,7 +1131,7 @@ nothing here happens.
 
 A hire can wave, salute, dance and more: a short animation they play where they stand.
 
-- **Hold E > Emotes** (or **Press E > Jobs and gear > Emotes**): `Wave`, `Salute`, `Fist bump`, `Stretch`, `Warm up`, `Whatever`, then **Dances**
+- **Hold E > Emotes** (or **Press E > Jobs and orders > Emotes**): `Wave`, `Salute`, `Fist bump`, `Stretch`, `Warm up`, `Whatever`, then **Dances**
   (ten dances, seven a page plus More) and **More** (`Flip off`, `Insult`, `Loser`, `Threaten`). Pick one and they play it.
 - **By voice**, the whole phrase: "wave at me", "salute me", "bump fists", "do a stretch", "do a warm up", "dance for me" or "do a
   dance" (a random dance), "flip me off", "do an insult", "do the loser", "do a threat". A sentence that only mentions dancing ("do
@@ -1238,6 +1256,73 @@ for you.
 **The log (verbose):** `[SDCS-STEALTH] ... stalk` when they start, `strike ... crouched=True notAlerted=1` at the hit, and while an
 order waits, once a second, `ordered <target> waiting: <reason>` naming what holds them back.
 
+## Hired survivors: clearing the building (the POI)
+
+**The order.** Stand inside a POI (a house, a store, anything with sleeping occupants) and say "clear this building", "clear this place",
+"clear the poi" or "clear it out" (or pick **Clear building** on the order wheel's Orders page): the hire you name works that POI on her own.
+Her order stays **Follow**; this is an overlay run on top of it (its own state, `SdcsPoiClearId` in her cvars), so nothing else she has
+changes. She does not wait for you: follow her in, or do something else nearby.
+
+**Which room next.** She finishes the floor she is on, its locked rooms included, before she goes to another; on a floor, rooms she can walk
+into come first, the one with the shortest walk first: at each pick she measures her real walking route to every room (a request to the
+navigator, never a walk), waits up to `<PoiClear><RouteOrderWaitSeconds>` (2 s) for the lengths and uses a straight line for any room not measured
+by then (`<PoiClear><RouteOrder>` false: always the straight line, through walls). A room that is only loot, with nothing in it she would take,
+is skipped without walking there. **Locked doors:** a locked door on her route is broken with her axe where she meets it, while she stays
+crouched (`<PoiClear><BreakLockedDoorMetres>`, 1.5 m), on a room walk, a loot walk, a floor sweep, the final pass and a quiet-kill stalk alike; a door
+whose break fails is not tried again on that run. To have her plan round locked
+doors first instead, raise `<PoiClear><RouteReplanMax>` (default `0`, up to 10 re-plans per walk). A room she cannot reach
+comes back for another try after `<PoiClear><RetryUnreachableSeconds>` (120 s) instead of being dropped; while she waits on her own with only
+such rooms left, she tries again sooner, after `<PoiClear><RetryAloneSeconds>` (15 s) or once you have moved `<PoiClear><RetryLeaderMoveMetres>`
+(4 m).
+
+**How she moves.** CROUCHED. She walks straight to her spot when the line there is clear open ground (the straight walk of
+`<PointWalk>`, below) and takes a path when it is not. A step she stalls on (the leaf of an open cellar door, say) is refused in her own routes
+for a while (`<NpcPathAvoidSeconds>`) and she re-plans at once. A spike or wire trap in her way inside the POI is broken with her axe. A locked
+door with no other way in is broken too (`<PoiClear><LockedDoors>` `break`; `skip` leaves that room); each swing aims at what is left of the
+door, and a door at its last stage that her swings keep missing (`<PoiClear><BreakMissSwings>`, 2) is finished off. A room on another floor
+she has no way into (her route ends `<PoiClear><OtherFloorMetres>`, 2.5 m, or more above or below it): she walks to the spot she can reach that
+is nearest the room on its floor, and breaks its door.
+
+**Breaking things.** A break walk (a door, a trap, a sealed crate) ends within swing reach of what it breaks, and if it meets a locked door on the
+way it breaks that door first and then goes on. Before each swing she checks that nothing else stands in the line: a swing is held while another
+block is before the target, and two held swings end the break (`cannot swing at the ...`, the target is given up as out of reach), so she does not
+chop a wall. A door that is already broken through but still stands in the way of her swings is finished off. A fight in the middle of a break is
+picked up again afterwards: the time she spent away does not count against the give-up. A sealed crate her route to cannot end near (it ends
+outside a wall, say) is skipped at once. A target whose first route ends `<PoiClear><TargetUnreachableMetres>` (4 m) or more short of it, or on
+another floor, is skipped at once. Parked cars are walked round (`<NpcPathOversizedBlocks>`).
+
+**What she does in a room.** She takes the room's sleepers one by one, each as an ordered quiet kill; a room nobody has entered yet gets a
+moment to spawn before it counts as quiet. Awake enemies are fought like any other fight, and she stands up for it, crouching again after. A
+target a floor above or below her that she cannot reach with a melee swing is left at once (`<Combat><MeleeStoreyMetres>`). A gun-holding hire
+remembers her gun and works with her melee weapon for the run (a bow or crossbow hire keeps their quiet shot); every end of the run gives her
+remembered weapon back. Once the room's zombies are dead, or none is within `<PoiClear><NoZombieMetres>` (8 m) when she arrives, she loots
+every container in it (`<PoiClear><LootRooms>`) before the next room; a room emptied in a fight is looted too, and a container she cannot see
+or walk to is left alone for `<Loot><FailedRetrySeconds>` (180 s). A container whose route still has a locked door ahead is not opened until the
+door is broken, and she never opens one through a wall (the sight line is checked past bodies in the way). A full pack stops the looting, never the clearing. Saying the order in a
+house that is already cleared sends her to loot it.
+
+**What ends it.** Any OTHER order you give her (follow, stay, a go-there, another kill...), her going beyond `<PoiClear><LeashMetres>`
+(60 m) from you, or running on for `<PoiClear><RunGiveUpSeconds>` (10 minutes); you stepping out of the building does not end it. A target
+she cannot reach drops after `<PoiClear><TargetGiveUpSeconds>`, a walk that stalls gives up after `<PoiClear><StuckSeconds>`, a door break
+after `<PoiClear><BreakDoorGiveUpSeconds>` and the looting of one room after `<PoiClear><LootRoomGiveUpSeconds>`; when no room is left the run
+ends. She tells you how it ended, with a tooltip on your screen (every install) and a spoken line (with a voice add-on): the building is clear
+("Building's clear."), it was taking too long, you went too far away, or a reload lost the order (give it again). Ending it with another order,
+or dismissing her, says nothing extra. Refusals, one line each: the hire is not yours ("You have to hire me first."), you stand outside any POI ("Stand inside the building
+first."), or that POI has nothing to clear ("Nothing left to clear here.").
+
+**The log (verbose):** `[SDCS-POICLEAR] <hire> start poi=<name>` at the order, `room <i>/<n> walk|target <id>|skip (<why>)` through the
+run, and `<hire> end (<reason>)` - one line for whatever ended it. Along the way: `[SDCS-SEEK] <hire> straight to (x, y, z) (line clear)`
+for a straight walk; `no open way yet (...): the next room first` and `every open room is done, trying it now` for the room order;
+`locked door at <cell> on her way: breaking it (crouch=True)` and `a locked door at <cell> still ahead on the way to (x, y, z): the clear breaks it first`;
+`waiting for route lengths (<i> of <n>)`; `loot-only and nothing lootable: done without walking`; `door broken open (her swings pass through it): finishing it`;
+`swing held: <block> at <cell> stands before the target`; `open line to (...): first hit ...`; `forgets <n> refused step(s) ...: she is past it`; `no other way in, breaking it` ... `door broken`; `on another floor: walk to the
+nearest reachable cell (...)`; `stands to fight <enemy>`; `no zombies near: loot` ... `looted (...)`. With `VerboseLogging` on, a smoke
+marker also rises over the spot she is working on (her walk's spot, the door she breaks, the point she retries from).
+
+**Console:** `sdcspoiclear plan` prints the plan for the POI you stand in - each counted room with its targets nearest first and each
+skipped volume with why; nothing is ordered or spawned. `sdcspoiclear start` puts your nearest hired survivor within 60 m on a clear run
+of that POI, and `sdcspoiclear stop` ends the run (single player / listen host).
+
 ## Bandits
 
 Bandits are survivors gone hostile, and they spawn in the biomes with the survivors' tier progression: tier 1 bandits where
@@ -1292,7 +1377,7 @@ walks a short patrol around it on their own floor (`<Guard><PatrolMetres>`), whi
 way (the classes `npcSdcsSurvivorSentryMaleT1` .. `npcSdcsSurvivorSentryFemaleT3`, one per tier and sex, by gamestage like the POI
 residents). What makes a sentry is the class property `<property name="SdcsSentry" value="true"/>`: give it to your own survivor
 or bandit class and any sleeper volume spawns them as a sentry. They fight their faction's enemies, and never the player unless their
-faction is hostile to the player: an unhired friendly sentry fights any enemy within `<Bandits><SentryEngageMetres>` (20 m) of their spot, not
+faction is hostile to the player: an unhired friendly sentry fights any enemy within `<Bandits><SentryEngageMetres>` (80 m, capped by their gun's range) of their spot, not
 only one that comes for them (from their spot, on their leash). Hiring a friendly sentry ends their post for good: they follow you like any hire, and dismissing them later
 does not post them again. A sentry is never made a POI resident.
 
@@ -1342,7 +1427,10 @@ overrides what should differ. A tier 3 bandit boss with a better loot bag, more 
 
 | Property | What it sets |
 |---|---|
-| `SdcsWeapons` | The pool their weapon is rolled from (comma separated item names). |
+| `SdcsWeapons` | The pool their weapon is rolled from (comma separated item names). One name = every NPC of the class gets that weapon. Modded guns work: a gun the mod does not know spawns with the first ammo its own `Magazine_items` lists. |
+| `SdcsPassWallVolumes` | `true` lets them walk through a prefab's wall volumes (the invisible keep out boxes, such as behind a trader's counter). Everyone else stops at them, like the player. |
+| `SdcsWildStance` | How they treat enemies while unhired: `defensive` (the default: what hurts them, comes within 5 m, targets them or attacks someone near), `guard` (holds the spot they spawn on and fights any enemy within their guard radius of it, then walks back; the same as `SdcsSentry="true"`), or `holdfire` (only what hurt them). Hiring hands them to your stance orders. |
+| `SdcsWildEngageMetres` | A guard's radius in metres, 5 to 80 (default `<Bandits><SentryEngageMetres>`, 80), capped by their held gun's range (a shotgun reaches about 10 m, a pipe pistol 40, a rifle 80; with no gun, 40). Past 80 the game's sight stops, so 80 is the ceiling. |
 | `SdcsArmorTier` | Which armour sets their look may roll (1 light, 2, 3); a bandit's aim tier too. |
 | `SdcsSpawnAmmo` / `SdcsSpawnAmmoCount` | Whether a rolled gun comes with ammo, and how many rounds. |
 | `SdcsThrowables` | Throwables they spawn with, `item:count,...` (once per life). |
@@ -1371,18 +1459,19 @@ overrides what should differ. A tier 3 bandit boss with a better loot bag, more 
   anything else, or for more than they have room for or can pay; choose a smaller count to sell part of a stack.
 - A new wild survivor starts with 50 to 150 coins (`<Trade>`).
 
-## Pickpockets
+## Thieves
 
-A survivor whose class sets `<property name="SdcsPickpocket" value="true"/>` picks pockets (no class does by default; the
-test character is `npcSdcsPickpocket`). Wild only: a hired one never steals.
+A survivor whose class sets `<property name="SdcsThief" value="true"/>` steals from your pockets (no class does by default; the
+test character is `npcSdcsThief`, which also passes the trader keep out boxes). The old `SdcsPickpocket` property and the old `npcSdcsPickpocket`
+class name still work. Wild only: a hired one never steals.
 
-- **When:** you stand within `ReachMetres` (2 m) of them, at most once per pickpocket every `SurvivorMinutes` (10) and once per
+- **When:** you stand within `ReachMetres` (2 m) of them, at most once per thief every `SurvivorMinutes` (10) and once per
   player every `VictimMinutes` (30).
 - **Caught:** if they are in your sight and not hidden by the dark, they fail, say a line and back off. No fight.
 - **What they take:** one stack from your backpack (never the toolbelt or what you wear): medical, ammo, food, drink, skill
   magazines (`ListedTags`), anything worth `MinValue` (100) a unit, or up to `MaxCoins` (100) dukes.
 - **Where it goes:** like their loot: what they can use into their bag, the rest into their trade stock, so you can buy it back.
-- Single player and the host's own player for now; players on a dedicated server are never robbed yet.
+- They try the nearest player, on a dedicated server too, and skip a player whose backpack or a container is open.
 
 ## POI residents: small talk, greetings and the evening campfire
 
@@ -1490,7 +1579,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Light><GunLightRangeMetres>` | `30` | The gun light beam's reach. The game's gun light prefab is a flood (a long range, a wide cone and a glow dome around the muzzle, visible from far away, by day too), so every machine that draws the survivor clamps the light to these values. The default is the player's own gun light value; lower it for a shorter reach. The light is made a spot and aligned once to the gun's `Muzzle` when the model is found (the model's own forward in our rigs can be their back); being parented to the gun it follows it through every animation. Its shadow near plane keeps the gun, the housing and their hand from shadowing the beam (the prefab seats the light node 0.23 m behind the housing). Clamped 1 to 30. |
 | `<Light><GunLightSpotAngle>` | `60` | The gun light beam's cone, degrees: the light is made a spot, pointing along the barrel (its hard inner core is 0.75 of this, derived). The default is the player's own value; lower it for a narrower beam. Clamped 5 to 151. |
 | `<Light><GunLightIntensity>` | `1.3` | The gun light beam's brightness. The default is the player's own value; lower it for a dimmer beam. Clamped 0 to 1.3. |
-| `<Light><GunLightGlow>` | `false` | `false` hides the muzzle's glow dome and its dust, so from far away the gun reads as a beam, not a lamp. `true` keeps the prefab's glow parts. The lens (`glow_tip`, the visible glass at the beam's tip) always stays: it is the light you see on the weapon itself. |
+| `<Light><GunLightGlow>` | `true` | `true` (the default) keeps the prefab's glow dome and dust, as on the player's flashlight; `false` hides them, so far away the gun reads as a beam, not a lamp. The lens (`glow_tip`, the visible glass at the beam's tip) always stays: it is the light you see on the weapon itself. |
 | `<Light><TorchEnabled>` | `true` | A hire holds a light tool (torch or flashlight) from their window or bag (never the spawn kit) in the dark when their gun has no light of its own. A fight puts it away at once and it stays away for `<TorchFightCooldownSeconds>` after; by day it goes away after `<HoldSeconds>`, your crouch puts it away, and a weapon order at night stops it for the rest of the night. `false` = they never hold the torch. |
 | `<Light><TorchFightCooldownSeconds>` | `10` | After the last hostile is gone, how long they keep the torch away. Clamped 0 to 60. |
 | `<Light><TorchNoToolRecheckSeconds>` | `5` | After a search of their window and bag finds no light tool, how long they wait before searching again (a torch handed to them shows up within this time). `0` searches every second. Clamped 0 to 60. |
@@ -1499,7 +1588,8 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<WorkSite><MineVeinDepthLayers>` | `2` | How many layers of an ore vein they mine, down from the surface as they first saw it. Clamped 1 to 10. |
 | `<WorkSite><SwingBudgetSeconds>` | `60` | How long they swing at one tree, rock, plant or corpse before skipping it. Clamped 5 to 600. |
 | `<WorkSite><WalkBudgetSeconds>` | `15` | How long they walk to one target before skipping it (harvest, butcher, base keeper). Clamped 5 to 120. |
-| `<WorkSite><KeepAreaLoadedMax>` | `-1` | How many hires on a working order (harvest, loot, mine, butcher, craft, base keep) keep their area loaded and working while you are away: -1 every one, 0 none, N at most N. Each keeps about 7 x 7 chunks loaded. Clamped -1 to 32. |
+| `<WorkSite><KeepAreaLoadedMax>` | `-1` | How many hires on a working order (harvest, loot, mine, butcher, craft, base keep) keep their area loaded and working while you are away: -1 every one, 0 none, N at most N. Each keeps the `<KeepAreaViewDim>` area, 3 x 3 chunks by default. Clamped -1 to 32. |
+| `<WorkSite><KeepAreaViewDim>` | `0` | The area a working hire keeps loaded while you are away: 0 = 3 x 3 chunks (48 m), 1 = 5 x 5, 2 = 7 x 7. Clamped 0 to 2; anything below 0 reads as 0. |
 | `<BaseKeeper><DefaultMode>` | `base` | What a plain "repair the base" order fixes first: `base` (the most damaged block) or `combat` (a block damaged in the last few seconds). |
 | `<BaseKeeper><RescanSeconds>` | `30` | How often they rescan the base for new damage. Clamped 5 to 300. |
 | `<BaseKeeper><AreaRadiusMetres>` | `8` | How far their worked area reaches; two keepers stay this far apart. Clamped 2 to 40. |
@@ -1509,7 +1599,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<BaseKeeper><JobFightDwellSeconds>` | `3` | Once a keeper has turned to their repairs or to a fight, the least time before they turn to the other; broken at once by an enemy that just hit them in their reach, or a gun in their hand. Clamped 0 to 15; `0` = off. |
 | `<Trade><StartCoinsMin>` / `<StartCoinsMax>` | `50` / `150` | The coins a new wild survivor starts with, an even roll between the two: their purse for what you sell them before anyone has bought from them. `0` and `0` = none. Clamped 0 to 20000. |
 | `<Trade><BuyMaxMedical>` | `10` | They buy medical items while their bag holds fewer than this. Keep it above `<Loot><BagMaxMedical>`: their start kit fills their bag to that cap. Clamped 0 to 100. |
-| `<Pickpocket>` | | Pickpockets (see *Pickpockets*): `<SurvivorMinutes>` (10), `<VictimMinutes>` (30), `<ReachMetres>` (2), `<MaxCoins>` (100), `<MinValue>` (100), `<ListedTags>` (medical,ammo,food,drinks,csm), `<BackOffSeconds>` (5, how long a caught pickpocket backs away). |
+| `<Thief>` | | Thieves (see *Thieves*; this section was `<Pickpocket>`): `<SurvivorMinutes>` (10), `<VictimMinutes>` (30), `<ReachMetres>` (2), `<MaxCoins>` (100), `<MinValue>` (100), `<ListedTags>` (medical,ammo,food,drinks,csm), `<BackOffSeconds>` (5, how long a caught thief backs away). |
 | `<Guard><SpacingBlocks>` | `2` | Survivors told to guard the same spot spread out this many blocks apart: a line beside the first, facing your way, then a rank behind (see *Order Wheel*). 1 to 5. |
 | `<Wander><StuckMetres>` | `3` | A wandering survivor or bandit (no order, or Wander) counts as getting somewhere once they are this far from where they last were. Clamped 1 to 10. |
 | `<Wander><StuckSeconds>` | `6` | They give the wander up when they have not got that far for this long (pressed into a car wreck or a corner), rest 10 s (the `SdcsWanderRest` buff in `buffs.xml`), then wander again. Clamped 2 to 60. |
@@ -1526,7 +1616,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Medic><SelfHealHealthPercent>` | `70` | A survivor heals themselves below this health. Clamped 1 to 99. |
 | `<Medic><DireHealthPercent>` | `25` | The dire line below it (the first aid kit and pain pills). Clamped 1 to 99, below the self-heal line. |
 | `<Medic><SelfHealCooldownSeconds>` | `30` | The wait between low-health self-heals. |
-| `<Medic><BleedRecheckSeconds>` | `10` | The wait before a new bleed can start another treatment. |
+| `<Medic><BleedRecheckSeconds>` | `0` | The wait before a new bleed can start another treatment (0 = none). |
 | `<Medic><WalkRetrySeconds>` | `10` | A medic whose walk to a patient gets stuck skips that patient this long before trying again. 0 = no wait. |
 | `<Downed>` | | Downed and revive (see *Hired survivors: downed and revive*): `<Enabled>` (true, the downed state on), `<FloorHealth>` (10, the health they hold at while down), `<SurviveSeconds>` (60, the bleed-out), `<GraceSeconds>` (60, invulnerable after a revive), `<RedownWindowSeconds>` (600, a second down within it is a real death), `<HoldSeconds>` (9998, the ragdoll hold), `<LateShowSeconds>` (1.0, how long a late-joining client waits before it shows them lying), `<ReviveItems>` (medicalFirstAidBandage, medicalFirstAidKit), `<ReviveRangeMetres>` (4, how close the reviver must be), `<WarnSeconds>` (30,10, the seconds-left marks for the leader's bleed warning). |
 | `<Downed><ClearNegativeBuffs>` | `true` | A down clears their negative status effects (the game's own definition: a buff whose class has a damage type, so fire, shock, bleeding and the long-term ones), so a hire who goes down burning does not keep burning; a revive is a treatment. false = they keep them until the usual expiry. |
@@ -1563,6 +1653,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Combat><MeleeUnreachableSeconds>` | `3` | A melee fighter who can see their target but gets no closer (stuck at a gap too small to walk through, say) gives up on that target after this many seconds and fights an enemy they can reach. A hire with no other enemy goes back to following. `0` turns this off. |
 | `<Combat><MeleeUnreachableForgetSeconds>` | `20` | How long they ignore a target they could not reach before trying it again. |
 | `<Combat><MeleeUnreachableNearMetres>` | `3` | Within this many metres a melee fighter who sees their target but cannot reach it (standing at a gap in a wall, say) counts as stuck even while they wait, so they give up on it after `MeleeUnreachableSeconds`. `0` counts only the time they walk toward it. |
+| `<Combat><MeleeStoreyMetres>` | `2.5` | A melee target they cannot reach that is at least this far above or below them is a storey away: it is given up at once instead of after `MeleeUnreachableSeconds`, and taken again when the mark runs out or it comes to their floor. Clamped 1.5 to 6. |
 | `<Combat><AttackerPrioritySeconds>` | `3` | How long after a hit the enemy that did the damage beats the target a keep-target fighter was holding: while within this window, an attacker within their melee reach (or one with a gun, which shoots through the gap) wins the target choice, so they turn and fight back instead of holding on a target that is not hitting them. A target marked unreachable (the row above) never keeps the preference. `0` turns this off. Clamped 0 to 15. |
 | `<Combat><CloseMeleeClosingMetres>` | `0.5` | A gunner swaps to their melee weapon for a close enemy only when it is within their melee reach or closing on them by at least this many metres over `CloseMeleeClosingSeconds`. An enemy standing still at a gap in a wall does not make them swap. `0` swaps only for an enemy already in reach. |
 | `<Combat><CloseMeleeClosingSeconds>` | `1` | The time window for `CloseMeleeClosingMetres`. |
@@ -1592,8 +1683,9 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Cover><HuntingLeashMetres>` | `20` | A Hunting hire engages any enemy they see within this distance of their leader, and never chases past it. Clamped 8 to 40. |
 | `<Cover><FruitlessRescanMoveMetres>` | `2` | After a cover search that found nothing, a survivor or bandit does not search again until they, their enemy or the centre of the area they keep to has moved this far (or their enemy, the kind of cover they are after or their order changed, or `FruitlessRescanSeconds` passed); meanwhile they do what they do when there is no cover. Clamped 0.5 to 10. |
 | `<Cover><FruitlessRescanSeconds>` | `9` | The longest a cover search that found nothing is trusted while nothing moves. It saves searches only when it is longer than `<Cover><NoSpotCooldownSeconds>` and `<ShelterRescanSeconds>` (3 each): a spot that frees up while nothing moves is found up to this much later. Clamped 0.5 to 15. |
-| `<Follow><PaceNearDistMetres>` | `8` | At or below this distance from you they walk. Clamped 1 to 60. |
-| `<Follow><PaceFarDistMetres>` | `10` | At or above it they move at full speed; between the two their speed blends (it must be above the near distance). |
+| `<Cover><HireDropUnseenSeconds>` | `10` | A hire holds a fight only on an enemy she has seen, heard or been hurt by within this many seconds; after that she lets it go and follows (a zombie on the floor below no longer freezes her). Clamped 2 to 60. |
+| `<Follow><PaceNearDistMetres>` | `3` | At or below this distance from you they walk. Clamped 1 to 60. |
+| `<Follow><PaceFarDistMetres>` | `6` | At or above it they move at full speed; between the two their speed blends (it must be above the near distance). |
 | `<Follow><PaceNearWalkSpeedMps>` | `2` | Their walking speed near you, in metres per second (0.5 up to below 2.75, where the run starts). |
 | `<Follow><HireActivateReachMetres>` | `6` | How far the E key reaches YOUR OWN hires (the game's reach, 3.5 m in survival, stays for everyone else), so a hire on Far spacing still answers E. 2 to 10, default 6. |
 | `<Loot><BagMaxMedical>` | `5` | Medical items they keep in their own bag from looting; the rest goes to their harvest window. Clamped 0 to 100. |
@@ -1612,6 +1704,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Loot><RummageBreakMetres>` | `12` | While they follow you and rummage, they stay at it while you are within this distance; farther, they break off and follow (the items stay put). Clamped 4 to 40. |
 | `<Loot><ResumeFreeSlots>` | `5` | When their pack fills, a loot, harvest, mine, clay, pick or butcher job pauses instead of ending: they come back to you, and once you empty their pack to at least this many free slots they go back to the job. Clamped 1 to 100. |
 | `<Loot><ResumeMinutes>` | `10` | How long that pause waits for an emptied pack; after it, or on any other order, they just follow. 0 turns the pause off (a full pack ends the job). Clamped 0 to 240. |
+| `<Loot><FailedRetrySeconds>` | `180` | A container they set out for but could not see (a floor or wall in the way) or walk to is left out of their scans this long, in seconds; one hidden only by a door is not. |
 | `<Ammo><RestockTarget>` | `120` | Inside your (or an ally's) land claim, a hired survivor whose spare rounds for their gun drop below one magazine tops up to this many from the base: broadcast containers anywhere in the claims and your unlocked chests within `<BaseKeeper><ChestReachMetres>` of them, never their own pack or another player's box. `0` turns it off. Clamped 0 to 5000. |
 | `<Ammo><RestockCheckSeconds>` | `5` | How often they check their ammo. Clamped 1 to 120. |
 | `<Ammo><RestockRetrySeconds>` | `30` | After a check that took nothing (no ammo in the base, or they are outside it), the wait before the next. Clamped 5 to 600. |
@@ -1636,7 +1729,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Bandits><SentryLeashMetres>` | `1.5` | A posted bandit (a sentry, or a guard spawn block's Stay or Guard bandit) keeps every fight move within this distance of their post, and within `<SentryLevelMetres>` of its floor; no move drops them off it. Clamped 0.5 to 6. |
 | `<Bandits><SentryLevelMetres>` | `0.6` | How far above or below their post's floor still counts as on it for a posted bandit: their cover spot, the path to it, their step out and their dodge step all stay within it. At the default only their own floor counts. Clamped 0.25 to 2.5. |
 | `<Bandits><SentryMeleeLeashMetres>` | `6` | A sentry or guard-block bandit holding a melee weapon (or one whose gun ran dry) steps out to fight an enemy within this distance of their post, then walks back when the fight is over; a gun holder keeps `<SentryLeashMetres>`. The level band (`<SentryLevelMetres>`) is the same. Clamped 1.5 to 15. |
-| `<Bandits><SentryEngageMetres>` | `20` | An unhired friendly sentry on their post fights any enemy within this distance of their post, not only one that hurts them, comes within 5 m or targets them; their leash still holds them on the post. A bandit sentry fights on sight anyway. Clamped 5 to 40. |
+| `<Bandits><SentryEngageMetres>` | `80` | An unhired friendly sentry on their post (and a hire on the Guard order, around their guard post) fights any enemy within this distance of their post, not only one that hurts them, comes within 5 m or targets them; their leash still holds them on the post. A bandit sentry fights on sight anyway. Clamped 5 to 80 and capped by their held gun's range (a shotgun about 10 m, a pipe pistol 40, a rifle 80; with no gun, 40); 80 (the default) is also the ceiling, past which the game's sight stops. A class may set its own radius with `SdcsWildEngageMetres`. |
 | `<Bandits><SentryShoveReturnMetres>` | `0.3` | A posted survivor pushed this far from the spot where they stopped, while they have no move of their own (an enemy pressing against them), steps back to that spot. Their own steps (cover, a clear shot, a melee guard stepping out) are never undone. Clamped 0.1 to 1.5. |
 | `<Stealth><Enabled>` | `true` | The stealth kill and the quiet-kill order (see *Hired survivors: stealth kills*). `false` turns both off. |
 | `<Stealth><SpottedDefault>` | `fight` | What a hire whose personality has no `<Spotted>` does when the target notices the party on their way in: `backoff`, `fight` or `charge` (anything else reads as `fight`). |
@@ -1656,6 +1749,40 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Stealth><SneakHitParity>` | `true` | A hire's sneak hit (they are crouched, the target has not noticed them) deals what your hit with the same weapon would: it is scaled by the world's Melee or Ranged Damage setting over its Entity Damage setting. `false` leaves it at the Entity Damage setting. |
 | `<Stealth><OrderRangeMetres>` | `60` | How far from you the target of a quiet-kill order may be when the order lands. Clamped 10 to 80. |
 | `<Stealth><StrikeHeightMetres>` | `1.0` | How far above or below the target a stalking hire may be and still strike (a raised bed, a stair landing). Clamped 0 to 2.5. |
+| `<PoiClear><LeashMetres>` | `60` | The clear-this-POI order (see *Hired survivors: clearing the building*): how far from you she works; beyond it the run ends. Clamped 20 to 120. |
+| `<PoiClear><WaitLeaderMetres>` | `6` | No longer used: she clears on her own and never waits for you. Still read, so an edited value does no harm. |
+| `<PoiClear><StuckSeconds>` | `15` | A walk with no progress for this long gives up the target or room it was walking to. Clamped 5 to 60. |
+| `<PoiClear><TargetGiveUpSeconds>` | `45` | She drops one target after working on it this long. Clamped 10 to 180. |
+| `<PoiClear><RunGiveUpSeconds>` | `600` | The whole run ends after it has gone on this long, whatever is left. Clamped 60 to 1800. |
+| `<PoiClear><TargetSleepingBandits>` | `false` | `true`: sleeping bandits count as targets too; `false` (default): she skips them, because entering their room wakes it. |
+| `<PoiClear><LootRooms>` | `true` | Once a room's sleepers are dead she loots every container in it before the next room. `false`: she only clears. A full pack stops the looting, never the clearing. |
+| `<PoiClear><LootRoomGiveUpSeconds>` | `90` | She leaves a room she is looting after this long. Clamped 10 to 600. |
+| `<PoiClear><LockedDoors>` | `break` | A room behind a locked door with no other way in waits until every other room is done. `break`: she breaks the door with an axe, then clears the room; `skip`: she leaves the room. |
+| `<PoiClear><BreakDoorGiveUpSeconds>` | `60` | She stops breaking a door after this long and skips its room. Clamped 10 to 300. |
+| `<PoiClear><BreakDoorMaxHealth>` | `5000` | A locked door with more health left than this is never broken during a clear: she treats it as a wall (another way in, or the room is skipped). Clamped 100 to 100000. |
+| `<PoiClear><RetryUnreachableSeconds>` | `120` | A room she cannot reach comes back for another try after this long instead of being dropped. Clamped 0 to 600; `0` drops it. |
+| `<PoiClear><NoZombieMetres>` | `8` | A room with no live enemy within this distance is looted as soon as she arrives (a room whose sleepers have not spawned yet always counts). Clamped 3 to 20. |
+| `<PoiClear><RetryAloneSeconds>` | `15` | While she waits on her own with only rooms she could not reach left, she tries the soonest one again after this long. Clamped 0 to 120; `0` waits out `RetryUnreachableSeconds`. |
+| `<PoiClear><RetryLeaderMoveMetres>` | `4` | ...or as soon as you have moved this far from where she left you. Clamped 1 to 20. |
+| `<PoiClear><RouteReplanMax>` | `0` | How many times one walk may re-plan round locked doors on its route before the room waits for later. Clamped 0 to 10; `0` (the default) never re-plans - a locked door met on her way is broken where she meets it instead. |
+| `<PoiClear><BreakLockedDoorMetres>` | `1.5` | A locked door this far ahead on her route (at the node she is about to step off, flat distance) gets broken there as she meets it; a farther one leaves the planning as-is. Clamped 0.8 to 4. |
+| `<PoiClear><TargetUnreachableMetres>` | `4` | During a clear, her first navigator route to a target that ends this far short of it (flat distance) means no way on this floor and she skips the target at once instead of chasing the dead route; a route end another floor away always counts. Clamped 2 to 10. |
+| `<PoiClear><BreakMissSwings>` | `2` | After this many swings land off the door her aim goes back to the door's fixed point, and a door at its last stage that her swings keep missing is finished off. Clamped 1 to 10. |
+| `<PoiClear><OtherFloorMetres>` | `2.5` | A route that ends this far above or below a room's spot means the room is on another floor she has no way into: she walks to it on its floor and breaks its door instead. Clamped 1.5 to 6. |
+| `<PoiClear><RouteOrder>` | `true` | She works the rooms in the order of her walking route to each, measured at every pick (see *Which room next*). `false`: nearest first in a straight line, through walls. |
+| `<PoiClear><RouteOrderWaitSeconds>` | `2` | With `RouteOrder` on, how long she waits for the route lengths before a pick; rooms not measured by then keep the straight line order. Clamped 0 to 10. |
+| `<PoiClear><UnreachableTries>` | `2` | How many "cannot reach" results a room may get before it is skipped for the rest of the run. Clamped 1 to 10. |
+| `<PoiClear><ReachSearchNodes>` | `6000` | How many route nodes the search for the spot she can reach nearest such a room may visit. Clamped 500 to 30000. |
+| `<PoiClear><ReachHeightWeight>` | `3` | How much a metre of height counts against a metre of flat distance in that search. Clamped 1 to 10. |
+| `<PointWalk><StraightFirst>` | `true` | A survivor's walk to a spot (a go-there, a job, a craft, a wander, a patrol leg, a loot or building-clear walk) goes straight at it while the open-ground line is clear, at that walk's own pace, and falls back to a path when the line is blocked or she stalls. `false`: always a path. |
+| `<PointWalk><LineMetres>` | `20` | How far a straight walk may reach toward its spot before it falls back to a path. Clamped 6 to 40. |
+| `<PointWalk><LineCheckSeconds>` | `0.25` | How often the line is re-checked, and the straight walk's move order renewed, while a straight walk goes. Clamped 0.1 to 0.5 (the game drops a move order after about half a second). |
+| `<PointWalk><LineMaxStepMetres>` | `1.0` | The largest floor step a straight walk accepts between two samples of the line. Clamped 0.3 to 1.5. |
+| `<PointWalk><LineMaxRiseMetres>` | `1.5` | The most height between the survivor's feet and a straight walk's target; a target further up or down is on another floor and gets a path instead. Clamped 0.5 to 4. |
+| `<PointWalk><ClimbStandRiseMetres>` | `1.1` | Crouched, she stands up for a next point on her route that rises this far or more (a crouched jump cannot clear it - the game's jump probe sits at head height) and lies flat within reach. Clamped 0.8 to 1.9. |
+| `<PointWalk><ClimbStandReachMetres>` | `1.5` | How far along her route that tall point may lie while she is still on the approach step (farther, the rise would be measured from mid-step and the jump could land off it). Clamped 0.5 to 3. |
+| `<PointWalk><ClimbStandHoldSeconds>` | `1.5` | How long that stand-up lasts; her next crouch is held until then so nothing re-crouches her mid-jump. Clamped 0.5 to 5. |
+| `<PointWalk><ClimbJump>` | `true` | Standing at a tall step and stuck for `ClimbJumpStallSeconds` (0.5), she jumps it herself with `ClimbJumpDistanceMetres` 0.7 / `ClimbJumpHeightMetres` 1.3; the leader fallback stays off for `ClimbBridgeSettleSeconds` (1) after. A loot walk that climbs gets `<Loot><ClimbExtraSeconds>` (15) more and one more re-path within `<Loot><ClimbGraceSeconds>` (3). |
 | `<Bandits><PoiTierFloors>` | `1:1,2:1,3:100,4:100,5:400,6:400` | POI difficulty:gamestage pairs: a bandit sleeper group in a POI of that difficulty picks its bandits at no less than that gamestage (100 = tier 2, 400 = tier 3); the party's own gamestage still raises it. Zombies are unchanged. |
 | `<Bandits><SeekArriveHeightMetres>` | `2.5` | A seek (a bandit's, or a hire's) has arrived only within this height of its spot, so a seeker on the floor above or below keeps walking their path to the stairs. Clamped 1 to 10. |
 | `<Progression><KillXpWorkaround>` | `true` | Works around an SCore error on NPC kills that also costs the player the kill's XP; leave on. |
@@ -1666,7 +1793,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<SdcsArmorExcludeItems>` | `` | Single armour items (comma separated) never worn by an NPC; a set left with nothing in a slot is dropped. Empty by default. |
 | `<SdcsArmorFemaleOnly>` | `` | Outfit groups or armour items (comma separated) only women wear. Beats the detection below. Empty by default. |
 | `<SdcsArmorMaleOnly>` | `` | Outfit groups or armour items (comma separated) only men wear. Beats the detection below. Empty by default. |
-| `<SdcsArmorSexDetect>` | `true` | Detects armour made for one sex from its model path, so a man never wears a dress. `false`: only the two lists above decide. |
+| `<SdcsArmorSexDetect>` | `true` | Detects armour made for one sex from its model path, so a man never wears a dress. `false`: only the two lists above decide. An item's own `SdcsArmorSex` property (`female`, `male` or `both`) beats the detection. |
 | `<SdcsCustomCharacterChance>` | `0.1` | Chance that a new wild survivor is dressed as one of an online player's own creator characters of the same sex; `0` turns it off. |
 | `<NpcPathRules>` | `true` | Survivors plan their paths with the mod's own rules (the hazard and drop settings below). `false`: the game's own paths. |
 | `<NpcPathSpikeCost>` | `1000000` | Path cost of a spike / barbed wire / cactus cell: crossed only when there is no other way. |
@@ -1674,6 +1801,10 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<NpcPathWallCost>` | `1000000` | Extra path cost, on every survivor's and bandit's path (hired or not), of a step into a block at head height (a wall they can neither walk through nor hop): they take an opening or a way round, and go at the wall only when there is no other way. A thin barrier (a shanty wall, a railing, a thin fence) is never crossed at all: their path goes round it, through a door or an opening. None of them can break blocks. `0` disables both. |
 | `<NpcPathMaxDropBlocks>` | `5` | A path never drops more than this many blocks in one step. `0` disables the cap. |
 | `<NpcPathMaxSpeed>` | `6` | Top speed (m/s) while they follow a path, so they cannot run past its turns (on open ground they keep their full sprint). `0` disables it. |
+| `<NpcPathAvoidSeconds>` | `60` | When a survivor's walk to a spot stalls on one step (a leaf of an open cellar door, say), that step is refused in her own routes this long, in seconds, and she re-plans at once. Clamped 10 to 300. |
+| `<NpcPathAvoidPerWalk>` | `3` | How many such steps one walk may learn and route round before it gives up. Clamped 1 to 6. |
+| `<NpcPathOversizedBlocks>` | `true` | While the grid bakes, survivors' nodes inside a parked vehicle (a solid oversized block) are marked unwalkable: the game's own bake leaves the floor under one as plain ground, so without this their paths cut through it. `false`: the bare game bake again. |
+| `<NpcPathBodyScanMetres>` | `4` | How many cells around a re-baked column that scan looks for a vehicle body block (bigger covers a long bus, smaller is cheaper). Clamped 2 to 8. |
 | `<NpcHazardWalkSpeed>` | `1.0` | Speed cap (m/s) while a hazard is right next to their feet. `0` disables it. |
 | `<NpcHazardStepOut>` | `true` | A survivor standing in contact with a hazard steps to the nearest safe spot. |
 | `<NpcHazardFirstTouchDamage>` | `1` | Damage of their first brush against a hazard; a second touch within 3 s deals normal damage. `-1` turns the rule off. |
@@ -1703,7 +1834,7 @@ head, chest, hands and feet piece. To keep a whole set off survivors, add its gr
 `groupPreacher`) to `<SdcsArmorExcludeGroups>`; to keep one piece off, add the item name to `<SdcsArmorExcludeItems>` (a set with no
 other piece for that slot drops out). Armour made for one sex is worn by that sex only. It is detected from the item's SDCS `Prefab`
 path: a path with the `{sex}` token (all vanilla gear) fits both; otherwise `female` in the path or the item name means women only, and
-`male` means men only. Where the guess is wrong, name the group or item in `<SdcsArmorFemaleOnly>` or `<SdcsArmorMaleOnly>` (an item
+`male` means men only. A pack author can instead set `<property name="SdcsArmorSex" value="female"/>` (or `male`, `both`) on the armour item; it beats the detection, and the lists below beat it. Otherwise, where the guess is wrong, name the group or item in `<SdcsArmorFemaleOnly>` or `<SdcsArmorMaleOnly>` (an item
 name beats its group; a name in both lists counts as female). A one-sex piece that is one of several choices for its slot is just
 skipped for the other sex. At game start `Player.log` prints `[SDCS-LOOK] armour pool: <n> sets (<f> female-only, <m> male-only,
 <u> unisex), <x> excluded`; with `<VerboseLogging>` on it also names each one-sex set and the piece that decided it. A survivor already

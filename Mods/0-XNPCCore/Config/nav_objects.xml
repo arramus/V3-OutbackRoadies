@@ -24,6 +24,29 @@
 				<property name="offset" value="0,1.0,0"/>
 			</onscreen_settings>
 		</nav_object_class>
+		<!-- The hire marker ([SDCS-HIREMARK]): one of your hires who is loaded
+		     but not following you (a job, Stay, Guard or Patrol). A pale blue
+		     arrow on her leader's map and compass at her live position while she
+		     is loaded; the label is her name. Map and compass only, no on-screen
+		     part. Shape copied from the vanilla "ally" class, re-colored so it
+		     reads apart from players (pale blue) with no rotation. -->
+		<nav_object_class name="sdcs_hire_marker">
+			<map_settings>
+				<property name="sprite_name" value="ui_game_symbol_map_player_arrow"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="128,200,255,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="use_rotation" value="false"/>
+			</map_settings>
+			<compass_settings>
+				<property name="sprite_name" value="ui_game_symbol_map_player_arrow"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="128,200,255,255"/>
+				<property name="has_pulse" value="false"/>
+			</compass_settings>
+		</nav_object_class>
 		<!-- The target mark ([VC-MARK]): a red skull above the enemy the player
 		     marked with the mark key, on screen and on the compass, until the
 		     mark ends. The voice mod registers it on the local player only, at

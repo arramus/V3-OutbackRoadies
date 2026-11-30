@@ -12,11 +12,11 @@ you, loot, harvest, mine, craft at your workstations, read books, guard your bas
 
 Unzip into your `Mods` folder:
 
-1. **`0-XNPCCore-v3.4.06.zip` - required.** The survivors, the bandits, every order and menu, and the mod's code. On its own it runs
+1. **`0-XNPCCore-v3.4.07.zip` - required.** The survivors, the bandits, every order and menu, and the mod's code. On its own it runs
    with every voice and AI feature off.
 2. **Plus at most ONE add-on, if you want voice:**
-   - **`1-XNPCVoiceControl-Complete-v3.4.06.zip`** - AI chat, voice in and voice out. **Most players want this one.**
-   - **`1-XNPCVoiceControl-Voice-v3.4.06.zip`** - voice in and voice out only, no AI chat.
+   - **`1-XNPCVoiceControl-Complete-v3.4.07.zip`** - AI chat, voice in and voice out. **Most players want this one.**
+   - **`1-XNPCVoiceControl-Voice-v3.4.07.zip`** - voice in and voice out only, no AI chat.
 
 You should end up with `Mods/0-XNPCCore` and, if you took an add-on, `Mods/1-XNPCVoiceControl-Complete` or `Mods/1-XNPCVoiceControl-Voice` beside it. The add-on holds only models and helper servers; it does nothing without `0-XNPCCore`.
 
@@ -106,7 +106,7 @@ Each line names the `MANUAL.md` section with the details.
   too) and which ammo it loads. **Show backpack** opens their pack to move things in or out (with a debug switch on, **Show bag** also
   lists their private bag).
 
-Not hired: **wild survivors** trade with you (*Trading with wild survivors*) and some pick pockets (*Pickpockets*). **Bandits** spawn by
+Not hired: **wild survivors** trade with you (*Trading with wild survivors*) and some steal from your pockets (*Thieves*). **Bandits** spawn by
 biome tier, hold posts and fight in groups (*Bandits*; POI builders: `POI-BUILDERS.md`).
 
 **POI residents (first step).** POI makers can place friendly survivors who live in the POI: put the sleeper group
@@ -134,6 +134,13 @@ the voice list, voice clips, modded workstations (`NPCWorkSide`). You need no C#
 behaviour packages and **`POI-BUILDERS.md`** the bandit and guard spawn blocks.
 
 ---
+
+## Languages
+
+Menus, the order wheel, replies, greetings, residents' chatter and every NPC caption follow your game language: English, German, Spanish, French,
+Italian, Japanese, Korean, Polish, Brazilian Portuguese, Russian, Turkish, Simplified Chinese and Traditional Chinese. The voices still speak English
+(captions show your language). The translations were drafted by machine; if a line reads wrong in your language, tell us the line and a better
+wording and we will fix it.
 
 ## Multiplayer and Dedicated Servers
 
