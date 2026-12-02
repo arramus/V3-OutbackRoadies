@@ -282,6 +282,18 @@
         <TorchLeftFingerCurl>55</TorchLeftFingerCurl>
         <TorchLeftThumbCurl>30</TorchLeftThumbCurl>
     </Light>
+    <!-- [PLAYERCTRL] HumanoidGrip: the left hand grip of a Humanoid rig.
+         FreeHoldTypes: the hold types that leave a Humanoid rig's left hand
+             free (bare hands, the torch, one handed weapons): her left hand
+             follows the animation instead of gripping the item. Comma
+             separated HoldType item property values: 0 = bare hands,
+             12 = torch, then the one handed list of TorchLeftHoldTypes above.
+             Any other hold (a rifle, a bat) grips with both hands. Empty =
+             every hold grips with both hands. SDCS survivors have no grip
+             rig and ignore it. -->
+    <HumanoidGrip>
+        <FreeHoldTypes>0,12,1,44,75,83,2,36,47,58,80</FreeHoldTypes>
+    </HumanoidGrip>
     <!-- [SDCS-STEALTH] An awake EAI observer (a zombie that holds one of our
          survivors as a target, e.g. after they have hit it) passes the survivor
          through the PLAYER's own stealth test (crouch, held light, speed),

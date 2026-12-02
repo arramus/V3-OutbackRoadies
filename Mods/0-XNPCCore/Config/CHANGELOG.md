@@ -2,6 +2,17 @@
 
 Release notes, newest first. How to install and use the mod is in `ReadMeFirst.md`, next to this file.
 
+## What's New in 3.4.08
+
+### Fixed
+- **NPCs learn from crafting skills, skill magazines and books again.** Reading a magazine unlocks its recipes again, and a crafting skill raises
+  the quality of what they make (in 3.4.07 every NPC crafted at quality 1 and could not make recipes that need unlocking). This also applies to
+  NPCs from other mods that have their own skills and perks. Perks that only work for players (the ones that would cause errors on an NPC) stay
+  switched off for NPCs.
+- **Humanoid NPCs' left arm no longer twists across the body.** With bare hands or a one-handed item (a torch, a pistol, a knife) the left
+  hand now follows the animation instead of gripping a two-handed weapon that is not there; two-handed weapons still use both hands. It showed most
+  on bulky character rigs. The new `Settings.xml` key `<HumanoidGrip><FreeHoldTypes>` lists the hold types that leave the left hand free.
+
 ## What's New in 3.4.07
 
 ### New
