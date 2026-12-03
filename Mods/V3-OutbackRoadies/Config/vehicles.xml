@@ -50,8 +50,8 @@
 		<property name="waterLift_y_depth_force" value="1, .5, .1"/>
 
 		<property name="hornSound" value="gyrocopter_horn"/>
-		
 		<property name="recipeName" value="vehicleGyrocopterPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />	
 		
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -64,7 +64,7 @@
 			<property name="particleDamaged" value="Particles/p_damaged"/>
 			<property name="particleBroken" value="Particles/p_broken"/>
 			<property name="fuelKmPerL" value="0.05"/> <!-- MD 500 settings -->
-			<property name="foodDrain" value=".003,.003"/><!-- driving/turbo, gyro --> <!-- MD 500 settings -->
+			<property name="foodDrain" value=".002,.003"/><!-- driving/turbo, gyro --> <!-- MD 500 settings -->
 			<property name="gear1" value="
 								500,2500, -1400,800,0, 1500,9999,9999,
 								,
@@ -75,7 +75,6 @@
 			<property name="sound_start" value="Vehicles/Gyrocopter/gyrocopter_start"/>
 			<property name="sound_shut_off" value="Vehicles/Gyrocopter/gyrocopter_shutoff"/>
 			<property name="sound_no_fuel_shut_off" value="Vehicles/Gyrocopter/gyrocopter_sputter"/>
-
 			<property name="mod" value="speed"/>
 			<property name="modT" value="M/TailMod"/>
 			<property name="modRBT" value="TailMod"/>
@@ -249,7 +248,7 @@
 		<property name="cameraTurnRate" value=".2, .35"/>
 		<property name="upAngleMax" value="70"/>
 		<property name="upForce" value="1"/>
-		<property name="hopForce" value="5.5, .025"/>
+		<property name="hopForce" value="7.0, .025"/>
 		<property name="steerAngleMax" value="32"/>
 		<property name="steerRate" value="130"/>
 		<property name="steerCenteringRate" value="90"/>
@@ -266,9 +265,9 @@
 		<property name="waterDrag_y_velScale_velMaxScale" value="1.0, 0.5, .3"/>
 		<property name="wheelPtlScale" value="1"/>
 
-		<property name="hornSound" value="suv_horn"/>
-		
+		<property name="hornSound" value="suv_horn"/>		
 		<property name="recipeName" value="vehiclePocoCarPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -423,7 +422,7 @@
 		<property name="cameraTurnRate" value=".2, .35"/>
 		<property name="upAngleMax" value="70"/>
 		<property name="upForce" value="1"/>
-		<property name="hopForce" value="5.5, .025"/>
+		<property name="hopForce" value="7.0, .025"/>
 		<property name="steerAngleMax" value="32"/>
 		<property name="steerRate" value="130"/>
 		<property name="steerCenteringRate" value="90"/>
@@ -440,9 +439,9 @@
 		<property name="waterDrag_y_velScale_velMaxScale" value="1.0, 0.5, .3"/>
 		<property name="wheelPtlScale" value="1"/>
 
-		<property name="hornSound" value="suv_horn"/>
-		
+		<property name="hornSound" value="suv_horn"/>		
 		<property name="recipeName" value="vehiclePocoBuggyPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -588,7 +587,7 @@
 		<property name="cameraTurnRate" value=".2, .35"/>
 		<property name="upAngleMax" value="70"/>
 		<property name="upForce" value="1"/>
-		<property name="hopForce" value="5.5, .025"/>
+		<property name="hopForce" value="7.0, .025"/>
 		<property name="steerAngleMax" value="32"/>
 		<property name="steerRate" value="130"/>
 		<property name="steerCenteringRate" value="90"/>
@@ -605,9 +604,9 @@
 		<property name="waterDrag_y_velScale_velMaxScale" value="1.0, 0.5, .3"/>
 		<property name="wheelPtlScale" value="1"/>
 
-		<property name="hornSound" value="suv_horn"/>
-		
+		<property name="hornSound" value="suv_horn"/>		
 		<property name="recipeName" value="vehiclePocoBattleCarPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -754,7 +753,7 @@
 		<property name="cameraTurnRate" value=".2, .35"/>
 		<property name="upAngleMax" value="70"/>
 		<property name="upForce" value="1"/>
-		<property name="hopForce" value="5.5, .025"/>
+		<property name="hopForce" value="7.0, .025"/>
 		<property name="steerAngleMax" value="32"/>
 		<property name="steerRate" value="130"/>
 		<property name="steerCenteringRate" value="90"/>
@@ -771,9 +770,9 @@
 		<property name="waterDrag_y_velScale_velMaxScale" value="1.0, 0.5, .3"/>
 		<property name="wheelPtlScale" value="1"/>
 
-		<property name="hornSound" value="suv_horn"/>
-		
+		<property name="hornSound" value="suv_horn"/>		
 		<property name="recipeName" value="vehiclePocoBusPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -944,7 +943,7 @@
 		<property name="cameraTurnRate" value=".2, .35"/>
 		<property name="upAngleMax" value="70"/>
 		<property name="upForce" value="1"/>
-		<property name="hopForce" value="5.5, .025"/>
+		<property name="hopForce" value="7.0, .025"/>
 		<property name="steerAngleMax" value="32"/>
 		<property name="steerRate" value="130"/>
 		<property name="steerCenteringRate" value="90"/>
@@ -961,9 +960,9 @@
 		<property name="waterDrag_y_velScale_velMaxScale" value="1.0, 0.5, .3"/>
 		<property name="wheelPtlScale" value="1"/>
 
-		<property name="hornSound" value="suv_horn"/>
-		
+		<property name="hornSound" value="suv_horn"/>		
 		<property name="recipeName" value="vehiclePocoTruckPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -1110,7 +1109,7 @@
 		<property name="cameraTurnRate" value=".2, .35"/>
 		<property name="upAngleMax" value="70"/>
 		<property name="upForce" value="1"/>
-		<property name="hopForce" value="5.5, .025"/>
+		<property name="hopForce" value="7.0, .025"/>
 		<property name="steerAngleMax" value="32"/>
 		<property name="steerRate" value="130"/>
 		<property name="steerCenteringRate" value="90"/>
@@ -1127,9 +1126,9 @@
 		<property name="waterDrag_y_velScale_velMaxScale" value="1.0, 0.5, .3"/>
 		<property name="wheelPtlScale" value="1"/>
 
-		<property name="hornSound" value="suv_horn"/>
-		
+		<property name="hornSound" value="suv_horn"/>		
 		<property name="recipeName" value="vehiclePocoNuxPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -1276,7 +1275,7 @@
 		<property name="cameraTurnRate" value=".2, .35"/>
 		<property name="upAngleMax" value="70"/>
 		<property name="upForce" value="1"/>
-		<property name="hopForce" value="5.5, .025"/>
+		<property name="hopForce" value="7.0, .025"/>
 		<property name="steerAngleMax" value="32"/>
 		<property name="steerRate" value="130"/>
 		<property name="steerCenteringRate" value="90"/>
@@ -1293,9 +1292,9 @@
 		<property name="waterDrag_y_velScale_velMaxScale" value="1.0, 0.5, .3"/>
 		<property name="wheelPtlScale" value="1"/>
 
-		<property name="hornSound" value="suv_horn"/>
-		
+		<property name="hornSound" value="suv_horn"/>		
 		<property name="recipeName" value="vehiclePocoRaceCarPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -1466,7 +1465,7 @@
 		<property name="cameraTurnRate" value=".2, .35"/>
 		<property name="upAngleMax" value="70"/>
 		<property name="upForce" value="1"/>
-		<property name="hopForce" value="5.5, .025"/>
+		<property name="hopForce" value="7.0, .025"/>
 		<property name="steerAngleMax" value="32"/>
 		<property name="steerRate" value="130"/>
 		<property name="steerCenteringRate" value="90"/>
@@ -1483,9 +1482,9 @@
 		<property name="waterDrag_y_velScale_velMaxScale" value="1.0, 0.5, .3"/>
 		<property name="wheelPtlScale" value="1"/>
 
-		<property name="hornSound" value="suv_horn"/>
-		
+		<property name="hornSound" value="suv_horn"/>		
 		<property name="recipeName" value="vehiclePocoBattleBuggyPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -1631,7 +1630,7 @@
 		<property name="cameraTurnRate" value=".2, .35"/>
 		<property name="upAngleMax" value="70"/>
 		<property name="upForce" value="1"/>
-		<property name="hopForce" value="5.5, .025"/>
+		<property name="hopForce" value="7.0, .025"/>
 		<property name="steerAngleMax" value="32"/>
 		<property name="steerRate" value="130"/>
 		<property name="steerCenteringRate" value="90"/>
@@ -1648,9 +1647,9 @@
 		<property name="waterDrag_y_velScale_velMaxScale" value="1.0, 0.5, .3"/>
 		<property name="wheelPtlScale" value="1"/>
 
-		<property name="hornSound" value="suv_horn"/>
-		
+		<property name="hornSound" value="suv_horn"/>		
 		<property name="recipeName" value="vehiclePocoBattleCranePlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -1847,6 +1846,7 @@
 		<property name="wheelPtlScale" value=".6"/>
 		<property name="hornSound" value="minibike_horn"/>		
 		<property name="recipeName" value="vehicleSpiderRiderPlaceable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="chassis">
 			<property name="class" value="Chassis"/>
@@ -1959,6 +1959,7 @@
 		<property name="waterY_VelMaxScale" value="2, .2"/>
 		<property name="hornSound" value="Train_horn"/>
 		<property name="recipeName" value="vehicleBalloon1Placeable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="engine">
 			<property name="class" value="Engine"/>
@@ -2128,6 +2129,7 @@
 		<property name="waterY_VelMaxScale" value="2, .2"/>
 		<property name="hornSound" value="Train_horn"/>
 		<property name="recipeName" value="vehicleBalloon2Placeable" />
+		<property name="honkEvent" value="honk_trader_doors" />
 
 		<property class="engine">
 			<property name="class" value="Engine"/>
