@@ -1,7 +1,16 @@
 ﻿<configs>
 
- <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='AdvancedNPCFeatures']/property[@name='AllEntitiesUseFactionTargeting']/@value">true</set>	
+ <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='AdvancedNPCFeatures']/property[@name='AllEntitiesUseFactionTargeting']/@value">true</set>	 
  
+ <!-- NPC needs: SCore's hunger and thirst, on for every hired survivor. The numbers are
+      SCore's own defaults; change them here to tune the drain, thresholds and recovery. -->
+ <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='NPCNeeds']/property[@name='Enabled']/@value">true</set>
+ <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='NPCNeeds']/property[@name='FoodPerDay']/@value">50</set>
+ <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='NPCNeeds']/property[@name='WaterPerDay']/@value">75</set>
+ <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='NPCNeeds']/property[@name='HungryThreshold']/@value">30</set>
+ <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='NPCNeeds']/property[@name='ThirstyThreshold']/@value">30</set>
+ <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='NPCNeeds']/property[@name='RecoverPerDay']/@value">100</set>
+  
  <!-- <append xpath="/blocks/block[@name='treeMaster']">
 	<property name="Path" value="solid"/> 
 </append>  --> <!-- marking this solid will prevent characters from seeing trees as something you can path through.  NPCs will now go around, zed the same unless there is no valid path then will breakblock  -->

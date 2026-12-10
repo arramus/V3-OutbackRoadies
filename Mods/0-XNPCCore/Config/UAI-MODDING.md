@@ -6,10 +6,10 @@ the behaviour around it. Read them before you write a modlet that adds to `utili
 
 ## 1. Load after NPCCore, and patch, never replace
 
-- The game loads mod folders in name order (sorted folder names). NPCCore's `Mods/0-XNPCCore/Config/utilityai.xml` starts with
-  `<remove xpath="/utility_ai/ai_packages"/>` and then adds its own complete package set (it includes its own copies of SCore's
-  packages). **Anything a mod added to `utility_ai` before NPCCore loaded is gone.**
-- So your modlet's folder must sort AFTER `0-XNPCCore` (for example `1-MyNpcActions`), and your file must PATCH ours with XPath
+- The game loads mod folders in name order (sorted folder names). NPCCore's `Mods/0-XNPCCore/Config/utilityai.xml` removes only the
+  packages it replaces (vanilla's four and every package it defines, by name) and appends its own into the existing `ai_packages`. A
+  package another mod added before NPCCore survives unless it shares a name with one of ours; ours wins a shared name.
+- So your modlet's folder must sort AFTER `0-XNPCCore` (for example `1-MyNpcActions`), and your file must PATCH ours (to change one of our packages, your modlet must load after NPCCore) with XPath
   (`append`, `insertBefore`, `insertAfter`, `set`, `setattribute`, `remove`), never remove `ai_packages` itself.
 - The first line of every XML file is exactly `<?xml version="1.0"?>` (an `encoding` attribute stops the game's XML loader), and an
   XML comment must not contain `--` or a long dash.
@@ -107,3 +107,25 @@ runs the class's designed range rather than a pinned one). The light the target 
 The `npcSdcs*` classes set no `SightLightThreshold` of their own, so the game default (30, 100)
 applies: a target needs just over 30 of light at close range and the full 100 at `SightRange`
 and beyond.
+
+## 8. Bandits that break out of POI sleeper hides
+
+POIs hide sleepers behind weak walls and closet doors that zombies punch through when the room triggers. A bandit spawned in one of
+those hides (for example when a bandit group replaces a POI's zombie spawns) breaks out the same way: once his path to his target
+has been blocked for a moment, he hits the weak block or door in his way until it falls, then fights as usual. It is the
+`BanditBreakout` action (weight 6.3, ENGAGE) in `SdcsBanditCombat`.
+
+Your own bandits get it only when all of these hold:
+
+- **The class carries the `bandit` tag** (`<property name="Tags" value="...,bandit"/>`). The break-out code refuses every class
+  without it, even one that runs our packages. Our `npcSdcsBandit*` classes already have it.
+- **The class runs `SdcsBanditCombat`** (section 2), or your own package carries a copy of the `BanditBreakout` action with its
+  three considerations in the same order (`SdcsBreakoutBlocked` first: it scores 0 for everyone who is not a blocked hide bandit,
+  and costs a few field reads).
+- **He was spawned by a POI sleeper volume.** A bandit placed by a spawner, a quest script or the console never breaks anything,
+  and neither does a bandit more than `<Bandits><BreakoutHideMetres>` (12 m) from the spot the volume spawned him on, so a hide
+  bandit who chases a player home never breaks into a base.
+
+What he may hit is set in NPCCore's `Settings.xml` `<Bandits>`: `BreakoutMaterials` (the weak wood frames by default),
+`BreakoutDoorMaxHealth` (wooden house doors break, iron and vault doors do not), `BreakoutHitDamage` and `BreakoutHitSeconds`;
+`BreakoutEnabled` false turns it off. MANUAL.md lists each key.

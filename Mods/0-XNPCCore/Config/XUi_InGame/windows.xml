@@ -534,19 +534,24 @@
             </rect>
         </window>
 
-        <!-- Her equipment window (window_group NpcEquipGroup, XUiC_NpcEquipWindow): her
-             loadout (left: Head, Chest, Hands, Feet, Weapon, Ammo) and the choices from
-             her pack for the picked row (right), with the buttons that open her pack and
-             have her say what her private bag holds.
+        <!-- Her equipment window, her character sheet (window_group NpcEquipGroup,
+             XUiC_NpcEquipWindow): her loadout (left: Head, Chest, Hands, Feet, Weapon, Ammo)
+             with her vitals under it, the choices from her pack for the picked row (centre),
+             with the buttons that open her pack and list her private bag, and her progress
+             (right).
              The rows are her (server) facts. Opened modal, so Escape closes it. -->
-        <window name="windowNpcEquipLoadout" width="397" height="341" panel="Left" cursor_area="true">
+        <window name="windowNpcEquipLoadout" width="397" height="618" panel="Left" cursor_area="true">
             <rect name="header" height="43" depth="1">
                 <headerbg />
                 <sprite pos="4,-5" depth="2" name="windowIcon" style="icon32px" sprite="ui_game_symbol_shirt"/>
                 <label style="header.name" name="title" text="" />
             </rect>
 
-            <rect name="content" height="298" depth="1" pos="0,-43">
+            <rect name="content" height="575" depth="1" pos="0,-43">
+                <!-- The vitals' own background (the Progress window's frame and fill), so the
+                     labels under the loadout read over a bright world. -->
+                <sprite depth="1" name="vitalsBackgroundMain" sprite="menu_empty3px" pos="0,-282" width="397" height="290" color="[black]" type="sliced" fillcenter="false" />
+                <sprite depth="1" name="vitalsBackground" pos="3,-285" width="391" height="284" color="[darkGrey]" type="sliced" />
                 <grid name="loadout" depth="2" rows="6" cols="1" pos="3,-6" width="390" height="276" cell_width="390" cell_height="46" repeat_content="true" arrangement="vertical">
                     <rect height="43" style="press, hover" controller="XUiC_NpcEquipEntry, 1-XNPCVoiceControl" sound="[recipe_click]" sound_play_on_hover="[default_hover]">
                         <sprite depth="2" name="backgroundMain" sprite="menu_empty3px" pos="-3,3" width="396" height="49" color="[black]" type="sliced" fillcenter="false" />
@@ -556,6 +561,60 @@
                         <label depth="4" name="detail" pos="384,-22" width="80" height="26" text="" font_size="20" color="[beige]" justify="right" pivot="right"/>
                     </rect>
                 </grid>
+
+                <!-- Her vitals: a bar each for health, stamina, food and water (the game's
+                     own stat bar look), her armour rating, her stance, then her trust and
+                     affinity on the relationship scale with her word for each. -->
+                <label depth="2" name="nameHealth" pos="6,-305" width="100" height="26" text_key="lblHealth" font_size="24" color="[beige]" justify="left" pivot="left"/>
+                <rect depth="2" name="rowHealth" pos="110,-290" width="280" height="30">
+                    <sprite depth="1" name="border" color="0,0,0,128" type="sliced"/>
+                    <sprite depth="2" name="background" color="0,0,0,160" type="sliced"/>
+                    <sprite depth="3" name="barHealth" color="255,0,0,160" width="278" type="filled" fillspritepad="true" fill="0"/>
+                    <label depth="4" name="valHealth" pos="140,-15" width="270" height="26" text="" font_size="24" color="[white]" justify="center" pivot="center"/>
+                    <sprite depth="5" name="border" color="0,0,0,255" type="sliced" fillcenter="false"/>
+                </rect>
+                <label depth="2" name="nameStamina" pos="6,-339" width="100" height="26" text_key="lblStamina" font_size="24" color="[beige]" justify="left" pivot="left"/>
+                <rect depth="2" name="rowStamina" pos="110,-324" width="280" height="30">
+                    <sprite depth="1" name="border" color="0,0,0,128" type="sliced"/>
+                    <sprite depth="2" name="background" color="0,0,0,160" type="sliced"/>
+                    <sprite depth="3" name="barStamina" color="0,54,255,160" width="278" type="filled" fillspritepad="true" fill="0"/>
+                    <label depth="4" name="valStamina" pos="140,-15" width="270" height="26" text="" font_size="24" color="[white]" justify="center" pivot="center"/>
+                    <sprite depth="5" name="border" color="0,0,0,255" type="sliced" fillcenter="false"/>
+                </rect>
+                <label depth="2" name="nameFood" pos="6,-373" width="100" height="26" text_key="xuiFood" font_size="24" color="[beige]" justify="left" pivot="left"/>
+                <rect depth="2" name="rowFood" pos="110,-358" width="280" height="30">
+                    <sprite depth="1" name="border" color="0,0,0,128" type="sliced"/>
+                    <sprite depth="2" name="background" color="0,0,0,160" type="sliced"/>
+                    <sprite depth="3" name="barFood" color="255,140,0,160" width="278" type="filled" fillspritepad="true" fill="0"/>
+                    <label depth="4" name="valFood" pos="140,-15" width="270" height="26" text="" font_size="24" color="[white]" justify="center" pivot="center"/>
+                    <sprite depth="5" name="border" color="0,0,0,255" type="sliced" fillcenter="false"/>
+                </rect>
+                <label depth="2" name="nameWater" pos="6,-407" width="100" height="26" text_key="xuiWater" font_size="24" color="[beige]" justify="left" pivot="left"/>
+                <rect depth="2" name="rowWater" pos="110,-392" width="280" height="30">
+                    <sprite depth="1" name="border" color="0,0,0,128" type="sliced"/>
+                    <sprite depth="2" name="background" color="0,0,0,160" type="sliced"/>
+                    <sprite depth="3" name="barWater" color="0,190,255,160" width="278" type="filled" fillspritepad="true" fill="0"/>
+                    <label depth="4" name="valWater" pos="140,-15" width="270" height="26" text="" font_size="24" color="[white]" justify="center" pivot="center"/>
+                    <sprite depth="5" name="border" color="0,0,0,255" type="sliced" fillcenter="false"/>
+                </rect>
+                <label depth="2" name="armorText" pos="6,-441" width="384" height="26" text="" font_size="24" color="[beige]" justify="left" pivot="left"/>
+                <label depth="2" name="stanceText" pos="6,-473" width="384" height="26" text="" font_size="24" color="[beige]" justify="left" pivot="left"/>
+                <label depth="2" name="nameTrust" pos="6,-505" width="100" height="26" text_key="vcSheetTrust" font_size="24" color="[beige]" justify="left" pivot="left"/>
+                <rect depth="2" name="rowTrust" pos="110,-490" width="280" height="30">
+                    <sprite depth="1" name="border" color="0,0,0,128" type="sliced"/>
+                    <sprite depth="2" name="background" color="0,0,0,160" type="sliced"/>
+                    <sprite depth="3" name="barTrust" color="60,200,60,160" width="278" type="filled" fillspritepad="true" fill="0"/>
+                    <label depth="4" name="valTrust" pos="140,-15" width="270" height="26" text="" font_size="24" color="[white]" justify="center" pivot="center"/>
+                    <sprite depth="5" name="border" color="0,0,0,255" type="sliced" fillcenter="false"/>
+                </rect>
+                <label depth="2" name="nameAffinity" pos="6,-539" width="100" height="26" text_key="vcSheetAffinity" font_size="24" color="[beige]" justify="left" pivot="left"/>
+                <rect depth="2" name="rowAffinity" pos="110,-524" width="280" height="30">
+                    <sprite depth="1" name="border" color="0,0,0,128" type="sliced"/>
+                    <sprite depth="2" name="background" color="0,0,0,160" type="sliced"/>
+                    <sprite depth="3" name="barAffinity" color="60,200,60,160" width="278" type="filled" fillspritepad="true" fill="0"/>
+                    <label depth="4" name="valAffinity" pos="140,-15" width="270" height="26" text="" font_size="24" color="[white]" justify="center" pivot="center"/>
+                    <sprite depth="5" name="border" color="0,0,0,255" type="sliced" fillcenter="false"/>
+                </rect>
             </rect>
         </window>
 
@@ -584,6 +643,29 @@
 
                 <simplebutton name="btnBackpack" caption_key="vcEquipShowBackpack" width="290" height="42" depth="3" pos="4,-476" />
                 <simplebutton name="btnShowBag" caption_key="vcEquipShowBag" width="290" height="42" depth="3" pos="306,-476" />
+            </rect>
+        </window>
+
+        <!-- Her progress (the right panel of her character sheet): her level, XP, craft
+             quality, repair tier, role skills and roles, then each crafting skill group
+             with its skills, a page of lines at a time. -->
+        <window name="windowNpcEquipProgress" width="397" height="618" panel="Right" cursor_area="true">
+            <rect name="header" height="43" depth="1">
+                <headerbg />
+                <sprite pos="4,-5" depth="2" name="windowIcon" style="icon32px" sprite="ui_game_symbol_skills"/>
+                <label style="header.name" name="progressTitle" text="" text_key="vcSheetProgressTitle" />
+            </rect>
+
+            <rect name="content" height="575" depth="1" pos="0,-43">
+                <sprite depth="1" name="backgroundMain" sprite="menu_empty3px" pos="0,-3" width="397" height="572" color="[black]" type="sliced" fillcenter="false" />
+                <sprite depth="1" name="background" pos="3,-6" width="391" height="566" color="[darkGrey]" type="sliced" />
+                <grid name="progressLines" depth="2" rows="24" cols="1" pos="10,-8" width="380" height="528" cell_width="380" cell_height="22" repeat_content="true" arrangement="vertical">
+                    <label depth="3" name="progressLine" width="380" height="22" text="" font_size="20" justify="left"/>
+                </grid>
+
+                <button depth="3" name="btnProgressPrev" style="icon30px, press" pos="40,-552" sprite="ui_game_symbol_arrow_left" pivot="center" sound="[paging_click]"/>
+                <label depth="3" name="progressPage" pos="198,-552" width="200" height="26" text="" font_size="22" color="[beige]" justify="center" pivot="center"/>
+                <button depth="3" name="btnProgressNext" style="icon30px, press" pos="356,-552" sprite="ui_game_symbol_arrow_right" pivot="center" sound="[paging_click]"/>
             </rect>
         </window>
     </append>

@@ -9,9 +9,9 @@
     === Leader Requirements ===
       Some actions require the player to be the NPC's leader (hired first):
         FollowPlayer, ComeHere, StopFollow, GuardHere, GuardReturn, Wander, Loot, LootHere, HarvestHere, MineHere, DigClayHere, PickHere, ButcherHere,
-        BaseRepairHere, CombatRepairHere, RepairHere, RememberBase, MedicOn, MedicOff, RoleOn, RoleOff,
+        BaseRepairHere, CombatRepairHere, RepairHere, RememberBase, MedicOn, MedicOff, DriverOn, DriverOff, RoleOn, RoleOff,
         Dismiss, Pickup, OpenInventory, SwapWeapon, SetWeaponPref, SetCombatMode, SetEngage,
-        SetCrouch, SetFollowDistance, SetFormation, MoveToPosition, Vehicle, Emote, GiftItem, PoiClear
+        SetCrouch, SetFollowDistance, SetFormation, MoveToPosition, Vehicle, DriveTo, ComeGetMe, Emote, GiftItem, PoiClear
 
       Actions that work on ANY NPC (no leader needed):
         Hire, OpenTraderInventory, GiveItem, GiveBuff, CustomDialog
@@ -59,6 +59,10 @@
       RememberBase         - "remember the base": the base resolves the leader's claims and takes the base snapshot (budgeted across frames)
       MedicOn              - "be the medic": sets the designated-medic role on this survivor (SdcsMedicRole cvar, leader-only, individual: with the role on she treats the whole party)
       MedicOff             - "stop being the medic": clears the role (back to tending the leader only)
+      DriverOn             - "be the driver": sets the designated-driver role on this survivor (SdcsDriverRole cvar,
+                             leader-only, individual: with the role on she stays at the controls of her own vehicle when
+                             the leader gets out and finishes a trip he is not aboard)
+      DriverOff            - "stop being the driver": clears the role (she still gets out with him when he does)
       RoleOn               - "be the cook" (blacksmith, chemist, crafter): sets that crafting role on this survivor
                              (ActionParam = the role id; leader-only, individual): the role lets her use its workstations
       RoleOff              - "stop being the cook" (and so on): clears that role
@@ -93,7 +97,22 @@
       SetFormation       - Formation bearing (ActionParam "abs:<degrees>" or "abs:<degrees>,<tier>",
                            tier -1 = direction only; "0,0" cancels)
       MoveToPosition     - Go to what the player is pointing at (resolved from the focus raycast; no ActionParam)
-      Vehicle            - Get in / get out of the leader's vehicle (ActionParam "in" = board when he seats, "out" = get out and stay out)
+      Vehicle            - Get in / get out of the leader's vehicle (ActionParam "in" = board when he seats, "out" = get out and stay out;
+                           also the drive orders: ActionParam "drive" = she takes the wheel, "illdrive" = hand it back,
+                           "hover" / "land" = hold over where they are / set down there (flight only),
+                           "refuel" = she refuels and repairs her vehicle from her own gas cans and repair kits,
+                           "to:x,z,name" = drive to that point - the order wheel sends these)
+      DriveTo            - Voice "drive to <place>" and friends: no ActionParam, the place name comes from
+                           AFTER the phrase in the utterance. Resolved against the SPEAKING player's own map
+                           waypoints (closest name above a similarity threshold; nothing close says she does not
+                           know that place and names his two nearest). A match sends VCCommand.Vehicle with the
+                           "to:x,z,name" arg, exactly like the wheel's Drive to page.
+      ComeGetMe          - "Come get me": his nearest Driver waiting at the wheel of a parked vehicle drives (or flies)
+                           to him and stops a few metres short. No ActionParam (VCCommand.Vehicle "comegetme").
+                           Refused when he sits in a vehicle, no Driver waits, or she is beyond the base's
+                           ComeGetMeMaxMetres. Said with no hire near, it still reaches the nearest hire of the
+                           roster at any distance (only this action takes that far route); a squad keyword runs it
+                           once, never for every hire.
       PoiClear           - Clear THIS POI: she works the sleepers of the building the player stands in
                            (nearest room first, crouched, waiting for him at each room's edge; her kills are
                            ordered quiet kills). No ActionParam. Refused with one line when he is not her leader,
@@ -589,6 +608,47 @@
             <ActionType>MedicOff</ActionType>
         </Trigger>
 
+        <!-- === DESIGNATED DRIVER (be the driver / stop being the driver)
+             The driver ROLE on one survivor (leader-only, individual: the wheel socket is not
+             squad-capable and the orders are out of the voice squad allow-list). The router sets or
+             clears the SdcsDriverRole cvar directly; with the role on she stays at the controls of
+             her own vehicle when the leader gets out. "you drive for me" is long enough that a bare
+             "you drive" still reaches the Vehicle (Drive) trigger above. -->
+        <Trigger enabled="true">
+            <Phrase>be the driver;you're the driver;you drive for me</Phrase>
+            <Response lang="en">I'll keep the wheel then.;On it, driving duty.;While you are out, the wheel is mine.</Response>
+            <Response lang="zh">那我来开车。;好的，我负责驾驶。;你不在的时候方向盘归我。</Response>
+            <Response lang="zh-TW">那由我來開車。;好的，我負責駕駛。;你不在的時候方向盤歸我。</Response>
+            <Response lang="tr">O zaman direksiyon bende.;Tamam, sürüş görevi bende.;Sen yokken direksiyon benim.</Response>
+            <Response lang="ru">Тогда руль мой.;Хорошо, я за штурвалом.;Пока тебя нет, руль у меня.</Response>
+            <Response lang="pt">Então eu fico no volante.;Certo, estou de serviço ao volante.;Sem você o volante é meu.</Response>
+            <Response lang="pl">W takim razie kierownica moja.;Jasne, ja prowadzę.;Jak cię nie ma, to ja za sterami.</Response>
+            <Response lang="ko">그럼 내가 운전할게.;알았어, 핸들을 맡을게.;너 없을 때 차는 내가 돌본다.</Response>
+            <Response lang="ja">それなら運転は任せて。;了解、ハンドルは私にしてくれ。;君がいない間はこちらが回す。</Response>
+            <Response lang="it">Allora il volante è mio.;D'accordo, guido io.;Se non ci sei, sono io al volante.</Response>
+            <Response lang="fr">Alors c'est moi au volant.;Compris, je conduis.;En ton absence, le volant est à moi.</Response>
+            <Response lang="es">Entonces el volante es mío.;Vale, conduzco yo.;Si no estás, estoy yo al volante.</Response>
+            <Response lang="de">Dann halte ich das Steuer.;Mach ich, ich fahre.;Wenn du nicht da bist, lenke ich.</Response>
+            <ActionType>DriverOn</ActionType>
+        </Trigger>
+        <Trigger enabled="true">
+            <Phrase>stop being the driver;no more driving duty</Phrase>
+            <Response lang="en">Wheel duty off then.;Understood, I'll get out with you now.;No more driving for me.</Response>
+            <Response lang="zh">好，那我不开车了。;明白，我随你下车。;驾驶任务取消。</Response>
+            <Response lang="zh-TW">好，那我不開車了。;明白，我隨你下車。;駕駛任務取消。</Response>
+            <Response lang="tr">O zaman direksiyon görevi bitti.;Anlaşıldı, senle inerim artık.;Sürüş görevi kapandı.</Response>
+            <Response lang="ru">Тогда я больше не рулю.;Понял, выхожу с тобой.;Задача водителя отменена.</Response>
+            <Response lang="pt">Então acabei do volante.;Certo, desço com você agora.;Serviço de direção encerrado.</Response>
+            <Response lang="pl">W takim razie już nie prowadzę.;Jasne, zeskakuję z tobą.;Obowiązek kierowcy odwołany.</Response>
+            <Response lang="ko">그래, 운전을 멈출게.;알겠어, 너랑 내릴게.;운전 임무 취소.</Response>
+            <Response lang="ja">わかった、運転は止めるよ。;了解、一緒に降りる。;運転担当、解除。</Response>
+            <Response lang="it">Va bene, smetto di guidare.;Inteso, scendo con te ora.;Mansione di guida annullata.</Response>
+            <Response lang="fr">D'accord, je ne conduis plus.;Compris, je descends avec toi.;Tâche de conduite annulée.</Response>
+            <Response lang="es">Vale, dejo el volante.;Entendido, bajo contigo ahora.;Deber de conducir cancelado.</Response>
+            <Response lang="de">Gut, ich fahre nicht mehr.;Verstanden, steig mit dir aus.;Aufgabe als Fahrer aufgehoben.</Response>
+            <ActionType>DriverOff</ActionType>
+        </Trigger>
+
         <!-- === CRAFTING SPECIALIST ROLES (one survivor, leader-only, never the squad) ===
              A role lets her use that kind of workstation (Settings.xml Crafting/<Role>Stations);
              every survivor crafts from her backpack. ActionParam = the role id. -->
@@ -773,6 +833,140 @@
                         <Response lang="de">Steige aus.;Okay.</Response>
             <ActionType>Vehicle</ActionType>
             <ActionParam>out</ActionParam>
+        </Trigger>
+
+        <!-- === DRIVE THE WHEEL: she takes / hands back the wheel === -->
+        <Trigger enabled="true">
+            <Phrase>you drive;take the wheel;you take the wheel;you're driving;</Phrase>
+            <Response lang="en">On it, I'm at the wheel.;Take your hands off.</Response>
+            <Response lang="zh">我来开。;交给我吧。</Response>
+            <Response lang="zh-TW">我來開。;交給我吧。</Response>
+            <Response lang="tr">Direksiyon bende.;Tutun, gidiyoruz.</Response>
+            <Response lang="ru">Я за рулём.;Держись.</Response>
+            <Response lang="pt">Eu dirijo agora.;Segura firme.</Response>
+            <Response lang="pl">Wsiadam do steru.;Trzymaj się.</Response>
+            <Response lang="ko">내가 운전할게.;조금만 기다려.</Response>
+            <Response lang="ja">任せて。;運転するよ。</Response>
+            <Response lang="it">Io guido ora.;Aggrappati.</Response>
+            <Response lang="fr">Je prends le volant.;Accroche-toi.</Response>
+            <Response lang="es">Me pongo al volante.;Aguanta firme.</Response>
+            <Response lang="de">Ich übernehme die Kontrolle.;Bleib sitzen, wir fahren los.</Response>
+            <ActionType>Vehicle</ActionType>
+            <ActionParam>drive</ActionParam>
+        </Trigger>
+        <Trigger enabled="true">
+            <Phrase>i'll drive;let me drive;my turn to drive;give me the wheel;</Phrase>
+            <Response lang="en">Over to you then.;The wheel is yours.</Response>
+            <Response lang="zh">你来开吧。;交给你了。</Response>
+            <Response lang="zh-TW">你來開吧。;交給你了。</Response>
+            <Response lang="tr">Sıra sende.;Direksiyon senin.</Response>
+            <Response lang="ru">Бери руль.;Теперь ты водишь.</Response>
+            <Response lang="pt">Aí contigo.;O volante é seu.</Response>
+            <Response lang="pl">Twoja kolej.;Masz stery.</Response>
+            <Response lang="ko">네 차례야.;이제 네가 몰아.</Response>
+            <Response lang="ja">任せたよ。;運転は君に。</Response>
+            <Response lang="it">A te ora.;Tu al volante, d'accordo.</Response>
+            <Response lang="fr">C'est à toi.;Le volant est à toi.</Response>
+            <Response lang="es">Tú lo tienes ahora.;El volante es tuyo.</Response>
+            <Response lang="de">Du kannst fahren.;Übergeben, an dich.</Response>
+            <ActionType>Vehicle</ActionType>
+            <ActionParam>illdrive</ActionParam>
+        </Trigger>
+
+        <!-- === FLIGHT HOLDS: hover in place / set down where they are === -->
+        <Trigger enabled="true">
+            <Phrase>hover;circle here;keep circling;hold here in the air;</Phrase>
+            <Response lang="en">Holding right here.;Circling over us.</Response>
+            <Response lang="zh">我悬停在这。;原地盘旋。</Response>
+            <Response lang="zh-TW">我懸停在這裡。;原地盤旋。</Response>
+            <Response lang="tr">Burada asılı kalıyorum.;Üstümüzde dönüyorum.</Response>
+            <Response lang="ru">Висим на месте.;Кружим прямо над тобой.</Response>
+            <Response lang="pt">Seguro no ar, aqui mesmo.;Cercando por cima.</Response>
+            <Response lang="pl">Wiszę w miejscu.;Krążę nad wami.</Response>
+            <Response lang="ko">여기 공중에서 대기할게.;위에서 한 바퀴 돌며 기다릴게.</Response>
+            <Response lang="ja">ここにホバーリングするよ。;上空を周回します。</Response>
+            <Response lang="it">Mi fermo quassù.;Cerchio qui sopra.</Response>
+            <Response lang="fr">Je reste en suspension ici.;Je tourne au-dessus de nous.</Response>
+            <Response lang="es">Me quedo a la altura aquí mismo.;Cierro círculos por encima.</Response>
+            <Response lang="de">Ich halte die Höhe hier.;Ich kreise über uns.</Response>
+            <ActionType>Vehicle</ActionType>
+            <ActionParam>hover</ActionParam>
+        </Trigger>
+        <Trigger enabled="true">
+            <Phrase>land here;land now;put us down;set it down;</Phrase>
+            <Response lang="en">Setting down.;Landing right now.</Response>
+            <Response lang="zh">开始降落。;现在着陆。</Response>
+            <Response lang="zh-TW">開始降落。;現在著陸。</Response>
+            <Response lang="tr">İniyorum.;Şu an iniyorum, tutun.</Response>
+            <Response lang="ru">Сажусь здесь.;Держись, приземляюсь.</Response>
+            <Response lang="pt">Pousando aqui.;Aterrissando agora, segura aí.</Response>
+            <Response lang="pl">Ląduję tu na miejscu.;Trzymaj się, ląduję.</Response>
+            <Response lang="ko">여기 착륙할게.;지금 내릴게, 조심해.</Response>
+            <Response lang="ja">ここで着地させるよ。;今すぐ降ろすから、掴まってて。</Response>
+            <Response lang="it">Atterro qui.;Sbarco adesso, aggrappati.</Response>
+            <Response lang="fr">Je pose l'appareil ici.;Moi je pose là, accroche-toi.</Response>
+            <Response lang="es">Me pongo aquí y ahora.;Aterrizo ya mismo, aguanta.</Response>
+            <Response lang="de">Ich setze hier ab.;Jetzt landen wir, festhalten.</Response>
+            <ActionType>Vehicle</ActionType>
+            <ActionParam>land</ActionParam>
+        </Trigger>
+
+        <!-- === COME GET ME: his Driver waiting at a wheel drives to him === -->
+        <Trigger enabled="true">
+            <Phrase>come get me;come pick me up;fetch me;</Phrase>
+            <Response lang="en">On my way to get you.;Coming to pick you up.</Response>
+            <Response lang="zh">我这就来接你。;马上来接你。</Response>
+            <Response lang="zh-TW">我這就來接你。;馬上來接你。</Response>
+            <Response lang="tr">Seni almaya geliyorum.;Yoldayım, seni alacağım.</Response>
+            <Response lang="ru">Еду за тобой.;Уже в пути, заберу тебя.</Response>
+            <Response lang="pt">Estou indo te buscar.;A caminho para te pegar.</Response>
+            <Response lang="pl">Jadę po ciebie.;Już jadę, zabiorę cię.</Response>
+            <Response lang="ko">데리러 갈게.;지금 너 태우러 가는 중이야.</Response>
+            <Response lang="ja">迎えに行くよ。;今そっちに向かってる。</Response>
+            <Response lang="it">Vengo a prenderti.;Sto arrivando a prenderti.</Response>
+            <Response lang="fr">J'arrive te chercher.;Je viens te prendre.</Response>
+            <Response lang="es">Voy a recogerte.;Voy en camino a buscarte.</Response>
+            <Response lang="de">Ich hol dich ab.;Bin unterwegs, ich hol dich.</Response>
+            <ActionType>ComeGetMe</ActionType>
+        </Trigger>
+
+        <!-- === REFUEL / REPAIR: the Driver fills the tank and repairs her vehicle from her own gas cans and repair kits === -->
+        <Trigger enabled="true">
+            <Phrase>refuel the gyro;refuel the truck;refuel the vehicle;fill it up;fill up the tank;repair the gyro;repair the truck;repair the vehicle;fix the gyro;fix the truck;fix the vehicle;</Phrase>
+            <Response lang="en">Let me take a look at it.;I'll see what it needs.</Response>
+            <Response lang="zh">我来看看。;我看看它缺什么。</Response>
+            <Response lang="zh-TW">我來看看。;我看看它缺什麼。</Response>
+            <Response lang="tr">Bir bakayım.;Neye ihtiyacı var bakayım.</Response>
+            <Response lang="ru">Сейчас посмотрю.;Посмотрю, что ему нужно.</Response>
+            <Response lang="pt">Deixa eu dar uma olhada.;Vou ver do que precisa.</Response>
+            <Response lang="pl">Zaraz zobaczę.;Sprawdzę, czego potrzeba.</Response>
+            <Response lang="ko">내가 한번 볼게.;뭐가 필요한지 볼게.</Response>
+            <Response lang="ja">ちょっと見てみるよ。;何が要るか見てみる。</Response>
+            <Response lang="it">Fammi dare un'occhiata.;Vedo di cosa ha bisogno.</Response>
+            <Response lang="fr">Je vais jeter un œil.;Je regarde ce qu'il lui faut.</Response>
+            <Response lang="es">Déjame echarle un vistazo.;Veré qué le hace falta.</Response>
+            <Response lang="de">Ich seh's mir mal an.;Ich schau, was er braucht.</Response>
+            <ActionType>Vehicle</ActionType>
+            <ActionParam>refuel</ActionParam>
+        </Trigger>
+
+        <!-- === DRIVE TO A NAMED PLACE: the free argument after the phrase === -->
+        <Trigger enabled="true">
+            <Phrase>drive to;fly to;take us to;head to;</Phrase>
+            <Response lang="en">I'll take us there.;Hold on, we're rolling.</Response>
+            <Response lang="zh">带你们去那。;抓紧了。</Response>
+            <Response lang="zh-TW">帶你們去那裡。;抓緊了。</Response>
+            <Response lang="tr">Oraya götürüyorum.;Tutun, yola çıkıyoruz.</Response>
+            <Response lang="ru">Везу вас туда.;Держись, поехали.</Response>
+            <Response lang="pt">Levo vocês até lá.;Segura firme, vamos andando.</Response>
+            <Response lang="pl">Pozwiedzimy tam z tobą.;Trzymaj się, ruszamy.</Response>
+            <Response lang="ko">그곳으로 갈게.;탄 채로 있어.</Response>
+            <Response lang="ja">向かってるよ。;つかまってて、出るわ。</Response>
+            <Response lang="it">Vado verso lì.;Aggrappati, si parte.</Response>
+            <Response lang="fr">Je m'y rends.;Accroche-toi, on y va.</Response>
+            <Response lang="es">Vamos hasta allí.;Aguanta firme, vamos ya.</Response>
+            <Response lang="de">Ich nehme uns dorthin.;Festhalten, wir rollen los.</Response>
+            <ActionType>DriveTo</ActionType>
         </Trigger>
         <Trigger enabled="true">
             <Phrase>mine rocks here;mine rocks;break rocks;gather rocks;</Phrase>

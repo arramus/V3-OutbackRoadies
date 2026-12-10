@@ -1028,6 +1028,10 @@
 			<stack_type value="ignore"/>
 			<duration value="12"/>
 		</buff>
+		<buff name="SdcsBackupRest" hidden="true"> <!--  The flag that her last back-up got nowhere: the paced retreat was interrupted with less than the task's stuck metres of horizontal movement under its stuck seconds (UAITaskBackupFromTargetPaced). No effects; while present all four back-up actions score 0, so a close-range gunner shoots or swaps to melee instead of re-trying an impossible retreat. The C# AddBuff passes the task's rest seconds, so this XML value is only the net-sync fallback.  -->
+			<stack_type value="ignore"/>
+			<duration value="4"/>
+		</buff>
 		<buff name="buffSdcsLootMode" hidden="true"> <!--  The hired follow-and-loot mode setter for the dialog "Loot around here" row, which cannot call C#: the OnActivate makes the same two writes the C# setters do (SdcsLootMode 1, then the Follow order through the stock follow buff).  -->
 			<stack_type value="ignore"/>
 			<duration value="1"/>
@@ -1650,7 +1654,7 @@
 		</buff>
 
 		<!-- The heal's START. C# (the 1 Hz [SDCS-HEAL] decision) adds this buff
-		     only after it spent the picked item by name (hired) and wrote the
+		     only after it spent the picked item by name (hired or not) and wrote the
 		     apply-contract cvars (SdcsSelfHealKind / SdcsSelfHealAmount), so the
 		     XML t=0 does the safety-net reset and the bleed-family clear only -
 		     the family is gated on the kind (the pain pills, kind 4, do not stop
@@ -1678,10 +1682,9 @@
 				     only when no controller saw this buff. -->
 				<triggered_effect trigger="onSelfBuffStart" action="ModifyCVar" cvar="SdcsHealSeqSeen" operation="set" value="0"/>
 				<!-- The bleed family clears ONLY when the picked item stops a bleed
-				     (the cloth bandage, the medicated bandage, the first aid kit) or the
-				     heal is the unhired free one: the 1 Hz decision wrote
-				     SdcsSelfHealKind at heal start (0 free, 1 cloth, 2 medicated, 3 kit,
-				     4 pain pills), and the pills (4) do not stop a bleed. Any such heal
+				     (the cloth bandage, the medicated bandage, the first aid kit): the
+				     1 Hz decision wrote SdcsSelfHealKind at heal start (1 cloth,
+				     2 medicated, 3 kit, 4 pain pills), and the pills (4) do not stop a bleed. Any such heal
 				     clears ALL bleeding: the laceration chain (game buffs.xml 5701-5743)
 				     re-adds buffInjuryBleeding via buffInjuryBleedingOne, so the wound,
 				     its one/two/barbedwire carriers and internal bleeding all go too, and
@@ -1727,7 +1730,7 @@
 
 		<!-- The heal's HEALTH, at the END, from the PICKED item: the
 		     1 Hz [SDCS-HEAL] decision wrote SdcsSelfHealAmount at heal start -
-		     free 30, medicated bandage 30, first aid kit 180; the cloth bandage
+		     medicated bandage 30, first aid kit 180; the cloth bandage
 		     is 0 and the over-time lines below skip it (it stops the bleed and
 		     heals nothing, its own vanilla value). The over-time lines keep
 		     today's fixed 2 per s (the perk cvar is NOT read - it is not set on
@@ -1788,9 +1791,14 @@
 				<passive_effect name="DamageModifier" operation="perc_add" value="@SdcsLevelDamage"/>
 				<!-- Harvest yield grows with her level (wood, stone, ore, clay, plants, crops, butchering). -->
 				<passive_effect name="HarvestCount" operation="perc_add" value="@SdcsLevelHarvest" tags="oreWoodHarvest,cropHarvest,wildCropsHarvest,butcherHarvest"/>
-				<!-- Slow natural regen: the NPC tops itself off while it
-				     wanders instead of being healed instantly on a level-up (which would have
-				     full-healed a companion mid-fight). Small enough not to matter in combat. -->
+			</effect_group>
+			<!-- Slow natural regen, like the player's Healing Factor perk: her level
+			     unlocks the rank and the controller writes its HP per second into
+			     SdcsLevelRegen (Settings.xml Progression HealthRegenRankLevels and
+			     HealthRegenByRank). None while she is hungry or thirsty. A level-up
+			     raises the MAX only; this closes the gap over time. -->
+			<effect_group name="SdcsNpcLevelRegen">
+				<requirement name="!HasBuff" buff="buffNPCHungry,buffNPCThirsty"/>
 				<passive_effect name="HealthChangeOT" operation="base_add" value="@SdcsLevelRegen"/>
 			</effect_group>
 		</buff>
@@ -1843,6 +1851,52 @@
 		</buff>
 
 	</append>
+
+	<!--
+		NPC needs state buffs, ported from a separate needs add-on (SCore 3.4.35). SCore adds and removes all of these itself (0-SCore/Features/NPCNeeds); nothing here should be added by hand. The names are fixed in SCore's NPCNeeds.cs.
+
+		npcFood / npcWater (0-100) are cvars on the NPC. The state buffs carry no effects on purpose: what hunger does to a survivor is this mod's decision (complaints, quit, restock). They exist so SCore can tick and flag them.
+
+		If a separate needs add-on that ships its own copy of these definitions gets installed alongside us later, only one copy may stay; with both in place they would be defined twice.
+	-->
+	<append xpath="/buffs">
+
+		<!-- Carries the needs. Added when a hired NPC should have needs; removed when it is dismissed, which pauses the needs (the cvars stay). Decay follows world time, so the update rate only sets how often the state buffs below are refreshed. -->
+		<buff name="buffNPCNeeds" hidden="true">
+			<stack_type value="ignore"/>
+			<duration value="0"/>
+			<update_rate value="5"/>
+			<effect_group>
+				<triggered_effect trigger="onSelfBuffUpdate" action="NPCNeedsTick, SCore"/>
+			</effect_group>
+		</buff>
+
+		<!-- npcFood at or below HungryThreshold. -->
+		<buff name="buffNPCHungry" hidden="true">
+			<stack_type value="ignore"/>
+			<duration value="0"/>
+		</buff>
+
+		<!-- npcWater at or below ThirstyThreshold. -->
+		<buff name="buffNPCThirsty" hidden="true">
+			<stack_type value="ignore"/>
+			<duration value="0"/>
+		</buff>
+
+		<!-- A need reached 0. The cvar npcNeedsUnmetSince holds the world day this started; NPCNeeds.GetUnmetDays(entity) gives the days since. Both clear only once food and water are back above their thresholds, so one bite at 0 does not restart the clock. This is the hook for complaints and the neglect quit after unmet days. -->
+		<buff name="buffNPCNeedsUnmet" hidden="true">
+			<stack_type value="ignore"/>
+			<duration value="0"/>
+		</buff>
+
+		<!-- Added to an NPC each time it turns a hire down during its re-hire cooldown (AdvancedNPCFeatures/RehireCooldownHours), after SCore has closed the conversation and shown the "ask me again in N hours" tooltip. It is the hook for the NPC's own reaction: a voice line, an emote, a sound. Short-lived, so every refusal fires onSelfBuffStart. Inactive while that setting is 0 (our default). -->
+		<buff name="buffNPCRehireRefused" hidden="true">
+			<stack_type value="replace"/>
+			<duration value="2"/>
+		</buff>
+	</append>
+
+	<!-- No buffOrderDismiss patch on purpose. A dismissal must not wipe the needs: within about 5 seconds SCore sees the cleared Leader cvar and pauses them (npcNeedsPausedAt), and they resume, recovered, on the next hire. Removing buffNPCNeeds or the cvars there would skip the pause and hand a re-hired NPC full needs again. -->
 	
 
 	<!-- Cap RandomIdle cvar to 0-5 so it never rolls the gesture values (9 or 10) -->

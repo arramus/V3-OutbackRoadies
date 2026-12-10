@@ -1,9 +1,19 @@
 ﻿<?xml version="1.0"?>
 <configs>
-    <remove xpath="/utility_ai/ai_packages"/>
+    <!-- Remove only the packages this file replaces: vanilla's four and every package defined below (the game keeps the FIRST package of a name). Packages other mods added before us, such as SCore's rescue escort, survive. Keep this list in step with the packages below; a test checks it. -->
+    <remove xpath="/utility_ai/ai_packages/ai_package[@name='Human Basic' or @name='Human Melee' or @name='Human Ranged' or @name='Zombie_Dumb' or @name='NPCModCore' or @name='SdcsNpcCore'
+        or @name='NPCModCoreNoChat' or @name='NPCModNPCHired' or @name='SdcsNpcHired' or @name='NPCModMechHired' or @name='NPCModNPCMeleeBasic' or @name='NPCModNPCRangedBasic'
+        or @name='NPCModNPCMeleeAdvanced' or @name='NPCModNPCRangedAdvanced' or @name='NPCModHostileMeleeBasic' or @name='NPCModHostileRangedBasic' or @name='NPCModNPCMedic' or @name='NPCModNPCLoot'
+        or @name='NPCModNPCFarmer' or @name='NPCModAnimalHired' or @name='NPCModAnimalMeleeAdvanced' or @name='NPCModMechCore' or @name='NPCModMechCoreNoChat'
+        or @name='NPCModCoreV4' or @name='NPCModCoreNoChatV4' or @name='NPCModNPCHiredV4' or @name='NPCModMechHiredV4' or @name='NPCModNPCMeleeBasicV4' or @name='NPCModNPCRangedBasicV4'
+        or @name='NPCModNPCMeleeAdvancedV4' or @name='NPCModNPCRangedAdvancedV4' or @name='NPCModHostileMeleeBasicV4' or @name='NPCModHostileRangedBasicV4' or @name='NPCModNPCMedicV4' or @name='NPCModNPCLootV4'
+        or @name='NPCModNPCFarmerV4' or @name='NPCModAnimalHiredV4' or @name='NPCModAnimalMeleeAdvancedV4' or @name='NPCModMechCoreV4' or @name='NPCModMechCoreNoChatV4' or @name='NPCModNPCCrafter'
+        or @name='NPCModNPCShortRangedVomit' or @name='SdcsNpcRangedAdvanced' or @name='SdcsBanditCombat' or @name='SdcsCover' or @name='SdcsNpcLoot' or @name='SdcsNpcLeave'
+        or @name='SdcsNpcVillager' or @name='SdcsNpcMedic']"/>
+    <setattribute xpath="/utility_ai/ai_packages" name="max_entities">30</setattribute>
+    <setattribute xpath="/utility_ai/ai_packages" name="action_delay">0.2</setattribute>
 
-    <append xpath="/utility_ai">
-        <ai_packages max_entities="30" action_delay="0.2" >
+    <append xpath="/utility_ai/ai_packages">
 
             <!-- Non-V4 packages, verbatim from 0-XNPCCore/Config/utilityai.xml -->
 
@@ -109,6 +119,17 @@
 				<action name="PostReturn" weight="4" entity_filter="IsSelf">
 					<task class="GuardSdcs, NPCSdcsCharacters" />
 					<consideration class="SdcsOffPost, NPCSdcsCharacters" />
+				</action>
+				<!-- A bandit near where a player died walks away from the spot, so
+				     nobody camps the bag he dropped (Settings.xml BanditTruce: out to
+				     at least LeaveMetres; a posted bandit takes PostReturn home
+				     instead). Weight 4, the JOBS whole number: above the never idle
+				     hold (3.5), below every shot, cover, throw and melee swing.
+				     Everyone else scores 0 at the one consideration, one lookup. -->
+				<!-- band: JOBS -->
+				<action name="BagLeave" weight="4" entity_filter="IsSelf">
+					<task class="BagLeaveSdcs, NPCSdcsCharacters" run="false" />
+					<consideration class="SdcsBagLeave, NPCSdcsCharacters" />
 				</action>
 				<!-- Weight 3 (the orders band) plus the NoActiveChat gate:
 				     without the gate, at 3 they would hold the point and stop turning to
@@ -270,6 +291,17 @@
 				    <consideration class="TargetDistance" flip_x="true" min="0" max="2" />
 				    <consideration class="SdcsEnemyNotNear, NPCSdcsCharacters" scan="v3" distance="20" />     <!-- Expensive, last -->
                 </action>
+				<!-- The vehicle hold: while a hand turn or a service of their vehicle holds them on foot beside it, they
+					stand still and face the vehicle (the hand turn waits for them, the service plays its work clips, and
+					any move order ends a work clip at once). Their order stays Follow, so this must beat DynamicFollow (2),
+					which would walk their follow station and turn them toward the leader. Weight 3.4: above follow and
+					the clear run (3.2 and 3.25), below every job and combat action (4 and up), so a fight still takes them; off the
+					band's whole number on purpose. One consideration, two empty table checks while no hold runs. -->
+				<!-- band: ORDERS -->
+				<action name="VehicleHold" weight="3.4" entity_filter="IsSelf">
+					<task class="VehicleHoldSdcs, NPCSdcsCharacters" />
+					<consideration class="SdcsHoldsAtVehicle, NPCSdcsCharacters" />
+				</action>
 				<!-- The clear run's room loot: once the sleepers of a room are dead the run registers that room's box
 					and sets SdcsPoiClearLoot = 1, and this action loots every container and bag inside the box (the
 					loot task with anchor="poiroom": no leader range, the box is the area). Weight 3.25: just above
@@ -1475,12 +1507,13 @@
 				gun for melee; see [SDCS-CLOSEMELEE]. -->
 			<!-- band: DEFENCE -->
 			<action name="BackupKeepDistance" weight="8">
-				<task class="BackupFromTargetPaced, 1-XNPCVoiceControl" max_distance="10" pace="1" max_speed="2.4" spread="25" tries="6"/>
+				<task class="BackupFromTargetPaced, 1-XNPCVoiceControl" max_distance="10" pace="1" max_speed="2.4" spread="25" tries="6" stuck_metres="0.5" stuck_seconds="0.75" rest="4"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
 				<consideration class="SdcsNotPosted, NPCSdcsCharacters" move="back-up"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsBackupRest"/>
 				<consideration class="MayEngage, 1-XNPCVoiceControl"/>
 				<!-- The ordered stalk guard, as on the other fight actions: while their ordered quiet kill is pending, 0 for an enemy that is not the ordered one and is not going for them. After the state keeping MayEngage. -->
 				<consideration class="SdcsStalkGuard, NPCSdcsCharacters"/>
@@ -1495,7 +1528,31 @@
 				     Self-defence is untouched: a defend-first flip clears the answer on the
 				     same pass, so the back-up resumes the moment an enemy is on them. -->
 				<consideration class="SdcsDireWalk, NPCSdcsCharacters"/>
+				<!-- Fight first: 0 while a living enemy stands within their melee reach (the held item's swing reach),
+				     so they swing instead of backing away; beyond that reach this action scores as before. A small
+				     entity scan (once per frame), so after the cheap terms and before the sight ray. -->
+				<consideration class="SdcsNoEnemyInMeleeReach, NPCSdcsCharacters"/>
 				<consideration class="CanSeeTarget, SCore"/>
+			</action>
+
+			<!-- MELEE FOOTWORK. While their footwork step runs (a short step back or to a side right after their
+				own swing, started by the controller's per-frame pass), this action holds them so the melee approach
+				cannot steer them back in mid-step. The task moves and turns nothing (the step drives the mover and
+				keeps their face on the enemy); its Stop ends a step still running. The step ends before their
+				weapon is ready again, the consideration drops to 0 and MeleeApproach and MeleeAttack take them back
+				in. Weight 8 cannot collide with BackupKeepDistance (8): that one needs a gun (SelfNotHasCVar
+				CurrentWeaponClass 0), this one a melee weapon. It loses to the anim busy hold (12) and the leave
+				run. Cost order: the stun gate, the weapon class cvar (a gun holder stops here), the base keeper's
+				job/fight commitment (as on every fight action), then the stepping read (one dictionary read, only
+				while some step runs). -->
+			<!-- band: DEFENCE -->
+			<action name="MeleeFootwork" weight="8">
+				<task class="MeleeFootworkSdcs, NPCSdcsCharacters"/>
+				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
+				<consideration class="SelfHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
+				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
+				<consideration class="SdcsFootworkStepping, NPCSdcsCharacters"/>
 			</action>
 
 			<!-- THROW THE EXPLOSIVES THEY CARRY. A lost-sight gun threat on their cover list
@@ -1510,6 +1567,7 @@
 			<action name="ThrowExplosive" weight="6.5">
 				<task class="ThrowExplosiveSdcs, NPCSdcsCharacters" action_index="0"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsThrowCooldown"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<!-- The ordered stalk guard: while their ordered quiet kill is pending (set and not finished, through cover too), 0 for an enemy that is not the ordered one and is not going for them, so an enemy going for the leader or a mate cannot pull them off the order. Before the costly throw test. Not on TakeCover: under gunfire cover still wins, and the order resumes after. -->
@@ -1526,6 +1584,7 @@
 			<action name="RangedMeleeAttack" weight="6">
 				<task class="AttackTargetEntitySdcs, NPCSdcsCharacters" action_index="0"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<!-- Stands aside for the ordered bow shot: 0 for their quiet-kill target while they hold a bow or crossbow (the stalk shoots it from its standoff). -->
 				<consideration class="SdcsNotQuietShotTarget, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
@@ -1568,6 +1627,7 @@
 			<action name="ClearShot" weight="5.5">
 				<task class="ClearShotSdcs, NPCSdcsCharacters" />
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
 				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
@@ -1603,6 +1663,7 @@
 			<action name="StealthKill" weight="5.5">
 				<task class="StealthKillSdcs, NPCSdcsCharacters" />
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<!-- The weapon gate: a melee hold, or a loaded bow or crossbow on an ordered quiet kill (they shoot from outside the target's notice distance). -->
 				<consideration class="SdcsQuietWeapon, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
@@ -1657,12 +1718,13 @@
 					sprint; spread 25 with tries 6 picks a near-straight away-point instead of an 80
 					degree arc; and the task's Stop cancels the path when the action
 					changes, so this retreat cannot outlive the moment the class gate flips it off. -->
-				<task class="BackupFromTargetPaced, 1-XNPCVoiceControl" max_distance="10" pace="1" max_speed="2.4" spread="25" tries="6"/>
+				<task class="BackupFromTargetPaced, 1-XNPCVoiceControl" max_distance="10" pace="1" max_speed="2.4" spread="25" tries="6" stuck_metres="0.5" stuck_seconds="0.75" rest="4"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
 				<consideration class="SdcsNotPosted, NPCSdcsCharacters" move="back-up"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsBackupRest"/>
 				<!-- MAINTAIN A SHOOTING DISTANCE. The naive trigger (InWeaponRange action_index 1)
 					is Zoom on a PLAYER weapon: it declares no Range, falls back to about 1.5 m, and
 					the NPC only backs off once a zombie is already on top of it. An explicit band is
@@ -1675,6 +1737,8 @@
 				<consideration class="SdcsStalkGuard, NPCSdcsCharacters"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<consideration class="TargetDistance" flip_x="true" min="1" max="10" curve="threshold"/>
+				<!-- Fight first, as on BackupKeepDistance: 0 only while an enemy is within their melee reach. -->
+				<consideration class="SdcsNoEnemyInMeleeReach, NPCSdcsCharacters"/>
 				<consideration class="CanSeeTarget, SCore"/>
 			</action>
 
@@ -1694,6 +1758,7 @@
 			<action name="MarkApproach" weight="5">
 				<task class="MarkApproachSdcs, NPCSdcsCharacters" run="true" />
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<consideration class="SdcsLeaderMark, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
@@ -1719,6 +1784,7 @@
 			<action name="AssistApproach" weight="5">
 				<task class="MeleeApproachSdcs, NPCSdcsCharacters" run="true" />
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<!-- Cheap cvar gates before the gather: gun only (a melee holder never takes this walk), not on Stay ... -->
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
@@ -1753,6 +1819,7 @@
 			<action name="MeleeApproach" weight="5">
 				<task class="MeleeApproachSdcs, NPCSdcsCharacters" run="true" />
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<!-- The order and post gate in one: a Stay hire scores 0 as before, a posted melee guard
 				     steps out to a target inside their melee leash, a posted gun holder never. -->
 				<consideration class="SdcsMeleeGuardReach, NPCSdcsCharacters" move="melee approach"/>
@@ -1780,6 +1847,7 @@
 			<action name="MeleeAttack" weight="5">
 				<task class="AttackTargetEntitySdcs, NPCSdcsCharacters" action_index="0"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<consideration class="SelfHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
 				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
 				<consideration class="MayEngage, 1-XNPCVoiceControl"/>
@@ -1819,6 +1887,7 @@
 			<action name="HireSeek" weight="5">
 				<task class="HireSeekSdcs, NPCSdcsCharacters" run="true" />
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsSeekRest"/>
 				<consideration class="MayEngage, 1-XNPCVoiceControl"/>
 				<!-- The ordered stalk guard, as on the other fight actions: while their ordered quiet kill is pending, 0 for an enemy that is not the ordered one and is not going for them. After the state keeping MayEngage. -->
@@ -1841,6 +1910,7 @@
 			<action name="HoldEngaged" weight="4">
 				<task class="HoldEngagedSdcs, NPCSdcsCharacters"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
 				<!-- The engage gate, the other combat actions' own: they hold while they
 				     may engage a target; with none left, the follow or the idle takes over. -->
@@ -1882,15 +1952,29 @@
 
 			<!-- band: DEFENCE -->
 			<action name="BackupKeepDistance" weight="8">
-				<task class="BackupFromTargetPaced, 1-XNPCVoiceControl" max_distance="10" pace="1" max_speed="2.4" spread="25" tries="6"/>
+				<task class="BackupFromTargetPaced, 1-XNPCVoiceControl" max_distance="10" pace="1" max_speed="2.4" spread="25" tries="6" stuck_metres="0.5" stuck_seconds="0.75" rest="4"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
 				<consideration class="SdcsNotPosted, NPCSdcsCharacters" move="back-up"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsBackupRest"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<consideration class="TargetDistance" flip_x="true" min="0" max="4" curve="threshold"/>
+				<!-- Fight first, mirrored from the survivors' copy: 0 only while an enemy is within their melee reach. -->
+				<consideration class="SdcsNoEnemyInMeleeReach, NPCSdcsCharacters"/>
 				<consideration class="CanSeeTarget, SCore"/>
+			</action>
+
+			<!-- MELEE FOOTWORK, mirrored from the survivors' copy: holds them while their footwork step runs (the
+				bandits' own footwork keys), so the melee approach cannot steer them back in mid-step. Weight 8
+				cannot collide with BackupKeepDistance (8): that one needs a gun, this one a melee weapon. -->
+			<!-- band: DEFENCE -->
+			<action name="MeleeFootwork" weight="8">
+				<task class="MeleeFootworkSdcs, NPCSdcsCharacters"/>
+				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SelfHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
+				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
+				<consideration class="SdcsFootworkStepping, NPCSdcsCharacters"/>
 			</action>
 
 			<!-- THROW THE EXPLOSIVES THEY ROLL AT SPAWN (their class's SdcsThrowables
@@ -1906,6 +1990,44 @@
 				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsThrowCooldown"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<consideration class="SdcsThrowWanted, NPCSdcsCharacters"/>
+				<consideration class="SdcsHasAttackSlot, NPCSdcsCharacters" kind="throw"/>
+			</action>
+
+			<!-- SLEEPER BREAK-OUT. A bandit who spawned in a POI sleeper hide and is blocked on his way to his target
+			     by a weak wall or a door he may hit (Settings.xml Bandits Breakout keys) stands and hits it until it
+			     is down, then his other moves take over again. The gate scores 0 for everyone else on two field
+			     reads, so it is first. -->
+			<!-- Weight 6.3, an ENGAGE offset: it beats the cover (6, the later package wins its ties) and the slot
+			     flank (6.2), which would walk him around inside the hide, and loses to the throw (6.5), the medic
+			     (7) and the back-off (8). -->
+			<!-- band: ENGAGE -->
+			<action name="BanditBreakout" weight="6.3">
+				<task class="BanditBreakoutSdcs, NPCSdcsCharacters"/>
+				<consideration class="SdcsBreakoutBlocked, NPCSdcsCharacters"/>
+				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+			</action>
+
+			<!-- SLOT FLANK: a bandit refused an attack slot on a player moves round him to a cover spot that can hit him, away from her own line and the slot holders' lines, instead of idling in cover. Weight 6.2: above the cover (6) and the shot (6) so the flank wins while she has no slot, below the throw (6.5). A hurt bandit with a medical item scores 0 here and heals in cover. The gun holder's copy. -->
+			<!-- band: ENGAGE -->
+			<action name="SlotFlank" weight="6.2">
+				<task class="SlotFlankSdcs, NPCSdcsCharacters" kind="ranged"/>
+				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsSlotFlank, NPCSdcsCharacters" kind="ranged"/>
+				<consideration class="SdcsKnowsTarget, NPCSdcsCharacters"/>
+			</action>
+
+			<!-- SLOT FLANK, the melee holder's copy: the same move for a bandit refused a melee slot. Weight 6.2, as the gun copy. -->
+			<!-- band: ENGAGE -->
+			<action name="SlotFlankMelee" weight="6.2">
+				<task class="SlotFlankSdcs, NPCSdcsCharacters" kind="melee"/>
+				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SelfHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsSlotFlank, NPCSdcsCharacters" kind="melee"/>
+				<consideration class="SdcsKnowsTarget, NPCSdcsCharacters"/>
 			</action>
 
 			<!-- band: ENGAGE -->
@@ -1919,6 +2041,7 @@
 				<consideration class="SdcsKeepTarget, NPCSdcsCharacters"/>
 				<consideration class="SdcsLineOfFire, NPCSdcsCharacters"/>
 				<consideration class="SdcsSeesShot, NPCSdcsCharacters"/>
+				<consideration class="SdcsHasAttackSlot, NPCSdcsCharacters" kind="ranged"/>
 			</action>
 
 			<!-- STEP ASIDE FOR A CLEAR SHOT: a mate who cannot kneel stands in their line of fire. Weight 5.5, between the shot (6) and the backing off (5). -->
@@ -1935,14 +2058,16 @@
 
 			<!-- band: ENGAGE -->
 			<action name="BackupRanged" weight="5">
-				<task class="BackupFromTargetPaced, 1-XNPCVoiceControl" max_distance="10" pace="1" max_speed="2.4" spread="25" tries="6"/>
+				<task class="BackupFromTargetPaced, 1-XNPCVoiceControl" max_distance="10" pace="1" max_speed="2.4" spread="25" tries="6" stuck_metres="0.5" stuck_seconds="0.75" rest="4"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
 				<consideration class="SdcsNotPosted, NPCSdcsCharacters" move="back-up"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsBackupRest"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<consideration class="TargetDistance" flip_x="true" min="1" max="10" curve="threshold"/>
+				<!-- Fight first, mirrored: 0 only while an enemy is within their melee reach. -->
+				<consideration class="SdcsNoEnemyInMeleeReach, NPCSdcsCharacters"/>
 				<consideration class="CanSeeTarget, SCore"/>
 			</action>
 
@@ -1980,6 +2105,7 @@
 				<!-- The survivors' reach test, mirrored. -->
 				<consideration class="SdcsMeleeReach, NPCSdcsCharacters"/>
 				<consideration class="CanSeeTarget, SCore"/>
+				<consideration class="SdcsHasAttackSlot, NPCSdcsCharacters" kind="melee"/>
 			</action>
 
 			<!-- band: ENGAGE -->
@@ -2063,6 +2189,19 @@
 		     the base SdcsCoverWanted trigger (cheapest, so the melee gate below is not paid for a non-self or cooldowned candidate) and
 		     LAST the voice SdcsCoverMeleeGate (1 = in cover, 0 = step out and fight; a gun holder scores 1, no effect). -->
 		<ai_package name="SdcsCover">
+			<!-- REVIVE HIDE. From a revive until their health reaches Settings.xml Downed ReviveRejoinHealth or the
+			     post revive grace ends, they walk to the nearest spot out of their threats' sight and hold there crouched
+			     (with no seen threat, where they stand), and their self heal waits until they are there. Every combat
+			     action carries the SdcsNotReviveHiding gate meanwhile, so nothing here has to beat a shot. No SdcsIsHealing
+			     gate: they keep their spot while the heal runs. -->
+			<!-- Weight 6.5, an ENGAGE offset: it beats the cover (6), which would fire from cover, and loses to the medic
+			     (7), so a revived medic still treats a squad mate. -->
+			<!-- band: ENGAGE -->
+			<action name="ReviveHide" weight="6.5" entity_filter="IsSelf">
+				<task class="ReviveHideSdcs, NPCSdcsCharacters"/>
+				<consideration class="SdcsReviveHiding, NPCSdcsCharacters"/>
+				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+			</action>
 			<!-- band: ENGAGE -->
 			<action name="TakeCover" weight="6" entity_filter="IsSelf">
 				<task class="TakeCoverSdcs, NPCSdcsCharacters" action_index="0"/>
@@ -2508,6 +2647,8 @@
 				<consideration class="SdcsPatientNeedsAid, NPCSdcsCharacters"/>
 				<consideration class="NoActiveChat, 1-XNPCVoiceControl"/>
 				<consideration class="SelfNotHasBuffV4, SCore" buffs="SdcsIsHealing"/>
+				<!-- Fight first: 0 while a living enemy stands within their melee reach, a downed patient included: they swing first and treat once nobody is in reach. LAST: a small entity scan (once per frame), after the patient decision so its combat clock and walk answer keep their reads. -->
+				<consideration class="SdcsNoEnemyInMeleeReach, NPCSdcsCharacters"/>
 			</action>
 			<!-- band: AID -->
 			<action name="MoveToPatientSdcs" weight="7">
@@ -2518,9 +2659,11 @@
 				<consideration class="TargetDistance" min="3.5" max="30" curve="threshold"/>
 				<consideration class="NoActiveChat, 1-XNPCVoiceControl"/>
 				<consideration class="SelfNotHasBuffV4, SCore" buffs="SdcsIsHealing"/>
+				<!-- Fight first, as on the first aid: no walk to a patient while an enemy is within their melee reach. LAST, as there. -->
+				<consideration class="SdcsNoEnemyInMeleeReach, NPCSdcsCharacters"/>
 			</action>
 		</ai_package>
 
-        </ai_packages>
+
     </append>
 </configs>

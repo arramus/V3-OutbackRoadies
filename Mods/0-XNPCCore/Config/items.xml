@@ -12,21 +12,6 @@
 
 	<append xpath="/items">
 	
-		<item name="spherePickUpNPC">
-          <property name="HoldType" value="7"/>
-          <property name="Meshfile" value="#@modfolder:Resources/XythNPCs.unity3d?placementfemale"/>
-          <property name="DropMeshfile" value="@:Other/Items/Misc/sack_droppedPrefab.prefab"/> 
-          <property name="Material" value="Mmetal"/>
-          <property name="HoldingItemHidden" value="true"/>
-          <property name="Weight" value="0"/>
-          <property name="Stacknumber" value="1"/>
-          <property name="EconomicValue" value="6000"/>
-          <property name="CustomIcon" value="schematicMaster" />
-          <property name="SellableToTrader" value="false"/>
-          <property class="Action1">
-            <property name="Class" value="DeployNPCSDX, SCore"/>
-          </property>
-        </item>
 		
 		<item name="bakerPickUpNPC">
 			<property name="Extends" value="spherePickUpNPC" />
@@ -4032,6 +4017,10 @@
 		</item>
 
 	</append>
+
+	<!-- The placeable NPC item's hold preview is our placement mannequin: the game no longer has the minibike prefab, and with no preview the item could never be placed. -->
+	<set xpath="/items/item[@name='spherePickUpNPC']/property[@name='Meshfile']/@value">#@modfolder:Resources/XythNPCs.unity3d?placementfemale</set>
+
 	
 	
 	<set xpath="/items/item[@name='itemNPCModMode']/effect_group[@name='itemNPCModMode']">

@@ -132,14 +132,14 @@
 
 			<tier_items level="4000,4999" count="all"> 
 				<item name="cntVendingMachine" count="3" />
-				<item name="armorMiningHelmet"/>
+				<item name="armorMinerHelmet"/>
 				<item group="stashOnlyItemsHigh" count="2,3"/>
 				<item group="modAllT4SecretStash" count="1,2"/>
 			</tier_items>
 
 			<tier_items level="5000,-1" count="all"> 
 				<item name="cntVendingMachine" count="3" />
-				<item name="armorMiningHelmet"/>
+				<item name="armorMinerHelmet"/>
 				<item group="stashOnlyItemsHigh" count="3,4"/>
 				<item group="modAllT5SecretStash" count="1,2"/>
 			</tier_items>

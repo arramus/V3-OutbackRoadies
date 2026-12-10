@@ -31,11 +31,12 @@
      practice before anyone hired them; lower = more accurate. MaxLevel is this
      mod's own level clamp. HarvestPerLevel
      is the extra harvest yield per level above 1 (wood, stone, ore, clay, plants, crops,
-     butchering). The
-     HealthRegenPerSecond is the slow natural regen on the same buff, in HP per
-     SECOND (the engine multiplies by the 0.5 s stat tick), so 0.2 is 1 HP every
-     5 s: an NPC tops itself off while it wanders instead of being healed
-     instantly on a level-up. StartLevelDaysPerLevel (default 7) is the
+     butchering). HealthRegenRankLevels and HealthRegenByRank are the slow
+     natural regen on the same buff, like the player's Healing Factor perk:
+     her level unlocks one rank at each listed level, each rank heals its HP
+     per SECOND, and none while she is hungry or thirsty; an NPC tops itself
+     off while it wanders instead of being healed instantly on a level-up.
+     StartLevelDaysPerLevel (default 7) is the
      world days per start level: a survivor met on day 8 starts at level 2
      (clamped 1 to 1000). PerkLevelsPerRank (default 2) and PerkRankCap
      (default 3, clamped 0 to 5) set how a HIRED survivor's weapon-class perks
@@ -46,7 +47,8 @@
      names those perks (default the eleven above plus perkHiddenStrike, the
      player's own sneak-attack bonus for the non-blade melee classes, and
      perkFromTheShadows, the sneak perk that lowers their stealth light while
-     they are crouched in the dark); a listed perk outside them raises the
+     they are crouched in the dark, and perkLightArmor, whose light armour
+     pieces then protect them more with each rank, as the player's do); a listed perk outside them raises the
      parent attribute the game gives it (through its skill) until the rank
      is allowed.
      KillXpWorkaround (default true) picks who pays a
@@ -72,6 +74,15 @@
      line (NoWear=...), so a missing node shows up in the log, not just in the file. -->
 <Settings>
     <VerboseLogging>false</VerboseLogging>
+    <!-- [SDCS-VERBOSITY] VerboseMuteTags: log tags to leave out of the log, so a long
+         test log stays readable. It only matters while VerboseLogging is on: with
+         VerboseLogging false the list is ignored. A comma list of tags without
+         brackets, case-sensitive. SDCS-HOLD mutes the [SDCS-HOLD] lines only; a
+         trailing * mutes every tag that starts with the rest, so FOLLOW* mutes
+         [FOLLOW], [FOLLOW-VEH] and [FOLLOW-PIN]. A line's tag is its first bracketed
+         word near the start of the line. Warnings and errors are never muted. Empty
+         mutes nothing. Example: FOLLOW*,SDCS-HOLD,SDCS-ROOTMOTION -->
+    <VerboseMuteTags></VerboseMuteTags>
     <!-- [SDCS-UAI] UaiDecisionSeconds: how often an SDCS NPC re-scores what to do,
          in seconds, on their own clock. Without it the game ties the pace to the frame
          rate: a dedicated server re-decided about three times as often as single
@@ -305,36 +316,6 @@
          missing node on an old install warns once and keeps the default (true).
          Log tag: [SDCS-STEALTH]. -->
     <AwakeStealth>true</AwakeStealth>
-    <!-- [SDCS-HITBOX] The oversized root hit box. The base game stores the
-         root BoxCollider on every entity (Entity.SetupBounds), disables it at
-         Awake for any entity with detailed head and body colliders, and
-         EntityTrader.OnUpdateLive re-enables it EVERY tick through the same
-         cached reference. Every SCore NPC (survivors, legacy NPCs, pets)
-         derives from EntityTrader and calls base.OnUpdateLive, so their root
-         box (measured 0.73x1.80x0.73 against a 0.70x1.80x0.37 body on the
-         field survivor) is live again every tick and fat by 12 to 30 cm:
-         hits land beside the body and the interact ray sees a box bigger
-         than the model. While true this mod disables the box once per NPC
-         (before the trader tick can run) and drops the cached reference,
-         the same move SCore already makes at death, so the trader tick has
-         nothing to re-enable. Only for an NPC whose model has body part
-         colliders (the interact prompt and the hits resolve through them);
-         an NPC model without them keeps its box. The EFFECTIVE value is read
-         with the same
-         lazy, warn-once, ParseBool shape as the other keys here; a missing
-         node on an old install warns once and keeps the default (true).
-         Log tag: [SDCS-HITBOX]. -->
-    <HitBoxFix>true</HitBoxFix>
-    <!-- [SDCS-TRADERAREA] The game makes every trader-type entity inside a trader
-         area remove itself when another of its own class with a lower entity id
-         stands within 5 m, once a second. Survivors are trader-type, so two
-         survivors of one class at a trader would lose one (a following hire
-         freezes, any other is removed with their pack), and the check stays on
-         them after they leave the trader until their chunk reloads.
-         true = survivors skip that trader check (the compound's own trader
-         keeps it); false = the game's own behaviour.
-         Log tag: [SDCS-TRADERAREA]. -->
-    <TraderAreaScanOff>true</TraderAreaScanOff>
     <!-- [SDCS-MEASURED] The local NPC's Locomotion-tree feed. While true, a LOCAL
          entity's Forward/Strafe floats are driven by the body's measured horizontal
          travel (a 0.2 s window projected on facing and right, smoothed with a
@@ -499,7 +480,10 @@
         <HarvestPerLevel>0.10</HarvestPerLevel>
         <MaxLevel>10</MaxLevel>
         <StartLevelDaysPerLevel>7</StartLevelDaysPerLevel>
-        <HealthRegenPerSecond>0.2</HealthRegenPerSecond>
+        <!-- Like the player's Healing Factor perk: her level unlocks one rank at each of these levels. -->
+        <HealthRegenRankLevels>1,3,5,7,10</HealthRegenRankLevels>
+        <!-- HP per second for each rank (comma separated, clamped 0 to 5); none while she is hungry or thirsty. -->
+        <HealthRegenByRank>0.011,0.022,0.05,0.1,0.16</HealthRegenByRank>
         <KillXpWorkaround>true</KillXpWorkaround>
         <!-- The hire's weapon-class perk ranks: every PerkLevelsPerRank levels
              earn one rank (level 6 and 7 are rank 3 at the default 2), capped at
@@ -508,7 +492,7 @@
         <PerkLevelsPerRank>2</PerkLevelsPerRank>
         <PerkRankCap>3</PerkRankCap>
         <!-- The perks a HIRE's level raises (comma separated; add a modded weapon perk by name, a name the game lacks is logged once and skipped; PerkRankCap 0 turns them all off). -->
-        <PerkList>perkGunslinger, perkDeadEye, perkMachineGunner, perkBoomstick, perkArchery, perkDeepCuts, perkPummelPete, perkSkullCrusher, perkBrawler, perkJavelinMaster, perkElectrocutioner, perkHiddenStrike, perkFromTheShadows</PerkList>
+        <PerkList>perkGunslinger, perkDeadEye, perkMachineGunner, perkBoomstick, perkArchery, perkDeepCuts, perkPummelPete, perkSkullCrusher, perkBrawler, perkJavelinMaster, perkElectrocutioner, perkHiddenStrike, perkFromTheShadows, perkLightArmor</PerkList>
     </Progression>
     <!-- The downed state ([SDCS-DOWNED]): a survivor who would die instead goes down
          (the game's own knockdown, held), bleeds out over SurviveSeconds, and is revived
@@ -529,6 +513,10 @@
         <SurviveSeconds>60</SurviveSeconds>
         <GraceSeconds>60</GraceSeconds>
         <RedownWindowSeconds>600</RedownWindowSeconds>
+        <!-- ReviveRejoinHealth: after a revive they hide in the nearest spot out of their threats' sight, crouched, and heal there (only with a medical item they carry) instead of fighting, until their health reaches this share of their max or the grace ends, whichever comes first. Clamped 0.1 to 1. -->
+        <ReviveRejoinHealth>0.5</ReviveRejoinHealth>
+        <!-- ReviveHideThreatMetres: while they hide after a revive, every living enemy within this many metres (zombies too) counts as a threat to hide from, with the gun threats they have seen. An enemy in their melee reach makes them fight back until it is gone. Clamped 4 to 40. -->
+        <ReviveHideThreatMetres>15</ReviveHideThreatMetres>
         <HoldSeconds>9998</HoldSeconds>
         <LateShowSeconds>1.0</LateShowSeconds>
         <!-- LateShowAfterRagdollSeconds: a client never starts a local (late join) ragdoll within this of one that ended on that client (the revive case: the get up stamp ends the ragdoll, and a downed cvar arriving late must not re ragdoll a standing hire). Clamped 0 to 30. -->
@@ -655,6 +643,12 @@
          ore in when they start a forge order and again when their crafts
          are done, smelting what an order needs first. 0 = only what an
          order needs. Clamped 0 to 30000.
+         QueueMax: how many craft orders a hire holds at once, the running
+         one included: an order given while her order runs waits its turn in
+         her own list and starts as soon as the running one ends done (a
+         start that is refused then is skipped with its line). A stop,
+         another job, her death or unload, or a world save empties the list.
+         Clamped 1 to 20.
          SmeltOre: the raw items they may put in a forge, a comma list of
          item names (never a tool, weapon or part that also smelts).
          FieldStations: the workstations they may also use where there is
@@ -728,6 +722,9 @@
          rummage sets (a low container or a bag: the kneel; else the standing
          lean): in, the loop while they rummage, out when they are done. A
          missing loot row plays the crouch instead.
+         vehicle is the set a driver plays beside her vehicle while she
+         refuels and repairs it: in, the loop while she works, out when
+         she is done. A missing row: she works standing, no clip.
          AnimBackpackSet: the set id a backpack order plays.
          RaisedStationSet: the set id a station plays when they work it
          from the floor level below it (a campfire on a counter): a
@@ -763,6 +760,9 @@
         <ChemistStations>chemistryStation</ChemistStations>
         <CrafterStations>workbench,cementMixer</CrafterStations>
         <ForgeStockUnits>1000</ForgeStockUnits>
+        <!-- How many craft orders a hire holds at once, the running one included; a later
+             order waits its turn behind it (clamped 1 to 20). -->
+        <QueueMax>5</QueueMax>
         <SmeltOre>resourceScrapIron,resourceScrapBrass,resourceScrapLead,resourceCrushedSand,resourceClayLump,resourceRockSmall</SmeltOre>
         <FieldStations>campfire</FieldStations>
         <StationWanderMetres>2</StationWanderMetres>
@@ -780,7 +780,7 @@
         <WanderMinFromStationMetres>1.5</WanderMinFromStationMetres>
         <StationTools>campfire=toolCookingPot,toolCookingGrill,toolBeaker;forge=toolBellows,toolAnvil,toolForgeCrucible</StationTools>
         <AnimStations>campfire=fire;forge=bench;workbench=bench;combineStation=bench;chemistryStation=use;cementMixer=use</AnimStations>
-        <AnimSets>fire=in:craft_fire_in,loop:craft_fire_kneel,accent:craft_fire_toss,light:craft_fire_light,refuel:craft_fire_toss,out:craft_fire_out;bench=loop:craft_bench_hammer,accent:craft_bench_chisel;use=loop:craft_use;pack=in:craft_kneel_in,loop:craft_kneel_hammer,accent:craft_kneel_idle,out:craft_kneel_out;lootLow=in:loot_low_in,loop:loot_low_loop,out:loot_low_out;lootStand=in:loot_open_in,loop:loot_open_loop,out:loot_open_out</AnimSets>
+        <AnimSets>fire=in:craft_fire_in,loop:craft_fire_kneel,accent:craft_fire_toss,light:craft_fire_light,refuel:craft_fire_toss,out:craft_fire_out;bench=loop:craft_bench_hammer,accent:craft_bench_chisel;use=loop:craft_use;pack=in:craft_kneel_in,loop:craft_kneel_hammer,accent:craft_kneel_idle,out:craft_kneel_out;lootLow=in:loot_low_in,loop:loot_low_loop,out:loot_low_out;lootStand=in:loot_open_in,loop:loot_open_loop,out:loot_open_out;vehicle=in:craft_kneel_in,loop:craft_kneel_hammer,out:craft_kneel_out</AnimSets>
         <AnimBackpackSet>pack</AnimBackpackSet>
         <RaisedStationSet>use</RaisedStationSet>
         <StationPose></StationPose>
@@ -1030,6 +1030,19 @@
         <!-- UnreachableDropSeconds: a holder whose swing at their target stays blocked by a door or a wall inside their reach drops it after this long and ignores it until it is reachable again (a shut door keeps it ignored), s (3 to 60). -->
         <UnreachableDropSeconds>10</UnreachableDropSeconds>
         <AttackerPrioritySeconds>3</AttackerPrioritySeconds>
+        <!-- [SDCS-TARGET] The melee target switch for survivors (bandits keep their own rule).
+             SwitchToAttacker: when an enemy in their reach hits them while they fight
+             another, they turn to the one hitting them. false = every target scores
+             alike, as before.
+             SwitchHoldSeconds: after they take on a new target they stay on it at least
+             this long before the next switch, s (0 to 15).
+             SwitchOtherScore: the score of every target that is not the one to fight
+             (the one they fight now, or the attacker once the hold is over), 0 to 1.
+             Lower holds the choice harder. The effective values print once at first
+             read as the [SDCS-TARGET] settings line. -->
+        <SwitchToAttacker>true</SwitchToAttacker>
+        <SwitchHoldSeconds>3</SwitchHoldSeconds>
+        <SwitchOtherScore>0.5</SwitchOtherScore>
         <!-- [SDCS-MARKWALK] The mark walk-in give-up: a Hunting or Aggressive gun hire
              whose walk to the leader's marked enemy stalls (the walk goes nowhere)
              does not score at that target again for this many seconds (a per target
@@ -1143,7 +1156,16 @@
              to your harvest window. 0 keeps none. Clamped 0 to 100.
          BagMaxAmmoStacks: full stacks of each carried gun's ammo they keep
              in their own bag. 0 keeps none. Clamped 0 to 20.
-         BagMaxDrinks: douse drinks a gift puts in their own bag. 0 takes none. Clamped 0 to 100.
+         BagMaxDrinks: any drink a gift or a loot puts in their own bag, not
+             only the douse drinks (anything with a water amount counts).
+             0 takes none. Clamped 0 to 100.
+         BagMaxFood: food units a gift or a loot puts in their own bag (any
+             item with a food amount). She eats one at once when hungry; the
+             rest stays until she is. 0 takes none. Clamped 0 to 100.
+         BagMaxLockPicks: lockpicks a gift or a loot puts in their own bag
+             (the LockPickItem); she uses them on locked safes and chests
+             during a building clear. 0 takes none. Clamped 0 to 50.
+         LockPickItem: the item name she keeps and uses as a lockpick.
          VerticalReachMetres: how far above or below you they loot: one
              storey by default, so they clear the room above or below you
              but not the whole building. The horizontal reach is the loot
@@ -1211,6 +1233,9 @@
         <BagMaxMedical>5</BagMaxMedical>
         <BagMaxAmmoStacks>2</BagMaxAmmoStacks>
         <BagMaxDrinks>10</BagMaxDrinks>
+        <BagMaxFood>10</BagMaxFood>
+        <BagMaxLockPicks>5</BagMaxLockPicks>
+        <LockPickItem>resourceLockPick</LockPickItem>
         <VerticalReachMetres>3</VerticalReachMetres>
         <BagRangeMetres>25</BagRangeMetres>
         <ReturnTeleportMetres>40</ReturnTeleportMetres>
@@ -1231,6 +1256,40 @@
         <ClimbGraceSeconds>3</ClimbGraceSeconds>
         <ClimbExtraSeconds>15</ClimbExtraSeconds>
     </Loot>
+
+    <!-- [SDCS-NEEDS] A hungry or thirsty survivor eats and drinks from her own
+         bag as she needs (N2): one unit per bite, then the cooldown below before
+         the next. Read lazily on first bite check; a missing or unreadable node
+         warns once and keeps the value below.
+         EatCooldownSeconds: the wait between two bites, seconds. It must stay
+             above SCore's 5 second buffNPCNeeds refresh so one meal is not eaten
+             twice: that refresh is what re-evaluates her state buffs and digests a
+             bite into her needs, and below it she could take a second unit inside
+             the same gap as the first. Clamped 6 to 120.
+         RestockCheckSeconds: how often a hire with her needs on, standing in her
+             leader's base, checks whether the food / drinks of her own bag are under
+             their caps (the base storage tops them up, like the ammo restock).
+             Clamped 5 to 600.
+         RestockRetrySeconds: how long a check whose due stock found nothing waits
+             before checking again. Clamped 10 to 1800.
+         RestockBelowFraction: a stock tops up while it holds less than this share of
+             its cap (her drinks vs LootBagMaxDrinks, her food vs LootBagMaxFood).
+             Set to 0 to turn the base restock off entirely. Clamped 0 to 1.
+         RehireBlockDays: after she quits on a leader over unmet needs, the days he
+             cannot hire her back (she refuses only the player she quit on; his own
+             dismissal of her blocks no re-hire, and any other leader may take her).
+             Set to 0 to turn the block off entirely. Clamped 0 to 30. -->
+    <Needs>
+        <EatCooldownSeconds>10</EatCooldownSeconds>
+        <RestockCheckSeconds>30</RestockCheckSeconds>
+        <RestockRetrySeconds>120</RestockRetrySeconds>
+        <RestockBelowFraction>0.5</RestockBelowFraction>
+        <RehireBlockDays>3</RehireBlockDays>
+        <!-- InventoryAckEnabled: true = when her leader closes her backpack after putting items in or taking items out, she says one line for it (thanks, or that she hopes she will not need it). false = she stays quiet. -->
+        <InventoryAckEnabled>true</InventoryAckEnabled>
+        <!-- InventoryAckCooldownSeconds: the least time between two of those lines from one survivor; a visit inside it gets no line. 0 = a line for every visit. Clamped 0 to 3600. -->
+        <InventoryAckCooldownSeconds>20</InventoryAckCooldownSeconds>
+    </Needs>
 
     <!-- [SDCS-AMMO] A hired survivor inside your land claim (or an ally's)
          tops up the ammo for their gun from the base's containers when their
@@ -1305,6 +1364,37 @@
         <DamageBonus>0.2</DamageBonus>
         <DamageResist>0.1</DamageResist>
     </Leadership>
+
+    <!-- [SDCS-ARMOR] Armour by tier. A class's tier is its SdcsArmorTier property (1, 2, 3).
+         QualityByTier: the quality of the armour a survivor is rolled to wear, by tier. It is the same on every load
+             (without it the piece would get a new random quality each time). Clamped 1 to 6 each.
+             Armour she is given and picks in the wardrobe keeps its own quality.
+         ResistByTier: the armour protection, in percent, of a character who cannot wear armour pieces
+             (a humanoid model), by tier. Characters who wear armour get theirs from the pieces. Clamped 0 to 90 each. -->
+    <Armor>
+        <QualityByTier>2,3,4</QualityByTier>
+        <ResistByTier>10,20,30</ResistByTier>
+    </Armor>
+
+    <!-- [SDCS-TRUCE] Bandits leave a dead player's bag and give him a truce after he respawns.
+         Enabled: true or false, the whole rule.
+         RadiusMetres: when a player dies, every bandit within this many metres of where he
+             died walks away from that spot. A posted bandit goes back to her post instead.
+         LeaveMetres: how far from the spot she walks, at least.
+         ArriveMetres: how close to her walk's end point counts as there.
+         LeaveGiveUpSeconds: she gives up the walk after this many seconds, or sooner if
+             her path stalls.
+         TruceSeconds: bandits ignore that player while he is dead and for this many seconds
+             after he respawns. The truce ends early the moment he hits any bandit.
+         Every number is clamped at 0 or above. -->
+    <BanditTruce>
+        <Enabled>true</Enabled>
+        <RadiusMetres>50</RadiusMetres>
+        <LeaveMetres>40</LeaveMetres>
+        <ArriveMetres>3</ArriveMetres>
+        <LeaveGiveUpSeconds>60</LeaveGiveUpSeconds>
+        <TruceSeconds>120</TruceSeconds>
+    </BanditTruce>
 
     <!-- [SDCS-BANDIT] The bandits (npcSdcsBandit* classes).
          PlayerDamage: the damage a bandit deals to a PLAYER, as a multiplier on
@@ -1435,7 +1525,107 @@
              high gamestage still raises them. Pairs of tier:gamestage, comma separated.
              The steps: below 100 tier 1 bandits, from 100 tier 2, from 400 tier 3. A tier
              with no pair has no floor, and zombies and every other group are untouched.
-             A bad pair is skipped with a warning. -->
+             A bad pair is skipped with a warning.
+         AttackSlots: true = only so many bandits may attack one player at once. A
+             bandit must hold one of that player's slots before they shoot, swing or
+             throw at him; without one they take cover, hold, step aside or close in
+             instead, and take a slot when one frees up. Zombies, animals and fights
+             between NPCs have no limit. false = every bandit attacks at will.
+         SlotsRanged, SlotsMelee, SlotsThrow: how many bandits may shoot, swing a
+             melee weapon or throw an explosive at one player at once, each kind
+             counted on its own. Pairs of gamestage:count, comma separated: the count
+             of the highest pair at or below that player's gamestage holds, and
+             below the first pair the first count. A count is clamped 0 to 32 (0 = none
+             may). A bad pair is skipped with a warning; no pair at all = no limit.
+         SlotHoldSeconds: a bandit keeps their slot this long after their last
+             attack, so they keep it while ducking into cover between shots and lose
+             it once they stop attacking. Clamped 1 to 15.
+         SlotsProtectHires: true = a hired survivor gets the same limit as their
+             leader (counted at the leader's gamestage); false = no limit on hires.
+         SlotFlank: true = a bandit who wants to attack a player but has no free slot
+             moves round to the player's side instead of waiting: a cover spot that
+             can hit him, at least FlankMinDegrees round from her and from every
+             bandit already attacking him with the same kind of weapon. A hurt
+             bandit carrying a medical item stays in cover and heals first. When no
+             such spot exists they keep their cover. false = they wait in cover.
+         FlankMinDegrees: how far round the player (in degrees, seen from him) a
+             flank spot must be from her and from each attacker. Clamped 10 to 170.
+         FlankMaxMetres: how far from her a flank spot may be. Clamped 4 to 40.
+         FlankCooldownSeconds: the wait between two flank tries. Clamped 1 to 30.
+         FlankMaxSeconds: the longest a flank walk may take before she gives up.
+             Clamped 2 to 30.
+         BanditTypes: true = a bandit's type comes from the weapon she spawns with,
+             and her type sets how long she hides and fires from cover, whether she
+             walks or runs in to fire, and (a marksman) how far she sees. Hired and
+             wild survivors never get a type. false = every bandit fights alike.
+         BanditTypeMap: weapon to type, pairs of itemprefix:type, comma separated:
+             the first prefix her weapon's item name starts with names her type
+             (raider, marksman, breacher, scout or brute). A weapon no prefix
+             matches gives no type. A bad pair is skipped with a warning.
+         TypeHideScale: pairs of type:scale. Her time hidden between pop outs is
+             multiplied by her type's scale (1 = unchanged). Clamped 0.2 to 5 each.
+         TypeFireScale: pairs of type:scale. Her firing window out of cover is
+             multiplied by her type's scale. Clamped 0.2 to 5 each.
+         TierCoverScale: one scale per bandit tier (1, 2, 3), multiplied into both
+             cover scales of a typed bandit: higher tiers cycle faster. Clamped 0.2
+             to 2 each.
+         TypeApproachRuns: pairs of type:true or type:false. true = she runs in to
+             firing range, false = she walks. A type with no pair keeps the run.
+         MarksmanSightRange: how far a marksman sees, in metres (every other
+             survivor and bandit sees 60). Clamped 30 to 200. A marksman never
+             flanks: she keeps her spot.
+         TypeDamageScale: pairs of type:scale, multiplied into PlayerDamage for that
+             type (1 = PlayerDamage as it is). Clamped 0.2 to 5.
+         TierDamageScale: one scale per bandit tier (1, 2, 3), multiplied in too.
+             Clamped 0.2 to 2.
+         RangeBandMetres: the edges of the close, mid and long range bands, in
+             metres, used by the damage ledger.
+         LedgerFightGapSeconds: with verbose logging on, a fight ends after this many
+             seconds with no bandit shot or hit on the player, and the ledger prints
+             its summary. Clamped 5 to 120.
+         AimRoll: a bandit's gunshot at a player rolls hit or miss (false = the shot
+             simply follows her aim, as before).
+         HitChanceByBand: the chance in percent that she aims ON him, per range band
+             (RangeBandMetres: close, mid, long). Her gun's own spread still applies,
+             so the real hit rate is lower. Clamped 0 to 100 each.
+         AimPartWeights: where an aimed shot goes, as weights: for every head shot
+             five at the chest, one at an arm, one at a leg.
+         MissOffsetMetres: how far beside or above him a missed shot is aimed. Clamped
+             0.3 to 3.
+         AimDelay: a bandit with a gun waits a moment before her first shot each time she
+             engages or pops out of cover (false = no wait).
+         AimDelayByTier: that wait, in seconds, as min to max per bandit tier (1, 2, 3);
+             each wait is a random time in the range. Clamped 0 to 5.
+         AimDelayReengageSeconds: her wait comes back only for a new target, or after this many
+             seconds without attacking the same one. Clamped 0 to 30.
+         Stagger: one big hit on a bandit staggers him (false = a hit is just a hit).
+         StaggerKneeFraction: when ONE hit takes at least this share of his max health he drops
+             to a knee and cannot move or shoot until the kneel ends. Clamped 0.05 to 1.
+         StaggerKneeSeconds: how long that kneel lasts. Clamped 0.2 to 5.
+         StaggerDownFraction: when ONE hit takes at least this share of his max health he is
+             knocked down and then gets up on his own. Clamped 0.05 to 1.
+         StaggerDownSeconds: how long the knockdown lasts. Clamped 0.5 to 10.
+         StaggerGunKnockdown: a bandit holding a gun is knocked down instead of kneeling at the knee
+             threshold (his kneel looks like kneeling to fire); false = he kneels too.
+         CrippleChanceScale: a leg hit can cripple him; the chance is that one hit's share of his
+             max health times this scale (no roll below 5 %, 0 = never). While crippled he walks and
+             runs at CrippleSpeedScale for the rest of his life. Clamped 0 to 5.
+         CrippleSpeedScale: a crippled bandit's walk and run speed share, for the rest of his life.
+             Clamped 0.2 to 1.
+         BreakoutEnabled: a bandit who spawned in a POI sleeper hide breaks out through a weak wall
+             or a door when his path to his target is blocked (false = he stays sealed in).
+         BreakoutBlockedSeconds: how long he must be blocked before he starts hitting. Clamped 0.1
+             to 5.
+         BreakoutHitDamage: block damage per hit (a weak wood frame has 100). Clamped 1 to 10000.
+         BreakoutHitSeconds: seconds between his hits. Clamped 0.3 to 10.
+         BreakoutDoorMaxHealth: a door with more max health than this is never hit (wooden house
+             doors are 250 to 1000, iron doors 5000). Clamped 0 to 100000, 0 = no door.
+         BreakoutMaterials: the weak block materials he may hit, as material ids separated by
+             commas. Any other block that is not a door he leaves alone.
+         BreakoutHideMetres: he hits only blocks within this many metres of the spot the POI
+             spawned him on, so he never breaks into a player's base. A bandit with no recorded
+             spawn spot never breaks anything. Clamped 2 to 100. -->
+
     <Bandits>
         <PlayerDamage>0.5</PlayerDamage>
         <SpreadByTier>0,0,0</SpreadByTier>
@@ -1465,6 +1655,50 @@
         <SentryLevelMetres>0.6</SentryLevelMetres>
         <SentryShoveReturnMetres>0.3</SentryShoveReturnMetres>
         <PoiTierFloors>1:1,2:1,3:100,4:100,5:400,6:400</PoiTierFloors>
+        <AttackSlots>true</AttackSlots>
+        <SlotsRanged>0:2,10:4</SlotsRanged>
+        <SlotsMelee>0:2,10:3</SlotsMelee>
+        <SlotsThrow>0:1,10:2</SlotsThrow>
+        <SlotHoldSeconds>3</SlotHoldSeconds>
+        <SlotsProtectHires>false</SlotsProtectHires>
+        <SlotFlank>true</SlotFlank>
+        <FlankMinDegrees>45</FlankMinDegrees>
+        <FlankMaxMetres>20</FlankMaxMetres>
+        <FlankCooldownSeconds>6</FlankCooldownSeconds>
+        <FlankMaxSeconds>8</FlankMaxSeconds>
+        <BanditTypes>true</BanditTypes>
+        <BanditTypeMap>gunHandgun:raider,gunMG:raider,gunRifle:marksman,gunBow:marksman,gunShotgun:breacher,meleeWpnBlade:scout,meleeWpnKnuckles:scout,meleeWpnSpear:scout,meleeWpnSledge:brute,meleeToolAxe:brute,meleeWpnClub:brute,meleeWpnBaton:brute</BanditTypeMap>
+        <TypeHideScale>raider:1,marksman:1.5,breacher:0.6,scout:1,brute:1</TypeHideScale>
+        <TypeFireScale>raider:1.4,marksman:0.6,breacher:1,scout:1,brute:1</TypeFireScale>
+        <TierCoverScale>1,0.9,0.75</TierCoverScale>
+        <TypeApproachRuns>raider:false,marksman:false,breacher:true,scout:true,brute:true</TypeApproachRuns>
+        <MarksmanSightRange>90</MarksmanSightRange>
+        <TypeDamageScale>raider:1,marksman:1,breacher:1,scout:1,brute:1</TypeDamageScale>
+        <TierDamageScale>0.8,0.9,1</TierDamageScale>
+        <RangeBandMetres>15,40</RangeBandMetres>
+        <LedgerFightGapSeconds>15</LedgerFightGapSeconds>
+        <AimRoll>true</AimRoll>
+        <HitChanceByBand>50,40,30</HitChanceByBand>
+        <AimPartWeights>head:1,chest:5,arm:1,leg:1</AimPartWeights>
+        <MissOffsetMetres>1</MissOffsetMetres>
+        <AimDelay>true</AimDelay>
+        <AimDelayByTier>0.8-1.5,0.6-1.2,0.4-0.8</AimDelayByTier>
+        <AimDelayReengageSeconds>3</AimDelayReengageSeconds>
+        <Stagger>true</Stagger>
+        <StaggerKneeFraction>0.4</StaggerKneeFraction>
+        <StaggerKneeSeconds>1</StaggerKneeSeconds>
+        <StaggerDownFraction>0.75</StaggerDownFraction>
+        <StaggerDownSeconds>2</StaggerDownSeconds>
+        <StaggerGunKnockdown>true</StaggerGunKnockdown>
+        <CrippleChanceScale>2</CrippleChanceScale>
+        <CrippleSpeedScale>0.6</CrippleSpeedScale>
+        <BreakoutEnabled>true</BreakoutEnabled>
+        <BreakoutBlockedSeconds>0.35</BreakoutBlockedSeconds>
+        <BreakoutHitDamage>50</BreakoutHitDamage>
+        <BreakoutHitSeconds>1.2</BreakoutHitSeconds>
+        <BreakoutDoorMaxHealth>1000</BreakoutDoorMaxHealth>
+        <BreakoutMaterials>Mwood_weak,Mwood_weak_shapes</BreakoutMaterials>
+        <BreakoutHideMetres>12</BreakoutHideMetres>
     </Bandits>
 
     <!-- [SDCS-REPAIRSKILL] A hired keeper learns to repair by repairing. Every paid
@@ -1938,13 +2172,601 @@
         <BreakLockedDoorMetres>1.5</BreakLockedDoorMetres>
         <!-- TargetUnreachableMetres: during a clear, her first navigator route to one target that ends this far short of it means no way on this floor and she skips that target at once instead of chasing the dead route, m (2 to 10). A route end another floor away always counts. -->
         <TargetUnreachableMetres>4</TargetUnreachableMetres>
-        <!-- BreakSealed: when her room loot scan has nothing left she breaks open SEALED crates with her axe (a crate with no storage whose breaking places the open twin that carries its own fresh loot); locked containers stay skipped until lockpicking is added (true or false). -->
+        <!-- BreakSealed: when her room loot scan has nothing left she breaks open SEALED crates with her axe (a crate with no storage whose breaking places the open twin that carries its own fresh loot); a hidden wall safe behind a picture is broken open only when she can pick it (PickLocks and a lockpick in her bag) (true or false). -->
         <BreakSealed>true</BreakSealed>
+        <!-- PickLocks: true = with a lockpick in her bag she picks locked safes and chests in the rooms she loots, with the game's own time and break chance; false = locked containers stay skipped (true or false). -->
+        <PickLocks>true</PickLocks>
         <!-- RouteOrder: true = she works the rooms in the order of her walking route to each (the path she would really walk from where she stands); false = nearest first in a straight line, through walls (true or false). -->
         <RouteOrder>true</RouteOrder>
         <!-- RouteOrderWaitSeconds: with RouteOrder on, how long she waits before picking the next room for the walking routes to be measured; rooms not measured by then keep the straight line order, s (0 to 10). -->
         <RouteOrderWaitSeconds>2</RouteOrderWaitSeconds>
+        <!-- Triggers: what she does with the POI's own key racks, push buttons, levers and valves: needed = she uses one when it opens a locked door on her way, before any axe; all = the clear is not done until she has used every one she can reach; off = she never uses them (needed, all or off). Using one never wakes sleepers. -->
+        <Triggers>needed</Triggers>
+        <!-- TriggerReachMetres: how close she must stand to a key rack, push button, lever or valve to use it, m (1 to 4). -->
+        <TriggerReachMetres>2</TriggerReachMetres>
     </PoiClear>
+
+    <!-- [SDCS-DRIVE] The driving trip: the near survey budget and patch lifetime, the trip timings (route search cap, plan cadence, wedge and reverse windows, retry budget, handbrake release), and the gyrocopter flight profile (Flight keys). Read once at first use. -->
+    <Drive>
+        <!-- SurveyChunksPerTick: how many 16x16 blocks of chunks the near survey scans per physics tick before deferring the rest to later ticks (1 to 8). -->
+        <SurveyChunksPerTick>2</SurveyChunksPerTick>
+        <!-- NearPatchSeconds: how long a surveyed chunk stays trusted before its columns are re-scanned, s (2 to 60). -->
+        <NearPatchSeconds>10</NearPatchSeconds>
+        <!-- NearPatchJitterSeconds: per-chunk spread added to the patch lifetime so neighbouring chunks expire at different times instead of all at once, s (0 to 10). -->
+        <NearPatchJitterSeconds>3.5</NearPatchJitterSeconds>
+        <!-- SurveyMarginUp: how far above her feet the column scan reaches for obstacles and passable heights, blocks (4 to 64). -->
+        <SurveyMarginUp>20</SurveyMarginUp>
+        <!-- SurveyMarginDown: how far below her feet the column scan reaches for terrain and water, blocks (4 to 96). -->
+        <SurveyMarginDown>44</SurveyMarginDown>
+        <!-- RouteSearchSeconds: max wall time of one whole-map route search before it bails out as cancelled, s (1 to 60). -->
+        <RouteSearchSeconds>8</RouteSearchSeconds>
+        <!-- LostNearPlanSeconds: how long a near plan may take before its result is declared lost and the planner plus snapshot are replaced fresh, s (1 to 10). -->
+        <LostNearPlanSeconds>3</LostNearPlanSeconds>
+        <!-- NearWaitGiveUpSeconds: with a far course already adopted, how long she may keep getting no usable near path (Waiting or NoGround) before the route is re-planned from where she stands - each re-plan counts against MaxRedirects, so a hopeless spot ends in a fault instead of braking forever, s (5 to 120). -->
+        <NearWaitGiveUpSeconds>20</NearWaitGiveUpSeconds>
+        <!-- AvoidDiscsMax: the most avoid discs one trip may carry; when a new batch goes past it the OLDEST are dropped first. A new disc within 1 m of an existing same-or-bigger radius one is skipped outright, because the route planner scores every disc at every cell and an unbounded list is what can hit its search time cap (20 to 2000). -->
+        <AvoidDiscsMax>200</AvoidDiscsMax>
+        <!-- NearPlanEverySeconds: the idle time before another near plan is requested, s (0.05 to 2). -->
+        <NearPlanEverySeconds>0.25</NearPlanEverySeconds>
+        <!-- MaxRedirects: whole-map re-plans from where it stands before the trip gives up with a fault (0 to 20). -->
+        <MaxRedirects>6</MaxRedirects>
+        <!-- MaxRetries: fresh plans after a planner failure, before the trip ends outright (0 to 10). -->
+        <MaxRetries>2</MaxRetries>
+        <!-- RetryDelaySeconds: wait between retries with the brakes held, s (0 to 30). -->
+        <RetryDelaySeconds>3</RetryDelaySeconds>
+        <!-- RepeatOrderWindowSeconds: how long a repeated order to the same destination keeps the running trip instead of replacing it; past it even a repeat takes over with a fresh trip, s (1 to 30). -->
+        <RepeatOrderWindowSeconds>5</RepeatOrderWindowSeconds>
+        <!-- RetryMinMetres: a planner-failure retry must be at least this far from the goal to be worth it, m (1 to 100). -->
+        <RetryMinMetres>8</RetryMinMetres>
+        <!-- EngineGraceSeconds: grace before an engine-not-running vehicle faults on fuel or ignition, s (1 to 30). -->
+        <EngineGraceSeconds>4</EngineGraceSeconds>
+        <!-- TippedSeconds: how long the vehicle may sit on its side before the trip faults, s (0.5 to 10). -->
+        <TippedSeconds>2.5</TippedSeconds>
+        <!-- WedgedSeconds: full power without moving for this long counts as wedged and triggers a reverse, s (0.5 to 10). -->
+        <WedgedSeconds>2.5</WedgedSeconds>
+        <!-- ReverseSeconds: duration of the reverse after a wedge, s (0.2 to 10). -->
+        <ReverseSeconds>1.6</ReverseSeconds>
+        <!-- ModelPlantsAreObstacles: when true, a driving NPC steers round walk-through plants (shrubs, crops, stumps), which a vehicle hits although a walker passes through them. Off by default because on a forest floor a dense cover of plants reads as an impassable wall and blocks the plan; trees already count as obstacles via their tree class, so turning this on only adds ferns, small bushes and crops. -->
+        <ModelPlantsAreObstacles>false</ModelPlantsAreObstacles>
+        <!-- RubbleObstacles: when true, a driving NPC steers round rubble piles (destroyed stone standing a block or more above the ground beside it), which a car or truck gets stuck on. A level rubble field is still driven over. -->
+        <RubbleObstacles>true</RubbleObstacles>
+        <!-- EntityObstacles: when true, a driving NPC steers round vehicles, players and NPCs (hires, traders) near her; zombies and animals are still driven through. A vehicle parked right at the destination can make her stop a little short of it. -->
+        <EntityObstacles>true</EntityObstacles>
+        <!-- EntityVehiclePad: a vehicle's outline is its larger horizontal half size plus this pad, rounded up to whole blocks (0 to 3). -->
+        <EntityVehiclePad>0.5</EntityVehiclePad>
+        <!-- EntityPersonRadius: the outline radius of a player or NPC, whole blocks (1 to 3). -->
+        <EntityPersonRadius>1</EntityPersonRadius>
+        <!-- EntityHeightBand: a vehicle, player or NPC counts as an obstacle only within this many blocks above or below her vehicle (1 to 8), so people on a roof or a bridge do not block the road. -->
+        <EntityHeightBand>3</EntityHeightBand>
+        <!-- StallFromSpeed: the stall diagnostic counts only if her forward speed about a second ago was at least this fast, m/s (2 to 30). -->
+        <StallFromSpeed>6</StallFromSpeed>
+        <!-- StallBelowSpeed: ... and she is now moving no faster than this (forward or back), m/s (0.1 to 3). -->
+        <StallBelowSpeed>0.8</StallBelowSpeed>
+        <!-- HoldReleaseSeconds: max time of the post-trip handbrake hold before control returns to whatever input is seated, s (1 to 60). -->
+        <HoldReleaseSeconds>15</HoldReleaseSeconds>
+        <!-- RefusalEjectSeconds: when the pilot refuses a take-off and gets out, players seated in that vehicle get out with her if her get-out comes within this long of the refusal, s (1 to 30). -->
+        <RefusalEjectSeconds>5</RefusalEjectSeconds>
+        <!-- HoldReleaseSpeed: the post-trip hold also releases at or below this speed, m/s (0.05 to 3). -->
+        <HoldReleaseSpeed>0.4</HoldReleaseSpeed>
+        <!-- Every Flight number below is an estimate while the flight is tuned and loads as written. Only a value that would break the maths loads its default with a warning: not a number, or zero or less for the few that are divided by or size a loop. -->
+        <!-- FlightCruiseAgl: how high above the highest thing ahead of it she cruises in a flight trip, m. -->
+        <FlightCruiseAgl>120</FlightCruiseAgl>
+        <!-- FlightTouchdownAgl: how far above the probed ground the gyrocopter counts as touched down, m. -->
+        <FlightTouchdownAgl>1.5</FlightTouchdownAgl>
+        <!-- FlightGlideSlope: the landing glide slope, metres of ground covered per metre of descent. A gyro at idle glides about 4.5 m per metre of descent, so a steeper slope arrives high; when she arrives high she circles down. -->
+        <FlightGlideSlope>3.5</FlightGlideSlope>
+        <!-- FlightStripLength: the landing strip's run length from its approach end to its far end, m. -->
+        <FlightStripLength>30</FlightStripLength>
+        <!-- FlightStripOverrunMetres: clear known ground a landing strip must have past its far end for her roll-out, m (0 = off). -->
+        <FlightStripOverrunMetres>30</FlightStripOverrunMetres>
+        <!-- FlightStripHalfWidth: clear ground on each side of the strip's centreline, m. -->
+        <FlightStripHalfWidth>3</FlightStripHalfWidth>
+        <!-- FlightStripBuffer: extra clear margin on each side beyond the half width, m; small by default so a town street can qualify as a strip. -->
+        <FlightStripBuffer>1</FlightStripBuffer>
+        <!-- FlightStripMaxStep: largest height change between neighbouring centreline samples of the strip, blocks. -->
+        <FlightStripMaxStep>1</FlightStripMaxStep>
+        <!-- FlightStripMaxRise: highest minus lowest surface over the whole strip run, blocks. -->
+        <FlightStripMaxRise>2</FlightStripMaxRise>
+        <!-- FlightStripCone: metres checked beyond each end of the strip for a clear approach and climb-out. -->
+        <FlightStripCone>50</FlightStripCone>
+        <!-- FlightStripApproachCheck: metres checked beyond each end of a landing strip on the same slope as the cone, the whole minimum final (FlightStripCone plus FlightStripFinalLeg); past the cone an unloaded cell is skipped. -->
+        <FlightStripApproachCheck>110</FlightStripApproachCheck>
+        <!-- FlightFinalLineLookahead: how far ahead of her along the strip's extended centreline the line floor reads, m: the approach glide and the final never fly below the highest top known there. -->
+        <FlightFinalLineLookahead>120</FlightFinalLineLookahead>
+        <!-- FlightFinalLineColumns: unloaded cells of the extended centreline ahead of her sampled per second on the strip approach and final. -->
+        <FlightFinalLineColumns>900</FlightFinalLineColumns>
+        <!-- FlightFinalLineTreeRays: tree tops on the extended centreline ahead of her measured by one downward ray each per second; 0 counts block heights only. -->
+        <FlightFinalLineTreeRays>24</FlightFinalLineTreeRays>
+        <!-- FlightStripFinalLeg: the shortest final leg, metres beyond the approach point where she joins the strip's centreline; a higher arrival lengthens it up to FlightStripFinalLegMax. -->
+        <FlightStripFinalLeg>60</FlightStripFinalLeg>
+        <!-- FlightStripFinalLookahead: how far ahead on the centreline she aims while lining up, m; smaller turns onto it sooner and sharper. -->
+        <FlightStripFinalLookahead>40</FlightStripFinalLookahead>
+        <!-- FlightClimbTurbo: turbo while taking off and climbing out (more fuel). -->
+        <FlightClimbTurbo>true</FlightClimbTurbo>
+        <!-- FlightPitchPulse: on/off pitch keys pulse in proportion to the nose error for smooth level flight; false holds them past a fixed threshold (true or false). -->
+        <FlightPitchPulse>true</FlightPitchPulse>
+        <!-- FlightPitchDeadbandDegrees: on/off pitch key pulse, no press at or below this nose error, degrees. -->
+        <FlightPitchDeadbandDegrees>0.5</FlightPitchDeadbandDegrees>
+        <!-- FlightPitchFullDegrees: on/off pitch key pulse, at or past this nose error the key is held every tick, degrees. -->
+        <FlightPitchFullDegrees>4</FlightPitchFullDegrees>
+        <!-- FlightCruiseClimbTurbo: turbo while a cruise climb is short of its wanted rate (more fuel). -->
+        <FlightCruiseClimbTurbo>true</FlightCruiseClimbTurbo>
+        <!-- FlightCruiseTurboMinClimb: the wanted climb rate, m/s, below which a cruise climb never takes turbo. -->
+        <FlightCruiseTurboMinClimb>1</FlightCruiseTurboMinClimb>
+        <!-- FlightStripNear: first strip search radius around the destination, m. -->
+        <FlightStripNear>50</FlightStripNear>
+        <!-- FlightStripFar: second strip search radius; 0 never searches and lands at the waypoint, m. -->
+        <FlightStripFar>100</FlightStripFar>
+        <!-- FlightStripRoadBonus: metres taken off a road strip's score so it beats a nearer field strip. -->
+        <FlightStripRoadBonus>30</FlightStripRoadBonus>
+        <!-- FlightStripLongRunBonus: score metres taken off a strip per metre of open straight run past its own length, so a strip along a long open path beats a nearer patch (0 = off). An open, bare run: crops do not count, a path beside the line does. -->
+        <FlightStripLongRunBonus>0.2</FlightStripLongRunBonus>
+        <!-- FlightStripLongRunCap: the most extra open run the long run bonus counts, m. -->
+        <FlightStripLongRunCap>60</FlightStripLongRunCap>
+        <!-- FlightStripTurnCost: score metres added to a landing strip per degree she must turn to reach its approach and line up with it, so a strip she can fly straight into beats a nearer one behind her (0 = off). -->
+        <FlightStripTurnCost>0.25</FlightStripTurnCost>
+        <!-- FlightStripStartMetres: how close to the destination the strip sampling starts, m. -->
+        <FlightStripStartMetres>300</FlightStripStartMetres>
+        <!-- FlightStripColumnsPerTick: strip grid cells sampled per physics tick while a flight approaches. -->
+        <FlightStripColumnsPerTick>1500</FlightStripColumnsPerTick>
+        <!-- FlightStripTouchdownInset: how far past the strip's Start she touches down, m; 15 is mid-strip, so on a strip centred on the waypoint she touches down on it. -->
+        <FlightStripTouchdownInset>10</FlightStripTouchdownInset>
+        <!-- FlightTouchdownAimBackMetres: how far short of the touchdown point the dive and flare aim, m, to take back a landing that keeps touching down long; never short of the strip's Start. 0 aims at the touchdown point. -->
+        <FlightTouchdownAimBackMetres>5</FlightTouchdownAimBackMetres>
+        <!-- FlightVerticalClimbRate: the vertical trip (a balloon or any craft that lifts straight up on its up key) climbs and holds its height at no more than this, m/s. -->
+        <FlightVerticalClimbRate>3</FlightVerticalClimbRate>
+        <!-- FlightVerticalDescentRate: the vertical trip sinks this fast over the pad while higher than FlightVerticalEaseAgl, m/s. -->
+        <FlightVerticalDescentRate>3</FlightVerticalDescentRate>
+        <!-- FlightVerticalTouchdownRate: the sink eases from the descent rate at FlightVerticalEaseAgl to this at the touchdown height, m/s. -->
+        <FlightVerticalTouchdownRate>0.7</FlightVerticalTouchdownRate>
+        <!-- FlightVerticalSlowMetres: the vertical trip slows down once the pad is this close, m; turbo stays on while she is farther than twice this. -->
+        <FlightVerticalSlowMetres>40</FlightVerticalSlowMetres>
+        <!-- FlightVerticalBrake: the braking the slow down plans on, m/s2; closing faster than she could stop at this, she reverses. -->
+        <FlightVerticalBrake>0.8</FlightVerticalBrake>
+        <!-- FlightVerticalStationMetres: over the pad within this and on station (FlightVerticalStationSpeed, FlightVerticalStationSeconds), she starts down, m; drifting past twice this she holds her height until back. -->
+        <FlightVerticalStationMetres>2</FlightVerticalStationMetres>
+        <!-- FlightVerticalPadHalfMetres: half the side of the square of clear ground a vertical landing needs, m. -->
+        <FlightVerticalPadHalfMetres>2</FlightVerticalPadHalfMetres>
+        <!-- FlightVerticalPadSearchMetres: the waypoint itself first; else the nearest clear pad within this of it, m. None found, she holds over the waypoint. -->
+        <FlightVerticalPadSearchMetres>40</FlightVerticalPadSearchMetres>
+        <!-- FlightVerticalPadMaxRise: the most the ground may rise across a pad, blocks. -->
+        <FlightVerticalPadMaxRise>1</FlightVerticalPadMaxRise>
+        <!-- FlightVerticalDeadband: on a craft whose up and down are plain keys, the up or down demand must pass this before the key is pressed (0 to 1). -->
+        <FlightVerticalDeadband>0.15</FlightVerticalDeadband>
+        <!-- FlightVerticalHeightGain: the wanted climb rate for each metre she is under or over her goal height, m/s per m (never past FlightVerticalClimbRate). -->
+        <FlightVerticalHeightGain>0.25</FlightVerticalHeightGain>
+        <!-- FlightVerticalClimbGain: the up or down demand for each m/s her climb rate is off the wanted one; the demand runs 0 to 1. -->
+        <FlightVerticalClimbGain>2</FlightVerticalClimbGain>
+        <!-- FlightVerticalEaseAgl: below this height the sink eases from FlightVerticalDescentRate toward FlightVerticalTouchdownRate, m. -->
+        <FlightVerticalEaseAgl>10</FlightVerticalEaseAgl>
+        <!-- FlightVerticalCreepThrottle: the least forward input on the way in to the pad, so she never stops short of it (0 to 1). -->
+        <FlightVerticalCreepThrottle>0.1</FlightVerticalCreepThrottle>
+        <!-- FlightVerticalStationBrakeGain: over the pad, the reverse input for each m/s she still moves forward, to hold her still. -->
+        <FlightVerticalStationBrakeGain>0.5</FlightVerticalStationBrakeGain>
+        <!-- FlightVerticalYawFullDegrees: she turns at full yaw input once she faces this far off her bearing, deg. -->
+        <FlightVerticalYawFullDegrees>30</FlightVerticalYawFullDegrees>
+        <!-- FlightVerticalYawDampSeconds: the yaw input looks this far ahead along her turn rate, so she stops turning on her bearing instead of past it, s. -->
+        <FlightVerticalYawDampSeconds>1</FlightVerticalYawDampSeconds>
+        <!-- FlightVerticalCeilingMargin: her cruise and hold heights stay at least this far under the craft's ceiling, m. -->
+        <FlightVerticalCeilingMargin>10</FlightVerticalCeilingMargin>
+        <!-- FlightVerticalLiftoffThrustAgl: on the lift off she starts her forward thrust once this high above the ground, m. -->
+        <FlightVerticalLiftoffThrustAgl>15</FlightVerticalLiftoffThrustAgl>
+        <!-- FlightVerticalCruiseReachedMetres: the lift off is over once she is within this of her cruise height, m. -->
+        <FlightVerticalCruiseReachedMetres>3</FlightVerticalCruiseReachedMetres>
+        <!-- FlightVerticalStationSpeed: she counts as on station over the pad while within FlightVerticalStationMetres and slower than this, m/s. -->
+        <FlightVerticalStationSpeed>0.7</FlightVerticalStationSpeed>
+        <!-- FlightVerticalStationSeconds: she starts down after this long on station, s. -->
+        <FlightVerticalStationSeconds>1</FlightVerticalStationSeconds>
+        <!-- FlightVerticalTouchdownVy: at the touchdown height she counts as touching down while her up or down speed is under this, m/s. -->
+        <FlightVerticalTouchdownVy>0.3</FlightVerticalTouchdownVy>
+        <!-- FlightVerticalTouchdownSeconds: she has landed after touching down this long, s. -->
+        <FlightVerticalTouchdownSeconds>0.5</FlightVerticalTouchdownSeconds>
+        <!-- FlightVerticalOverheadMetres: a pad needs open sky: a cast down from the cruise height must reach within this of the pad's ground, m. -->
+        <FlightVerticalOverheadMetres>1</FlightVerticalOverheadMetres>
+        <!-- FlightVerticalLiftoffStallSeconds: a vertical take-off that climbs less than FlightVerticalLiftoffMinGainMetres in this long (a roof over her) is refused: she says so and gets out, s. 0 switches it off. -->
+        <FlightVerticalLiftoffStallSeconds>5</FlightVerticalLiftoffStallSeconds>
+        <!-- FlightVerticalLiftoffMinGainMetres: the climb that counts as height gained for the lift-off stall, m. -->
+        <FlightVerticalLiftoffMinGainMetres>1</FlightVerticalLiftoffMinGainMetres>
+        <!-- FlightHelicopterClassEnabled: true lets her fly a helicopter class vehicle. Off until helicopters are tested. -->
+        <FlightHelicopterClassEnabled>false</FlightHelicopterClassEnabled>
+        <!-- FlightStripRetryMetres: how close to the destination a second strip search arms when the first found nothing on an under-loaded grid, m. -->
+        <FlightStripRetryMetres>150</FlightStripRetryMetres>
+        <!-- FlightStripRetryKnownShare: below this loaded share of the sampled grid a found-nothing miss repeats the search once closer in. -->
+        <FlightStripRetryKnownShare>0.9</FlightStripRetryKnownShare>
+        <!-- FlightStripReSearchWhenLoaded: a found strip farther than FlightStripReSearchFromMetres from the waypoint, picked while less than FlightStripRetryKnownShare of the waypoint's ground was loaded, searches once more when that ground loads; she keeps flying her pick meanwhile. -->
+        <FlightStripReSearchWhenLoaded>true</FlightStripReSearchWhenLoaded>
+        <!-- FlightStripReSearchFromMetres: only a pick farther than this from the waypoint owes that re-search, m. -->
+        <FlightStripReSearchFromMetres>30</FlightStripReSearchFromMetres>
+        <!-- FlightStripReSearchGainMetres: the re-search's strip replaces the pick only when at least this much nearer the waypoint, m. -->
+        <FlightStripReSearchGainMetres>20</FlightStripReSearchGainMetres>
+        <!-- FlightStripFinalLegMax: the longest final leg, m; the leg is sized from her height above the strip times the glide slope, never below FlightStripFinalLeg. -->
+        <FlightStripFinalLegMax>150</FlightStripFinalLegMax>
+        <!-- FlightRequireRunway: she never lands off a landing strip: none near the destination widens the search and lands on the nearest strip found, none at all holds over the destination until FlightRunwayHoldMaxSeconds or FlightRunwayHoldMinFuelPercent, then lands at the waypoint; false lands at the waypoint when no strip is found. -->
+        <FlightRequireRunway>true</FlightRequireRunway>
+        <!-- FlightRunwaySearchMaxRadius: runway only: how far from the destination the widening strip search may reach, m. -->
+        <FlightRunwaySearchMaxRadius>400</FlightRunwaySearchMaxRadius>
+        <!-- FlightRunwaySearchStep: runway only: how much each widening step adds to the search radius, m. -->
+        <FlightRunwaySearchStep>100</FlightRunwaySearchStep>
+        <!-- FlightRunwayHoldAgl: runway only: the lowest height above the ground she holds at over the destination while no strip is known, m. -->
+        <FlightRunwayHoldAgl>40</FlightRunwayHoldAgl>
+        <!-- FlightRunwayRetrySeconds: runway only: seconds between re-runs of a strip search that missed while part of its ground was not loaded, s. -->
+        <FlightRunwayRetrySeconds>15</FlightRunwayRetrySeconds>
+        <!-- FlightRunwayHoldMaxSeconds: runway only: an unattended hold over the destination lands at the waypoint after this long while its ground is still loading, s. A hold whose search has seen all its ground ends at once: searching it again cannot find anything new. -->
+        <FlightRunwayHoldMaxSeconds>30</FlightRunwayHoldMaxSeconds>
+        <!-- FlightRunwayHoldMinFuelPercent: runway only: an unattended hold over the destination lands at the waypoint once the fuel falls below this, percent of the tank. A trip that starts below it gives the hold up at its first tick. -->
+        <FlightRunwayHoldMinFuelPercent>20</FlightRunwayHoldMinFuelPercent>
+        <!-- FlightTakeoffFuelMinPercent: she refuses to take off while the tank is below this, percent of its capacity, and says she is too low on gas to fly; 0 turns the check off. No fuel use on the server skips it. -->
+        <FlightTakeoffFuelMinPercent>15</FlightTakeoffFuelMinPercent>
+        <!-- FlightRoadTrusted: the gyro's strip grids trust paved roads: on a road cell only a parked vehicle or a 3D model taller than FlightRoadTrustModelBelowMetres counts (rubble, decor and curbs are ignored), and beside a road only clutter at least FlightRoadSideClutterMetres tall counts; false keeps every sampled clutter. -->
+        <FlightRoadTrusted>true</FlightRoadTrusted>
+        <!-- FlightRoadTrustModelBelowMetres: on or beside a road, a 3D model such as a car wreck, a sign, a lamp post or a barrel still counts as clutter when its top stands more than this above the ground, m; 0 keeps every model. -->
+        <FlightRoadTrustModelBelowMetres>0.5</FlightRoadTrustModelBelowMetres>
+        <!-- FlightRoadSideReach: how far beside a road cell the low clutter is ignored, m: the strip half-width plus its buffer, 3 + 1. -->
+        <FlightRoadSideReach>4</FlightRoadSideReach>
+        <!-- FlightRoadSideClutterMetres: beside a road only clutter at least this tall counts (buildings, walls, lamp posts), m. About the gyro's rotor height: a GUESS, no rotor height was found in the game data. -->
+        <FlightRoadSideClutterMetres>3</FlightRoadSideClutterMetres>
+        <!-- FlightStripRoadFirst: the landing search takes a road strip over any field strip, however much nearer the field strip is; among roads and among fields the score is as before (FlightStripRoadBonus still counts). -->
+        <FlightStripRoadFirst>true</FlightStripRoadFirst>
+        <!-- FlightRoadStripSnapMiddle: a road landing strip's line moves sideways to the middle of the painted road; false keeps the line where the search put it. -->
+        <FlightRoadStripSnapMiddle>true</FlightRoadStripSnapMiddle>
+        <!-- FlightRoadStripSnapMaxMetres: how far each side of the line the road's edges are looked for, m; a sample whose paint runs past it on either side (a wide lot) does not count. -->
+        <FlightRoadStripSnapMaxMetres>12</FlightRoadStripSnapMaxMetres>
+        <!-- FlightFinalTrackGain: on a strip final, from joining the centreline to touchdown, she turns back toward the centreline by this many degrees per metre she is off it. -->
+        <FlightFinalTrackGain>2</FlightFinalTrackGain>
+        <!-- FlightFinalTrackMaxDegrees: the largest angle she turns off the strip's heading to get back onto its centreline, degrees (never shallower than the 45 degree wedge she joins the final in). -->
+        <FlightFinalTrackMaxDegrees>45</FlightFinalTrackMaxDegrees>
+        <!-- FlightFinalHeadingGain: on a strip final, the turn rate she asks for per degree off the heading she wants, deg/s per degree. -->
+        <FlightFinalHeadingGain>0.8</FlightFinalHeadingGain>
+        <!-- FlightFinalTurnRateMax: the fastest turn on a strip final, deg/s. -->
+        <FlightFinalTurnRateMax>25</FlightFinalTurnRateMax>
+        <!-- FlightFinalTrackDampSeconds: on a strip final she adds this many seconds of her sideways speed to how far she is off the centreline, so a steep intercept eases onto the line instead of crossing it, s (0 = off). -->
+        <FlightFinalTrackDampSeconds>2.5</FlightFinalTrackDampSeconds>
+        <!-- FlightFinalTrackSteerMinSpeed: on a strip final, at or above this horizontal speed she steers her ground track onto the line instead of her nose, so a sideways drift cannot hold her off the centreline, m/s (0 = steer the nose as before). -->
+        <FlightFinalTrackSteerMinSpeed>3</FlightFinalTrackSteerMinSpeed>
+        <!-- FlightJoinMaxDegrees: she joins a strip's final only once her heading is within this many degrees of the strip's; before that she flies a lead turn onto the extended centreline, degrees. -->
+        <FlightJoinMaxDegrees>10</FlightJoinMaxDegrees>
+        <!-- FlightJoinMaxCrossMetres: the final latches only once she is within this many metres of the strip's centreline as well, m. -->
+        <FlightJoinMaxCrossMetres>3</FlightJoinMaxCrossMetres>
+        <!-- FlightJoinCaptureMetres: once she is in the wedge and within this many metres of the centreline, the lead turn eases onto the line with the final's own steering, m. -->
+        <FlightJoinCaptureMetres>10</FlightJoinCaptureMetres>
+        <!-- FlightDiveLanding: the strip landing is a high centreline line-up, a steep dive and a predicted flare; false = the long glide landing. Read once at the start of each trip. -->
+        <FlightDiveLanding>true</FlightDiveLanding>
+        <!-- FlightDiveSink: planned sink in the dive, m/s; with FlightDiveFinalSpeed it sets the dive slope; 5 flew the cleanest dives in the field. -->
+        <FlightDiveSink>5</FlightDiveSink>
+        <!-- FlightDiveSinkMax: the most sink the dive may ask for, m/s; contact damage starts at 8. -->
+        <FlightDiveSinkMax>8</FlightDiveSinkMax>
+        <!-- FlightDiveFinalSpeed: ground speed planned on the dive final, m/s; the gyro flies about 9 anyway. -->
+        <FlightDiveFinalSpeed>9</FlightDiveFinalSpeed>
+        <!-- FlightDiveJoinAglMin: the lowest she lines up on the centreline, m above the strip. -->
+        <FlightDiveJoinAglMin>40</FlightDiveJoinAglMin>
+        <!-- FlightDiveJoinAglMax: the highest she lines up, m above the strip. -->
+        <FlightDiveJoinAglMax>100</FlightDiveJoinAglMax>
+        <!-- FlightDiveLevelRun: straight level run on the centreline before the dive, m; 0 starts her down as soon as the dive line allows. -->
+        <FlightDiveLevelRun>0</FlightDiveLevelRun>
+        <!-- FlightDivePushoverSeconds: the dive's sink is fed this many seconds of ground (at FlightDiveFinalSpeed) before the dive line starts, so the nose is already down when the line begins; 4 lets the nose settle before the line in the field, s. -->
+        <FlightDivePushoverSeconds>4</FlightDivePushoverSeconds>
+        <!-- FlightDiveThrottleIdle: the propeller floor on the dive final before the flare; the flare keeps FlightFlareThrottleMin. -->
+        <FlightDiveThrottleIdle>0</FlightDiveThrottleIdle>
+        <!-- FlightDiveNoseDownMax: the nose-down limit on the dive final before the flare, deg; 35 lets the dive hold its line in the field, 22 is the limit everywhere else. -->
+        <FlightDiveNoseDownMax>35</FlightDiveNoseDownMax>
+        <!-- FlightDiveConeMargin: the dive path must clear the approach by this much, m. -->
+        <FlightDiveConeMargin>3</FlightDiveConeMargin>
+        <!-- FlightDiveLandingEntryMaxAgl: at her arrival circle, higher than this circles down first; the dive's own limit, m. -->
+        <FlightDiveLandingEntryMaxAgl>30</FlightDiveLandingEntryMaxAgl>
+        <!-- FlightFlareDecel: planned vertical deceleration in the flare, m/s per s; 1.5 starts the flare higher and longer so the nose has time to come up. -->
+        <FlightFlareDecel>1.5</FlightFlareDecel>
+        <!-- FlightFlareContactSink: planned sink at contact, m/s. -->
+        <FlightFlareContactSink>2</FlightFlareContactSink>
+        <!-- FlightFlareLeadSeconds: the flare starts this much earlier to cover the nose's lag, s. -->
+        <FlightFlareLeadSeconds>2.5</FlightFlareLeadSeconds>
+        <!-- FlightFlareNoseUpMax: the most nose-up in the flare, deg; the rotor guard may allow less. -->
+        <FlightFlareNoseUpMax>15</FlightFlareNoseUpMax>
+        <!-- FlightFlareRotorMargin: the flare keeps the rotor's along-nose airspeed this far over its minimum, m/s. -->
+        <FlightFlareRotorMargin>1</FlightFlareRotorMargin>
+        <!-- FlightFlareThrottleMin: propeller floor through the dive flare, power on. -->
+        <FlightFlareThrottleMin>0</FlightFlareThrottleMin>
+        <!-- FlightFlareThrottleGain: extra propeller per m/s she sinks faster than the flare plans. -->
+        <FlightFlareThrottleGain>0.1</FlightFlareThrottleGain>
+        <!-- FlightFlarePitchGain: nose per m/s of climb-rate error in the dive flare, deg; the rest of the flight uses 1.8, too weak to lift the nose out of a dive. -->
+        <FlightFlarePitchGain>6</FlightFlarePitchGain>
+        <!-- FlightFlareTouchdownSpeed: the ground speed the flare aims to touch down at, m/s; faster than this she lifts the nose to slow down. The rotor needs 4. -->
+        <FlightFlareTouchdownSpeed>5.5</FlightFlareTouchdownSpeed>
+        <!-- FlightFlareSpeedPitchGain: extra nose up in the flare for each m/s she flies faster than FlightFlareTouchdownSpeed, deg; the rotor guard still caps the nose. Raising the nose adds lift without slowing a gyro, so 0 (off) is the default. -->
+        <FlightFlareSpeedPitchGain>0</FlightFlareSpeedPitchGain>
+        <!-- The control law's vertical and pitch numbers, all estimates while the flight is tuned. -->
+        <!-- FlightClimbIntegratorGain: how fast the climb-rate error winds into the nose integrator, deg per m of error. -->
+        <FlightClimbIntegratorGain>1</FlightClimbIntegratorGain>
+        <!-- FlightClimbIntegratorMin / FlightClimbIntegratorMax: the nose integrator's limits, deg (Min nose-up, Max nose-down). -->
+        <FlightClimbIntegratorMin>-10</FlightClimbIntegratorMin>
+        <FlightClimbIntegratorMax>15</FlightClimbIntegratorMax>
+        <!-- FlightPitchOffset: the nose-down the pitch law adds before the climb terms, deg. -->
+        <FlightPitchOffset>3</FlightPitchOffset>
+        <!-- FlightClimbGain: nose per m/s of climb-rate error outside the dive flare, deg (the flare uses FlightFlarePitchGain). -->
+        <FlightClimbGain>1.8</FlightClimbGain>
+        <!-- FlightNoseDownMax: the nose-down limit everywhere but the dive final, deg (the dive uses FlightDiveNoseDownMax). -->
+        <FlightNoseDownMax>22</FlightNoseDownMax>
+        <!-- FlightSlowNoseCap: the most nose-down while she is too slow, deg, so she does not dive the lift away. -->
+        <FlightSlowNoseCap>5</FlightSlowNoseCap>
+        <!-- FlightSlowNoseSpeedFactor: too slow means under this multiple of the rotor's minimum speed. -->
+        <FlightSlowNoseSpeedFactor>0.85</FlightSlowNoseSpeedFactor>
+        <!-- FlightLandingSinkGain: the Landing law's sink per metre above ground, m/s per m. -->
+        <FlightLandingSinkGain>0.25</FlightLandingSinkGain>
+        <!-- FlightLandingSinkMin / FlightLandingSinkMax: the Landing law's least and most sink, m/s. -->
+        <FlightLandingSinkMin>0.6</FlightLandingSinkMin>
+        <FlightLandingSinkMax>2.5</FlightLandingSinkMax>
+        <!-- FlightJoinTurnRate: the turn rate that lead turn is planned at, deg/s; its radius is her speed over it. Field turns reached 17 to 24 deg/s. -->
+        <FlightJoinTurnRate>20</FlightJoinTurnRate>
+        <!-- FlightJoinSpeed: she slows to this while she flies the lead turn onto a strip's final, and the turn's radius is planned from it, m/s; never under landing pace. -->
+        <FlightJoinSpeed>10</FlightJoinSpeed>
+        <!-- FlightJoinGiveUpSeconds: after this long on the lead turn without lining up she joins the final in the wedge at any heading, s. -->
+        <FlightJoinGiveUpSeconds>60</FlightJoinGiveUpSeconds>
+        <!-- FlightFinalSpeed: the speed she slows to once she joins a strip's final, m/s; never under landing pace, 1.2 times the rotor's lift speed. -->
+        <FlightFinalSpeed>6</FlightFinalSpeed>
+        <!-- FlightFinalStallSpeed: the slowest she flies on a strip final, to sink faster when she is above the glide profile, m/s (1 to FlightFinalSpeed). The rotor autorotates, so slower means a steeper glide, not a stall. While she is above the profile and outside FlightFlareZoneMetres this is also the floor under the final's wanted speed (a controlled stall below her landing pace); in the flare zone, or on or below the profile, her landing pace (1.2 times the rotor's lift speed) stays the floor. -->
+        <FlightFinalStallSpeed>3</FlightFinalStallSpeed>
+        <!-- FlightFinalStallBand: how high above the glide profile she must be to fly FlightFinalStallSpeed; nearer the profile the speed slides back up to FlightFinalSpeed, m. -->
+        <FlightFinalStallBand>8</FlightFinalStallBand>
+        <!-- FlightFinalHeightGain: on a strip final she descends on a glide profile (the touchdown height plus the distance to the touchdown point over the glide slope); this is the extra climb or sink per metre off it, m/s per m. -->
+        <FlightFinalHeightGain>0.25</FlightFinalHeightGain>
+        <!-- FlightFinalSinkMax: the fastest sink a strip final asks for, m/s. -->
+        <FlightFinalSinkMax>4</FlightFinalSinkMax>
+        <!-- FlightFlareHeight: below this height over the touchdown point, or over the ground under her, a strip landing flares inside FlightFlareZoneMetres: a slow sink and the power off, m. Starting higher gives the flare room to arrest a faster final sink. -->
+        <FlightFlareHeight>3.5</FlightFlareHeight>
+        <!-- FlightFlareSink: the flare's sink rate down to touchdown, m/s. -->
+        <FlightFlareSink>0.6</FlightFlareSink>
+        <!-- FlightFlareZoneMetres: a strip landing flares only within this distance short of the touchdown point (past it always), and never before the landing glide begins, m. -->
+        <FlightFlareZoneMetres>10</FlightFlareZoneMetres>
+        <!-- FlightFinalThrottleIdle: the least throttle she keeps on a strip final until the flare, above the glide profile too. -->
+        <FlightFinalThrottleIdle>0</FlightFinalThrottleIdle>
+        <!-- FlightFinalThrottleLowGain: the throttle she adds per metre below the glide profile on a strip final. -->
+        <FlightFinalThrottleLowGain>0.1</FlightFinalThrottleLowGain>
+        <!-- FlightTakeoffRun: metres of open ground her roll to lift-off needs ahead of where she sits. Rolls of 27 to 31 m were measured on a field. A run is safe only when this roll is open AND the climb past it, at FlightTakeoffClimbGradient up to FlightTakeoffClearHeight, has nothing standing above it (a bridge deck over the road counts). No safe run, or no room to turn onto one: she does not roll, says so and gets out. -->
+        <FlightTakeoffRun>34</FlightTakeoffRun>
+        <!-- FlightTakeoffClimbGradient: her climb after lift-off, metres of height per metre flown. The field climb read 0.23 at lift-off rising to 0.30; the default sits under it. With FlightTakeoffClearHeight it sizes the ground she samples before rolling. -->
+        <FlightTakeoffClimbGradient>0.2</FlightTakeoffClimbGradient>
+        <!-- FlightTakeoffClearHeight: the height the take-off run must carry her to past the roll with nothing above that climb, m. Above it the in-air obstacle turn takes over. -->
+        <FlightTakeoffClearHeight>10</FlightTakeoffClearHeight>
+        <!-- FlightTakeoffClimbTurnDegrees: when the straight climb past her roll is blocked, the climb may bend up to this many degrees either side of the run's heading, degrees. 0 keeps the climb straight. -->
+        <FlightTakeoffClimbTurnDegrees>30</FlightTakeoffClimbTurnDegrees>
+        <!-- FlightTakeoffClimbTurnStepDegrees: the step between those climb headings, degrees. -->
+        <FlightTakeoffClimbTurnStepDegrees>5</FlightTakeoffClimbTurnStepDegrees>
+        <!-- FlightTakeoffClimbTurnRate: a bent climb is checked along the arc she turns on to reach it, at this turn rate, degrees per second. About 8 was measured after lift-off. 0 checks each bent heading's straight climb from the roll's end only. -->
+        <FlightTakeoffClimbTurnRate>8</FlightTakeoffClimbTurnRate>
+        <!-- FlightTakeoffClimbTurnSpeed: the speed that arc is flown at, m/s: her transit speed (FlightTargetSpeed). 0 checks each bent heading's straight climb from the roll's end only. -->
+        <FlightTakeoffClimbTurnSpeed>16</FlightTakeoffClimbTurnSpeed>
+        <!-- FlightTakeoffLineUpTurnRadius: the radius of her ground turn onto the take-off run at FlightTakeoffLineUpSpeed, m. About 19 deg/s measured on the ground, at 3 m/s about 9 m. A run more than FlightTakeoffLineUpDegrees off her prow is taken only when this turn fits and the run is clear from where the turn ends. -->
+        <FlightTakeoffLineUpTurnRadius>9</FlightTakeoffLineUpTurnRadius>
+        <!-- FlightTakeoffLineUpSpeed: the rolling speed while turning onto the take-off run, m/s. WARNING: keep it under the rotor's lift speed, 4 m/s on the vanilla gyro, or she lifts off mid-turn. -->
+        <FlightTakeoffLineUpSpeed>3</FlightTakeoffLineUpSpeed>
+        <!-- FlightTakeoffPivot: when true, every ground turn onto the take-off run is a pivot: full turn input at a crawl, the wheel brake slipped to hold the crawl, so the turn is far tighter than the rolling turn. The take-off search then checks the turn at FlightTakeoffPivotRadius instead of FlightTakeoffLineUpTurnRadius. false turns at FlightTakeoffLineUpSpeed as before. -->
+        <FlightTakeoffPivot>true</FlightTakeoffPivot>
+        <!-- FlightTakeoffPivotSpeed: the crawl speed during the pivot, m/s. Above it the wheel brake is held, below it released. -->
+        <FlightTakeoffPivotSpeed>0.5</FlightTakeoffPivotSpeed>
+        <!-- FlightTakeoffPivotRadius: the turn radius the take-off search assumes for a pivot, m. Every pivot logs the radius it really made when it lines up. -->
+        <FlightTakeoffPivotRadius>3</FlightTakeoffPivotRadius>
+        <!-- FlightTakeoffPivotMaxMetres: she crawls at most this far during one pivot, m. Past it the take-off is refused. -->
+        <FlightTakeoffPivotMaxMetres>4</FlightTakeoffPivotMaxMetres>
+        <!-- FlightTakeoffPivotMinRate: the least average turn rate that counts as turning during a pivot, deg/s. Slower once FlightTakeoffPivotCheckSeconds have passed and the take-off is refused. -->
+        <FlightTakeoffPivotMinRate>5</FlightTakeoffPivotMinRate>
+        <!-- FlightTakeoffPivotCheckSeconds: when the pivot's turn rate is first judged, s. -->
+        <FlightTakeoffPivotCheckSeconds>3</FlightTakeoffPivotCheckSeconds>
+        <!-- FlightHandTurn: when true, a take-off refused on a heading the search vetted from where she sits (the ground turn onto it did not fit, or the line-up or pivot gave up) is turned by hand: she gets out and stands clear, the gyro turns in place onto that heading, she gets back in and the take-off is tried once more. false refuses as before. -->
+        <FlightHandTurn>true</FlightHandTurn>
+        <!-- FlightHandTurnDegreesPerSecond: how fast the parked gyro turns in place during a hand turn, deg/s. -->
+        <FlightHandTurnDegreesPerSecond>45</FlightHandTurnDegreesPerSecond>
+        <!-- FlightHandTurnClearMetres: how far from the gyro's centre she must stand before it turns, m. -->
+        <FlightHandTurnClearMetres>3</FlightHandTurnClearMetres>
+        <!-- FlightHandTurnGiveUpSeconds: seconds from the refusal before the hand turn gives up and the take-off stays refused, s. -->
+        <FlightHandTurnGiveUpSeconds>25</FlightHandTurnGiveUpSeconds>
+        <!-- FlightTakeoffRepositionMetres: when no heading passes from where the gyro sits, the hand turn may push it to a start up to this far away whose run passes, then turn it onto that run and retry, m. 0 turns the push off: the take-off is refused as before. A push adds its distance divided by FlightHandMoveSpeed to FlightHandTurnGiveUpSeconds. -->
+        <FlightTakeoffRepositionMetres>10</FlightTakeoffRepositionMetres>
+        <!-- FlightTakeoffRepositionStepMetres: the reposition search tries rings this far apart, nearest first, with points about this far apart round each ring, m. A smaller step tries more starts. -->
+        <FlightTakeoffRepositionStepMetres>2</FlightTakeoffRepositionStepMetres>
+        <!-- FlightHandMoveSpeed: how fast the hand turn pushes the parked gyro to its new start, m/s. -->
+        <FlightHandMoveSpeed>1.5</FlightHandMoveSpeed>
+        <!-- FlightTakeoffRollOverHeight: at take-off, one block standing on the ground whose own shape is at most this tall is something the wheels roll over (a road decal, a flat plate) and does not block the roll, blocks. 0 turns it off. A GUESS: a wheel climbs a half slab. -->
+        <FlightTakeoffRollOverHeight>0.5</FlightTakeoffRollOverHeight>
+        <!-- FlightTakeoffWheelTrackHalfWidth: at take-off, low clutter (see FlightTakeoffLowClutterMetres) may stand beside the roll but never within this many metres of its centreline, m. -->
+        <FlightTakeoffWheelTrackHalfWidth>1.5</FlightTakeoffWheelTrackHalfWidth>
+        <!-- FlightTakeoffLowClutterMetres: at take-off, clutter at most this tall counts as low: it may stand in the roll's clear width outside the wheel track, m. One block on the ground reads 2. 0 makes every clutter block, as landing does. Parked vehicles and trees always block. -->
+        <FlightTakeoffLowClutterMetres>2</FlightTakeoffLowClutterMetres>
+        <!-- VehicleService: when true, a Driver at the wheel refuels and repairs her vehicle from her own gas cans and repair kits (her bag, toolbelt and the backpack you fill): before a trip and after parking, when the tank or its health is below the lines here, and on the Refuel / repair order whatever the lines. She gets out, works beside it and gets back in. false turns the automatic service off; the order still works. -->
+        <VehicleService>true</VehicleService>
+        <!-- ServiceFuelBelowPercent: the automatic service refuels when the tank is below this much of its capacity, percent (0 to 100). It fills the tank as far as her gas cans go. -->
+        <ServiceFuelBelowPercent>50</ServiceFuelBelowPercent>
+        <!-- ServiceHealthBelowPercent: the automatic service repairs when the vehicle is below this much of its health, percent (0 to 100). It repairs to full with as many kits as it takes and she has. -->
+        <ServiceHealthBelowPercent>50</ServiceHealthBelowPercent>
+        <!-- ServiceRefuelSeconds: how long the refuel takes, one step for all her cans, s (0.5 to 30). -->
+        <ServiceRefuelSeconds>3</ServiceRefuelSeconds>
+        <!-- ServiceRepairSecondsPerKit: how long each repair kit takes, s (0.5 to 30). -->
+        <ServiceRepairSecondsPerKit>2</ServiceRepairSecondsPerKit>
+        <!-- ServiceGiveUpSeconds: seconds of waiting, on top of the work itself, before a service gives up, s (10 to 120). A service before a trip still starts the trip when the tank is not empty. -->
+        <ServiceGiveUpSeconds>40</ServiceGiveUpSeconds>
+        <!-- ServiceLastVehicleMetres: how near her last vehicle must stand for a "Refuel / repair" order to reach it on foot, m (3 to 30). -->
+        <ServiceLastVehicleMetres>10</ServiceLastVehicleMetres>
+        <!-- LootGasCanCap: the gas cans a survivor with the Driver role keeps in her bag from her looting (0 to 10000; 0 keeps none). One can is one twenty fifth of a fuel unit. -->
+        <LootGasCanCap>500</LootGasCanCap>
+        <!-- LootRepairKitCap: the repair kits a survivor with the Driver role keeps in her bag from her looting (0 to 25; 0 keeps none). -->
+        <LootRepairKitCap>5</LootRepairKitCap>
+        <!-- FlightTakeoffTurnAgl: metres above ground, once her corridor ahead is cleared by a margin, before she turns from the take-off run toward her destination. Forest trees reach about 45 m; below that she may turn into their crowns. -->
+        <FlightTakeoffTurnAgl>40</FlightTakeoffTurnAgl>
+        <!-- FlightTakeoffConflictReach: how far ahead the take-off looks for something her climb will not clear, m; the corridor samples at 20, 45, 80, 120 m. -->
+        <FlightTakeoffConflictReach>50</FlightTakeoffConflictReach>
+        <!-- FlightTakeoffConflictClearance: the margin over an obstacle that still counts as clearing it, m. -->
+        <FlightTakeoffConflictClearance>3</FlightTakeoffConflictClearance>
+        <!-- FlightTakeoffConflictRise: a take-off obstacle must stand at least this far above the ground under her, m; flat ground is never one. -->
+        <FlightTakeoffConflictRise>1</FlightTakeoffConflictRise>
+        <!-- FlightTakeoffLineUpDegrees: how far off the run's heading still counts as lined up, degrees. Her roll is not steered, so a run up to this far off her prow (and more than FlightTakeoffFanLineUpDegrees) is rolled straight off only when every heading between her prow and the run is clear too; otherwise she turns on the ground onto it first. -->
+        <FlightTakeoffLineUpDegrees>20</FlightTakeoffLineUpDegrees>
+        <!-- FlightArriveRadius: distance from the destination where the landing glide starts, m. -->
+        <FlightArriveRadius>25</FlightArriveRadius>
+        <!-- FlightApproachRadius: distance from the destination where she starts slowing to landing speed, m. -->
+        <FlightApproachRadius>80</FlightApproachRadius>
+        <!-- FlightApproachClearance: the landing glide's margin over the highest thing between her and the landing zone, m. -->
+        <FlightApproachClearance>5</FlightApproachClearance>
+        <!-- FlightObstacleClearance: the margin she keeps over tall things (the glide floor over the highest thing ahead and the forward sweep's floor) while she is farther than FlightObstacleNearMetres from where she will touch down, m. Near the landing it drops to FlightApproachClearance. -->
+        <FlightObstacleClearance>15</FlightObstacleClearance>
+        <!-- FlightObstacleNearMetres: within this flat distance of her touchdown point (the landing strip's, else the waypoint) the obstacle margin is FlightApproachClearance, m. -->
+        <FlightObstacleNearMetres>150</FlightObstacleNearMetres>
+        <!-- FlightStripPlantsAreClutter: walk-through 3D-model plants (ferns, shrubs, flowers, crops) count as strip clutter; trees always do. For the landing strip and take-off searches only: the park after landing (turn round and line-up) always counts them. -->
+        <FlightStripPlantsAreClutter>false</FlightStripPlantsAreClutter>
+        <!-- FlightStripTreeClutterMetres: the least height a tree counts as in the landing strip search and its approach checks, m; its canopy is a model the blocks do not show. -->
+        <FlightStripTreeClutterMetres>20</FlightStripTreeClutterMetres>
+        <!-- FlightStripTreeCanopyMetres: how far a tree's canopy reaches round its trunk at the tree clutter height, m; the approach and climb cones count it over the cells under it (the ground checks do not) and the final's line check widens by it. -->
+        <FlightStripTreeCanopyMetres>4</FlightStripTreeCanopyMetres>
+        <!-- FlightStripModelHeights: a 3D-model block standing on top of a strip column (a street lamp, a pole, a sign) counts its real height and arm, measured from its placed model; false counts it as one block (true or false). -->
+        <FlightStripModelHeights>true</FlightStripModelHeights>
+        <!-- FlightStripModelReachMaxMetres: the most such a model's arm counts past its own cell; the climb and approach cones see it at the model's height over the cells under it (the ground checks do not), m. 0 counts its own cell only. -->
+        <FlightStripModelReachMaxMetres>6</FlightStripModelReachMaxMetres>
+        <!-- FlightTargetSpeed: forward speed the propeller aims for in transit, m/s. -->
+        <FlightTargetSpeed>16</FlightTargetSpeed>
+        <!-- FlightLandingEntryMaxAgl: a gyro that reaches its arrival circle higher above the landing spot than this circles down over it first before gliding in, m. -->
+        <FlightLandingEntryMaxAgl>20</FlightLandingEntryMaxAgl>
+        <!-- FlightLandedHoldSeconds: give up the roll-out, or the stop after the turn, when she is still rolling this long, s. -->
+        <FlightLandedHoldSeconds>20</FlightLandedHoldSeconds>
+        <!-- FlightTouchdownSamples: fresh low ground-probe readings in a row that make a touchdown, a whole number. -->
+        <FlightTouchdownSamples>2</FlightTouchdownSamples>
+        <!-- FlightRolloutStopSpeed: after touchdown she brakes along the strip until her forward speed is under this, m/s. -->
+        <FlightRolloutStopSpeed>0.5</FlightRolloutStopSpeed>
+        <!-- FlightRolloutNoseDown: while she brakes along the strip after touchdown she holds the nose this far down, deg; 0 turns it off and leaves the nose to the usual flight law. -->
+        <FlightRolloutNoseDown>0</FlightRolloutNoseDown>
+        <!-- FlightParkTurn: after the roll-out, turn round to face back along the landing so the next take-off can use the same strip. -->
+        <FlightParkTurn>true</FlightParkTurn>
+        <!-- FlightParkTurnSpeed: the rolling speed of the turn round after the roll-out, m/s. WARNING: keep it under the rotor's lift speed, 4 m/s on the vanilla gyro, or she lifts off mid-turn. -->
+        <FlightParkTurnSpeed>2</FlightParkTurnSpeed>
+        <!-- FlightParkTurnDegrees: how far off the reverse heading still counts as turned round, degrees. -->
+        <FlightParkTurnDegrees>20</FlightParkTurnDegrees>
+        <!-- FlightParkTurnGiveUpSeconds: give up the turn round this long after it started, s. -->
+        <FlightParkTurnGiveUpSeconds>15</FlightParkTurnGiveUpSeconds>
+        <!-- FlightParkTurnRadius: the turn round's radius on the ground, m. Measured from the 1 Hz park turn lines of a field log: about 19 deg/s at about 2 m/s, a 5.9 m radius, rounded up. It grows with FlightParkTurnSpeed. After a strip landing she checks the turn fits on the ground round her, read when she stops; no fit on either side, or no strip landing, and she parks along the strip where she stopped. -->
+        <FlightParkTurnRadius>6.5</FlightParkTurnRadius>
+        <!-- FlightParkTurnRadiusMargin: the fit check also tries a circle this much wider than FlightParkTurnRadius, m. -->
+        <FlightParkTurnRadiusMargin>0.5</FlightParkTurnRadiusMargin>
+        <!-- FlightParkTurnHalfWidth: clear ground the turn round needs on each side of her path, the rotor's reach, m. Walk-through plants (crops, shrubs, ferns) count as solid on the park's ground whatever FlightStripPlantsAreClutter says; grass stays clear. -->
+        <FlightParkTurnHalfWidth>3</FlightParkTurnHalfWidth>
+        <!-- FlightParkKeyhole: turn round by a keyhole instead of a half circle: a short turn away, a wide loop the other way round a point on the strip ahead of her, and a short turn back, so she ends where she stopped facing back down the strip, then rolls onto the strip's centreline. It needs about FlightParkTurnRadius clear each side of the strip's line and 2.75 times it ahead; when it does not fit she tries the half circle only with FlightParkHalfTurn on, else she parks along the strip. false = no keyhole. -->
+        <FlightParkKeyhole>true</FlightParkKeyhole>
+        <!-- FlightParkLineUpCross: after the turn round she rolls back onto the strip's centreline, steering by FlightFinalTrackGain and FlightFinalTrackMaxDegrees; she is lined up within this many metres of it, m. -->
+        <FlightParkLineUpCross>0.75</FlightParkLineUpCross>
+        <!-- FlightParkLineUpGiveUpSeconds: give up the line-up this long after it started and stop where she is, s. -->
+        <FlightParkLineUpGiveUpSeconds>12</FlightParkLineUpGiveUpSeconds>
+        <!-- FlightParkLineUpMaxMetres: give up the line-up once she has rolled this far in it, m. She also stops before rolling past the strip's end plus FlightStripOverrunMetres. Before it starts she checks its corridor: this far back down the strip, from her track to the centreline and FlightParkTurnHalfWidth beyond each, every cell known and clear with walk-through plants counted solid; else she stops where the keyhole ended. -->
+        <FlightParkLineUpMaxMetres>25</FlightParkLineUpMaxMetres>
+        <!-- FlightParkCheckAhead: at the stop after a strip landing, she first runs the take-off's own run search from where she sits: when the run straight off her prow is clear for FlightTakeoffRun plus the climb to FlightTakeoffClearHeight, within FlightTakeoffLineUpDegrees, she parks as she is with no turn round. -->
+        <FlightParkCheckAhead>true</FlightParkCheckAhead>
+        <!-- FlightParkHalfTurn: the half circle as the last turn round when the keyhole does not fit, with no line-up after it. It ends a turn diameter to one side of the strip, off most roads. false = no half circle: she parks along the strip. -->
+        <FlightParkHalfTurn>false</FlightParkHalfTurn>
+        <!-- FlightClimbRateMax: max climb and sink rate the nose law may command in a flight trip, m/s. -->
+        <FlightClimbRateMax>3</FlightClimbRateMax>
+        <!-- FlightTakeoffProwRun: the take-off goes straight along her prow when it is open at least this far, m, even short of FlightTakeoffRun. -->
+        <FlightTakeoffProwRun>12</FlightTakeoffProwRun>
+        <!-- FlightTakeoffProwFan: before any other heading she tries her exact prow and headings up to this many degrees either side of it, degrees. -->
+        <FlightTakeoffProwFan>30</FlightTakeoffProwFan>
+        <!-- FlightTakeoffProwFanStep: the step between those fan headings, degrees. -->
+        <FlightTakeoffProwFanStep>5</FlightTakeoffProwFanStep>
+        <!-- FlightTakeoffTargetWeight: how strongly the take-off run turns toward her destination against her prow, when both runs are equally safe (0 = her prow only). -->
+        <FlightTakeoffTargetWeight>0.8</FlightTakeoffTargetWeight>
+        <!-- FlightTakeoffFanLineUpDegrees: a take-off heading from that fan that is not her exact prow, and any run she turns onto on the ground, is lined up to within this many degrees before the roll, degrees. A run within this many degrees of her prow is rolled straight off with no turn. -->
+        <FlightTakeoffFanLineUpDegrees>2.5</FlightTakeoffFanLineUpDegrees>
+        <!-- FlightTakeoffClimbRateMax: climb rate the take-off may ask for, m/s. -->
+        <FlightTakeoffClimbRateMax>6</FlightTakeoffClimbRateMax>
+        <!-- FlightTakeoffPitchMax: nose-up the take-off climb may use, degrees; slower it fades to 6, and cruise has its own FlightCruisePitchMax. -->
+        <FlightTakeoffPitchMax>14</FlightTakeoffPitchMax>
+        <!-- FlightTakeoffFullPitchSpeedFactor: the full take-off nose-up needs this times the rotor's minimum speed; slower it fades to 6. -->
+        <FlightTakeoffFullPitchSpeedFactor>2</FlightTakeoffFullPitchSpeedFactor>
+        <!-- FlightCruisePitchMax: nose-up a cruise climb may use, degrees; fades to 6 when slow. -->
+        <FlightCruisePitchMax>10</FlightCruisePitchMax>
+        <!-- FlightCorridorHalfWidth: how far left and right of her flight line the look-ahead rays run, m either side. -->
+        <FlightCorridorHalfWidth>8</FlightCorridorHalfWidth>
+        <!-- FlightCorridorTrackDegrees: how far her track may turn from the line the look-ahead rays follow before they also probe her own path, deg. -->
+        <FlightCorridorTrackDegrees>20</FlightCorridorTrackDegrees>
+        <!-- FlightSweepRadius: how wide the forward sweep along her flight path at her own height is: its sphere radius, m. -->
+        <FlightSweepRadius>4</FlightSweepRadius>
+        <!-- FlightSweepMinMetres: the forward sweep's shortest length ahead of her, m. -->
+        <FlightSweepMinMetres>60</FlightSweepMinMetres>
+        <!-- FlightSweepSeconds: the forward sweep reaches as far as she flies in this many seconds at her speed, s. -->
+        <FlightSweepSeconds>8</FlightSweepSeconds>
+        <!-- FlightSweepSlowSpeed: when she cannot climb over a thing the sweep found before reaching it, her speed is capped at this, m/s; never under the rotor's landing pace. -->
+        <FlightSweepSlowSpeed>4</FlightSweepSlowSpeed>
+        <!-- FlightSweepClimbRate: the climb rate the sweep counts on when deciding to slow her down, m/s; her rotor's own climb rate caps it. In a field run she gained only about 1.2 m/s of climb per second while sinking. -->
+        <FlightSweepClimbRate>1.5</FlightSweepClimbRate>
+        <!-- FlightSweepHoldSeconds: the sweep keeps her above what it found for this long after it last saw it, s. -->
+        <FlightSweepHoldSeconds>2</FlightSweepHoldSeconds>
+        <!-- FlightCorridorLateralStep: the spacing of the look-ahead rays across the corridor, m; at or above FlightCorridorHalfWidth only left, centre and right. -->
+        <FlightCorridorLateralStep>4</FlightCorridorLateralStep>
+        <!-- FlightClimbOutClearance: the slow climb-out ends once she is this far above the highest thing within FlightClimbOutReach, m. -->
+        <FlightClimbOutClearance>15</FlightClimbOutClearance>
+        <!-- FlightClimbOutReach: how far ahead the climb-out looks when deciding what it must clear out, m. -->
+        <FlightClimbOutReach>120</FlightClimbOutReach>
+        <!-- FlightClimbOutSpeedFactor: the climb-out speed cap, this times the rotor's minimum speed. -->
+        <FlightClimbOutSpeedFactor>1.15</FlightClimbOutSpeedFactor>
+        <!-- FlightTakeoffGiveUpSeconds: a take-off still on the ground after this long faults, s. -->
+        <FlightTakeoffGiveUpSeconds>25</FlightTakeoffGiveUpSeconds>
+        <!-- FlightHoldSpeed: the forward pace while it holds over a spot (it circles rather than hovering in place), m/s. -->
+        <FlightHoldSpeed>5</FlightHoldSpeed>
+        <!-- FlightHoldRadius: inside this range of the hold point it turns at a constant rate, outside it steers back toward the point, m. -->
+        <FlightHoldRadius>100</FlightHoldRadius>
+        <!-- FlightHoldTurnDegrees: the constant turn rate of the hold's circle, deg/s. -->
+        <FlightHoldTurnDegrees>14</FlightHoldTurnDegrees>
+        <!-- ChunkHoldRadius: while a Driver-role hire drives alone (her leader not aboard), how many chunks wide her vehicle keeps loaded around it (1 to 6). -->
+        <ChunkHoldRadius>3</ChunkHoldRadius>
+        <!-- ChunkHoldAfterSeconds: the chunk hold lingers this long after the trip ends, s (0 to 60); 0 releases it at once. -->
+        <ChunkHoldAfterSeconds>5</ChunkHoldAfterSeconds>
+        <!-- ChunkHoldMaxMinutes: the longest a single chunk hold may last before it is released, min (1 to 120). -->
+        <ChunkHoldMaxMinutes>30</ChunkHoldMaxMinutes>
+        <!-- ComeGetMeMaxMetres: "Come get me" reaches a Driver waiting at a wheel no farther away than this, m (50 to 3000). -->
+        <ComeGetMeMaxMetres>1000</ComeGetMeMaxMetres>
+        <!-- ComeGetMeStopShortMetres: on "Come get me" she stops this far short of you, on the line from her vehicle, m (2 to 20). -->
+        <ComeGetMeStopShortMetres>6</ComeGetMeStopShortMetres>
+        <!-- RoadCostTruck, RoadCostMotorcycle, RoadCostMinibike, RoadCostBicycle: how much cheaper a road is than open ground for each vehicle kind when she plans a route (1 = no preference). The 4x4 and trucks cut across country when it is much shorter; bikes keep to roads (0.1 to 1). -->
+        <RoadCostTruck>0.5</RoadCostTruck>
+        <RoadCostMotorcycle>0.25</RoadCostMotorcycle>
+        <RoadCostMinibike>0.25</RoadCostMinibike>
+        <RoadCostBicycle>0.25</RoadCostBicycle>
+        <!-- TwoWheelTurnSpeed: the motorcycle minibike and bicycle's max speed, m/s (2 to 14), while their heading error exceeds TwoWheelTurnDegrees; trucks keep no limit. -->
+        <TwoWheelTurnSpeed>6</TwoWheelTurnSpeed>
+        <!-- TwoWheelTurnDegrees: the heading error in degrees that arms the two-wheel turn cap (10 to 90). -->
+        <TwoWheelTurnDegrees>30</TwoWheelTurnDegrees>
+        <!-- CourseReprojectMetres: when she is farther than this from her adopted course, m (4 to 50), progress re-projects over the whole course and catches up instead of stalling at the stale segment. -->
+        <CourseReprojectMetres>12</CourseReprojectMetres>
+        <!-- CrestSpeedTruck: max speed while a crest is ahead, m/s (0 to 30); 0 = no limit, the 4x4 keeps it. -->
+        <CrestSpeedTruck>0</CrestSpeedTruck>
+        <!-- CrestSpeedCar: max speed for any four plus wheel vehicle that is not the 4x4 while a crest is ahead, m/s (0 to 30); 0 = no limit. -->
+        <CrestSpeedCar>8</CrestSpeedCar>
+        <!-- CrestSpeedMotorcycle: max speed while a crest is ahead, m/s (0 to 30); 0 = no limit. -->
+        <CrestSpeedMotorcycle>8</CrestSpeedMotorcycle>
+        <!-- CrestSpeedMinibike: max speed while a crest is ahead, m/s (0 to 30); 0 = no limit. -->
+        <CrestSpeedMinibike>7</CrestSpeedMinibike>
+        <!-- CrestSpeedBicycle: max speed while a crest is ahead, m/s (0 to 30); 0 = no limit. -->
+        <CrestSpeedBicycle>0</CrestSpeedBicycle>
+        <!-- CrestRiseMetres: the near point of the line must sit at least this high above the vehicle for it to count as a crest, m (0.1 to 3). -->
+        <CrestRiseMetres>0.6</CrestRiseMetres>
+        <!-- CrestDropMetres: the far point of the line must sit at least this low under the near one for it to count as a crest, m (0.2 to 5). -->
+        <CrestDropMetres>1.0</CrestDropMetres>
+        <!-- CrestNearMinMetres: how far ahead the near point sits, raised with her speed so a fast vehicle looks up farther, m (2 to 20). -->
+        <CrestNearMinMetres>6</CrestNearMinMetres>
+        <!-- CrestSpanMetres: how far beyond the near point the far one sits, m (2 to 20). -->
+        <CrestSpanMetres>8</CrestSpanMetres>
+        <!-- Aircraft: per style and per vehicle settings for the flight keys above. A key is read from the first place that has it:
+             first a Vehicle block whose name is the vehicle's class name, then the Style block of the way it flies (Runway for a craft
+             that needs a take off run, Vertical for a craft that lifts straight up on its up key), then the plain key above, then the
+             built in default. A block lists only the keys it changes. Today the trip's profile keys (FlightCruiseAgl, FlightTargetSpeed,
+             FlightApproachRadius, FlightArriveRadius, FlightGlideSlope, FlightTouchdownAgl) and every FlightVertical key are read this way. -->
+        <Aircraft>
+            <Style name="Runway">
+                <!-- No changes: a runway craft flies on the plain keys. -->
+            </Style>
+            <Style name="Vertical">
+                <FlightCruiseAgl>120</FlightCruiseAgl>
+            </Style>
+            <!-- An example vehicle block: uncomment it and set the vehicle's class name to change keys for that vehicle alone.
+            <Vehicle name="vehicleMyBalloon">
+                <FlightCruiseAgl>80</FlightCruiseAgl>
+                <FlightVerticalDescentRate>2</FlightVerticalDescentRate>
+            </Vehicle>
+            -->
+        </Aircraft>
+    </Drive>
 
     <!-- [SDCS-THROW] NPCs throw the explosives they carry: a bandit rolls
          a few at spawn from their class's SdcsThrowables property, a hire
@@ -2063,6 +2885,104 @@
         <MolotovFireSeconds>8</MolotovFireSeconds>
     </Dodge>
 
+    <!-- MeleeFootwork: survivors and bandits step back or to a side in a melee
+         fight, then close in to swing again. The Hires keys also serve a wild
+         survivor. While this is being built the step only runs from the
+         sdcsfootwork console command; the fight triggers come later. -->
+    <MeleeFootwork>
+        <!-- FootworkProbeStepMetres: how far the sdcsfootwork step command (the
+             measurement probe, testing only) moves the survivor, m (0.5 to 5). -->
+        <FootworkProbeStepMetres>2</FootworkProbeStepMetres>
+        <!-- FootworkProbeStepSpeed: the speed the probe step asks her mover for,
+             m/s (1 to 8). The step line in the log shows the speed she really got. -->
+        <FootworkProbeStepSpeed>4</FootworkProbeStepSpeed>
+        <!-- HiresEnabled: hired (and wild) survivors use footwork (true or false). -->
+        <HiresEnabled>true</HiresEnabled>
+        <!-- BanditsEnabled: bandits use footwork (true or false). -->
+        <BanditsEnabled>true</BanditsEnabled>
+        <!-- HiresAfterSwingChance: chance a survivor steps out right after her
+             own swing, 0 to 1. -->
+        <HiresAfterSwingChance>0.6</HiresAfterSwingChance>
+        <!-- BanditsAfterSwingChance: the same for a bandit, 0 to 1. -->
+        <BanditsAfterSwingChance>0.4</BanditsAfterSwingChance>
+        <!-- HiresOnWindUpChance: chance a survivor steps out when an enemy in
+             reach starts its swing, 0 to 1. -->
+        <HiresOnWindUpChance>0.6</HiresOnWindUpChance>
+        <!-- BanditsOnWindUpChance: the same for a bandit, 0 to 1. Off by default:
+             a bandit's swing comes too fast to step out of. -->
+        <BanditsOnWindUpChance>0</BanditsOnWindUpChance>
+        <!-- HiresMinGapSeconds: least time between two steps of a survivor, s
+             (0 to 30). -->
+        <HiresMinGapSeconds>2</HiresMinGapSeconds>
+        <!-- BanditsMinGapSeconds: the same for a bandit, s (0 to 30). -->
+        <BanditsMinGapSeconds>3</BanditsMinGapSeconds>
+        <!-- HiresStepMetres: how far a survivor's step goes, m (0.5 to 3). -->
+        <HiresStepMetres>1.5</HiresStepMetres>
+        <!-- BanditsStepMetres: how far a bandit's step goes, m (0.5 to 3). -->
+        <BanditsStepMetres>1.5</BanditsStepMetres>
+        <!-- SideStepShare: share of steps that try a side before straight back,
+             0 to 1. -->
+        <SideStepShare>0.4</SideStepShare>
+        <!-- StepSpeed: the speed a step asks her mover for, m/s (1 to 6). 4 gave
+             about 2.6 m/s facing off; the field read sets it facing on. -->
+        <StepSpeed>4</StepSpeed>
+        <!-- FaceEnemy: she keeps facing the enemy while she steps (true or false):
+             a strafe, at full speed. -->
+        <FaceEnemy>true</FaceEnemy>
+        <!-- ReachMarginMetres: a spot must be this much farther than the enemy's
+             reach, m (0 to 1). -->
+        <ReachMarginMetres>0.3</ReachMarginMetres>
+        <!-- AfterSwingDelaySeconds: after her own swing starts, she waits this
+             long (the hit) before stepping out, s (0 to 1). -->
+        <AfterSwingDelaySeconds>0.35</AfterSwingDelaySeconds>
+        <!-- WindUpWindowSeconds: she reacts only to an enemy swing younger than
+             this, s (0.05 to 1). -->
+        <WindUpWindowSeconds>0.3</WindUpWindowSeconds>
+        <!-- ReturnLeadSeconds: the step ends this long before her weapon can
+             swing again, so she is back in time, s (0 to 1). -->
+        <ReturnLeadSeconds>0.25</ReturnLeadSeconds>
+        <!-- MaxStepSeconds: the longest one step may run, s (0.2 to 3). -->
+        <MaxStepSeconds>0.9</MaxStepSeconds>
+        <!-- StuckMetres: a step that moves her less than this in StuckSeconds is
+             stuck and ends, m (0.05 to 1). -->
+        <StuckMetres>0.2</StuckMetres>
+        <!-- StuckSeconds: the window of that stuck test, s (0.1 to 2). -->
+        <StuckSeconds>0.4</StuckSeconds>
+        <!-- BlockedRestSeconds: after a step that found no spot, got stuck or was
+             blocked, she waits this long before the next, s (0 to 30). -->
+        <BlockedRestSeconds>4</BlockedRestSeconds>
+        <!-- CrowdSkipCount: with this many enemies within CrowdMetres she stands
+             and fights instead of stepping (0 to 10; 0 turns the skip off). -->
+        <CrowdSkipCount>3</CrowdSkipCount>
+        <!-- CrowdMetres: the radius of that crowd count, m (1 to 10). -->
+        <CrowdMetres>4</CrowdMetres>
+        <!-- AgainstPlayers: footwork against a player who fights her (true or
+             false). -->
+        <AgainstPlayers>true</AgainstPlayers>
+        <!-- FrontArcDegrees: a side spot is safe when it is outside this angle
+             either side of the enemy's facing, degrees (10 to 90). -->
+        <FrontArcDegrees>45</FrontArcDegrees>
+        <!-- HiresTwoOnOneRollChance: chance a survivor rolls away when she takes
+             a hit with two or more enemies close enough to hit her, 0 to 1. -->
+        <HiresTwoOnOneRollChance>0.5</HiresTwoOnOneRollChance>
+        <!-- BanditsTwoOnOneRollChance: the same for a bandit, 0 to 1. A bandit on
+             a post never rolls. -->
+        <BanditsTwoOnOneRollChance>0.35</BanditsTwoOnOneRollChance>
+        <!-- TwoOnOneCooldownSeconds: least time between two of those rolls, s
+             (0 to 60). -->
+        <TwoOnOneCooldownSeconds>8</TwoOnOneCooldownSeconds>
+        <!-- TwoOnOneHoldSeconds: after that roll her approach stands still for this long, facing her target,
+             so the nearer enemy reaches her alone; her attack takes it once it is in reach, s. Counted from
+             the roll's start; the roll itself takes about 1.5 s (0 to 10, 0 = off). -->
+        <TwoOnOneHoldSeconds>4.5</TwoOnOneHoldSeconds>
+        <!-- TwoOnOneHitSeconds: the hit counts for this long after it lands, s
+             (0 to 10). -->
+        <TwoOnOneHitSeconds>2</TwoOnOneHitSeconds>
+        <!-- TwoOnOneCount: how many enemies must be close enough to hit her
+             before she rolls (2 to 6). -->
+        <TwoOnOneCount>2</TwoOnOneCount>
+    </MeleeFootwork>
+
     <!-- Emotes: short gestures a survivor plays on their own.
          Reactions: one group per event.
              Hire: they salute right after you hire them.
@@ -2166,6 +3086,15 @@
              this long, s (0 to 2.5); the slower, relaxed return to idle than
              the ease in. 0 snaps out, as before. -->
         <ClipBlendOutSeconds>1.2</ClipBlendOutSeconds>
+        <!-- ClipBlendRampIk: true or false; true at the end of an eased clip
+             their leg IK comes back gradually with the ease, false brings it
+             back at once as before. -->
+        <ClipBlendRampIk>true</ClipBlendRampIk>
+        <!-- ClipBlendSkipBones: comma list of bone name parts left out of a
+             clip's ease (those bones snap), empty by default; for example
+             Leg,Foot. A skipped bone's children are still eased unless they
+             match too, so a leg name leaves the toes under it to the ease. -->
+        <ClipBlendSkipBones></ClipBlendSkipBones>
         <!-- Idle: a hire who stands still and free now and then plays a short
              idle clip (a stretch, a warm up). Never in a fight, with an enemy
              near, while they walk, work a job, sit in a vehicle, play

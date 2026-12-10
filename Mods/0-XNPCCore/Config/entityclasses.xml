@@ -4101,7 +4101,8 @@
 			<property name="IsEnemyEntity" value="false"/>
 			<property name="LootList" value="playerBackpack"/>
 			<property name="Faction" value="none"/>
-			<property name="NavObject" value="backpack" />
+			<!-- The dead hire's pack shows on the map and compass (nav_objects.xml sdcs_hire_bag). -->
+			<property name="NavObject" value="sdcs_hire_bag" />
 		</entity_class>
 
 		<!-- Custom loot drop containers by weapon -->
@@ -4748,13 +4749,92 @@
 			<effect_group name="SdcsBanditAim">
 				<passive_effect name="SpreadMultiplierHip" operation="perc_add" value="@SdcsBanditSpread"/>
 			</effect_group>
+			<!-- [SDCS-ARMOR] A flat armour protection for a character who cannot wear
+			     armour pieces: the SdcsArmorResist cvar (0 = none), written by the look
+			     pass from Settings.xml Armor ResistByTier and her class's SdcsArmorTier. -->
+			<effect_group name="SdcsArmorResist">
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="@SdcsArmorResist"/>
+			</effect_group>
+			<!-- [SDCS-ARMOR] The Light Armor perk for a hire: +1 armour per perk rank per light
+			     armour piece she wears, the same sum the player's own status buff adds (NPCs
+			     do not carry that buff). Her rank rises with her level (Settings.xml
+			     Progression PerkList and PerkRankCap); an NPC with no perk progression (not
+			     hired) gets nothing. Each line adds 1 when she has at least K light pieces AND
+			     at least rank R, so the total is pieces times rank. -->
+			<effect_group name="SdcsArmorPerk">
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="1"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="1"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="1"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="2"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="1"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="3"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="1"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="4"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="2"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="1"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="2"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="2"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="2"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="3"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="2"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="4"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="3"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="1"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="3"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="2"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="3"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="3"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="3"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="4"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="4"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="1"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="4"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="2"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="4"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="3"/>
+				</passive_effect>
+				<passive_effect name="PhysicalDamageResist" operation="base_add" value="1">
+					<requirement name="ProgressionLevel" progression_name="perkLightArmor" operation="GTE" value="4"/>
+					<requirement name="WornItems" tags="lightArmor" operation="GTE" value="4"/>
+				</passive_effect>
+			</effect_group>
 			<property name="BagItems" value="gunHandgunT0PipePistol,meleeWpnClubT0WoodenClub"/>
 			<property name="HarvestItems" value="ammo9mmBulletBall=60,medicalFirstAidBandage=5"/>
-			<!-- STARTING AMMO for a survivor whose class rolls a gun (SdcsWeapons): this many
-				rounds of that gun's ammo at first spawn. 0 = none. A class with SdcsSpawnAmmo
-				false gets none whatever this says. Fixed starting items go in HarvestItems
-				above (item=count), and the random starting stock is the sdcsSurvivorStock
-				list in loot.xml. -->
+			<!-- STARTING AMMO for a survivor's gun: this many rounds of its ammo at first spawn.
+				The gun is the one her class rolls (SdcsWeapons), or with no SdcsWeapons the first
+				gun in BagItems, unless HarvestItems or SdcsHarvestItems already carry an ammo that
+				gun takes. 0 = none. A class with SdcsSpawnAmmo false gets none whatever this says.
+				Fixed starting items go in HarvestItems above (item=count), and the random starting
+				stock is the sdcsSurvivorStock list in loot.xml. -->
 			<property name="SdcsSpawnAmmoCount" value="120"/>
 			<!-- STARTING STOCK and WATER, each once per NPC lifetime. SdcsSpawnStock: the loot
 				container (loot.xml) a wild survivor's rolled starting stock comes from, the
@@ -5460,7 +5540,7 @@
 		     (the menu, the console) takes the Stay order where she stands. Each class extends
 		     its tier's bandit and is that bandit in every other way, except that a sentry rolls
 		     from her tier's guns only (tiers 2 and 3 the same list their SentryRanged twins
-		     carry, in the pool's own order, no bows) and spawns with 120 rounds for the rolled
+		     carry, in the pool's own order, no bows and no shotguns (a shotgun cannot reach from a post)) and spawns with 120 rounds for the rolled
 		     gun; the tier 1 melee sentry is the one melee sentry. -->
 		<entity_class name="npcSdcsBanditSentryMelee" extends="npcSdcsBanditMelee">
 			<property name="Faction" value="bandits"/>
@@ -5482,7 +5562,7 @@
 			<property name="Tags" value="entity,male,npc,human,sdcsnpc,sdcsSwap_meleeWpnBladeT1HuntingKnife,sdcsSwap_meleeWpnBladeT3Machete,sdcsSwap_meleeWpnClubT0WoodenClub,sdcsSwap_meleeWpnClubT1BaseballBat,sdcsSwap_meleeToolAxeT1IronFireaxe,sdcsSwap_meleeWpnSpearT1IronSpear,sdcsSwap_gunHandgunT3SMG5,sdcsSwap_gunHandgunT0PipePistol,sdcsSwap_gunShotgunT0PipeShotgun,sdcsSwap_gunRifleT0PipeRifle,sdcsSwap_gunMGT0PipeMachineGun,sdcsSwap_gunMGT3M60,sdcsSwap_gunHandgunT1Pistol,sdcsSwap_gunHandgunT3DesertVulture,sdcsSwap_gunMGT1AK47,sdcsSwap_gunMGT2TacticalAR,sdcsSwap_gunRifleT1HuntingRifle,sdcsSwap_gunRifleT3SniperRifle,sdcsSwap_gunBowT1WoodenBow,sdcsSwap_gunBowT1IronCrossbow,sdcsSwap_gunShotgunT2PumpShotgun,sdcsSwap_gunShotgunT3AutoShotgun,sdcsSwap_gunExplosivesT3RocketLauncher,sdcsSwap_meleeWpnBladeT0BoneKnife,sdcsSwap_meleeWpnClubT3SteelClub,sdcsSwap_meleeWpnBatonT0PipeBaton,sdcsSwap_meleeWpnBatonT2StunBaton,sdcsSwap_meleeWpnKnucklesT0LeatherKnuckles,sdcsSwap_meleeWpnKnucklesT1IronKnuckles,sdcsSwap_meleeWpnKnucklesT3SteelKnuckles,sdcsSwap_meleeToolAxeT2SteelAxe,sdcsSwap_meleeToolAxeT3Chainsaw,sdcsSwap_meleeWpnSledgeT0StoneSledgehammer,sdcsSwap_meleeWpnSledgeT1IronSledgehammer,sdcsSwap_meleeWpnSledgeT3SteelSledgehammer,sdcsSwap_meleeWpnSpearT0StoneSpear,sdcsSwap_meleeWpnSpearT3SteelSpear,sdcsSwap_gunHandgunT2Magnum44,sdcsSwap_gunRifleT2LeverActionRifle,sdcsSwap_gunShotgunT1DoubleBarrel,sdcsSwap_gunBowT0PrimitiveBow,sdcsSwap_gunBowT3CompoundBow,sdcsSwap_gunBowT3CompoundCrossbow,bandit,no_voice"/>
 			<property name="SdcsSentry" value="true"/>
 			<property name="SdcsSpawnAmmoCount" value="120"/>
-			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunShotgunT0PipeShotgun,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
+			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
 		</entity_class>
 		<entity_class name="npcSdcsBanditSentryFemaleT2" extends="npcSdcsBanditFemaleT2">
 			<property name="Faction" value="bandits"/>
@@ -5490,7 +5570,7 @@
 			<property name="Tags" value="entity,female,npc,human,sdcsnpc,sdcsSwap_meleeWpnBladeT1HuntingKnife,sdcsSwap_meleeWpnBladeT3Machete,sdcsSwap_meleeWpnClubT0WoodenClub,sdcsSwap_meleeWpnClubT1BaseballBat,sdcsSwap_meleeToolAxeT1IronFireaxe,sdcsSwap_meleeWpnSpearT1IronSpear,sdcsSwap_gunHandgunT3SMG5,sdcsSwap_gunHandgunT0PipePistol,sdcsSwap_gunShotgunT0PipeShotgun,sdcsSwap_gunRifleT0PipeRifle,sdcsSwap_gunMGT0PipeMachineGun,sdcsSwap_gunMGT3M60,sdcsSwap_gunHandgunT1Pistol,sdcsSwap_gunHandgunT3DesertVulture,sdcsSwap_gunMGT1AK47,sdcsSwap_gunMGT2TacticalAR,sdcsSwap_gunRifleT1HuntingRifle,sdcsSwap_gunRifleT3SniperRifle,sdcsSwap_gunBowT1WoodenBow,sdcsSwap_gunBowT1IronCrossbow,sdcsSwap_gunShotgunT2PumpShotgun,sdcsSwap_gunShotgunT3AutoShotgun,sdcsSwap_gunExplosivesT3RocketLauncher,sdcsSwap_meleeWpnBladeT0BoneKnife,sdcsSwap_meleeWpnClubT3SteelClub,sdcsSwap_meleeWpnBatonT0PipeBaton,sdcsSwap_meleeWpnBatonT2StunBaton,sdcsSwap_meleeWpnKnucklesT0LeatherKnuckles,sdcsSwap_meleeWpnKnucklesT1IronKnuckles,sdcsSwap_meleeWpnKnucklesT3SteelKnuckles,sdcsSwap_meleeToolAxeT2SteelAxe,sdcsSwap_meleeToolAxeT3Chainsaw,sdcsSwap_meleeWpnSledgeT0StoneSledgehammer,sdcsSwap_meleeWpnSledgeT1IronSledgehammer,sdcsSwap_meleeWpnSledgeT3SteelSledgehammer,sdcsSwap_meleeWpnSpearT0StoneSpear,sdcsSwap_meleeWpnSpearT3SteelSpear,sdcsSwap_gunHandgunT2Magnum44,sdcsSwap_gunRifleT2LeverActionRifle,sdcsSwap_gunShotgunT1DoubleBarrel,sdcsSwap_gunBowT0PrimitiveBow,sdcsSwap_gunBowT3CompoundBow,sdcsSwap_gunBowT3CompoundCrossbow,bandit,no_voice"/>
 			<property name="SdcsSentry" value="true"/>
 			<property name="SdcsSpawnAmmoCount" value="120"/>
-			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunShotgunT0PipeShotgun,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
+			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
 		</entity_class>
 		<entity_class name="npcSdcsBanditSentryRangedMaleT2" extends="npcSdcsBanditMaleT2">
 			<property name="Faction" value="bandits"/>
@@ -5498,7 +5578,7 @@
 			<property name="Tags" value="entity,male,npc,human,sdcsnpc,sdcsSwap_meleeWpnBladeT1HuntingKnife,sdcsSwap_meleeWpnBladeT3Machete,sdcsSwap_meleeWpnClubT0WoodenClub,sdcsSwap_meleeWpnClubT1BaseballBat,sdcsSwap_meleeToolAxeT1IronFireaxe,sdcsSwap_meleeWpnSpearT1IronSpear,sdcsSwap_gunHandgunT3SMG5,sdcsSwap_gunHandgunT0PipePistol,sdcsSwap_gunShotgunT0PipeShotgun,sdcsSwap_gunRifleT0PipeRifle,sdcsSwap_gunMGT0PipeMachineGun,sdcsSwap_gunMGT3M60,sdcsSwap_gunHandgunT1Pistol,sdcsSwap_gunHandgunT3DesertVulture,sdcsSwap_gunMGT1AK47,sdcsSwap_gunMGT2TacticalAR,sdcsSwap_gunRifleT1HuntingRifle,sdcsSwap_gunRifleT3SniperRifle,sdcsSwap_gunBowT1WoodenBow,sdcsSwap_gunBowT1IronCrossbow,sdcsSwap_gunShotgunT2PumpShotgun,sdcsSwap_gunShotgunT3AutoShotgun,sdcsSwap_gunExplosivesT3RocketLauncher,sdcsSwap_meleeWpnBladeT0BoneKnife,sdcsSwap_meleeWpnClubT3SteelClub,sdcsSwap_meleeWpnBatonT0PipeBaton,sdcsSwap_meleeWpnBatonT2StunBaton,sdcsSwap_meleeWpnKnucklesT0LeatherKnuckles,sdcsSwap_meleeWpnKnucklesT1IronKnuckles,sdcsSwap_meleeWpnKnucklesT3SteelKnuckles,sdcsSwap_meleeToolAxeT2SteelAxe,sdcsSwap_meleeToolAxeT3Chainsaw,sdcsSwap_meleeWpnSledgeT0StoneSledgehammer,sdcsSwap_meleeWpnSledgeT1IronSledgehammer,sdcsSwap_meleeWpnSledgeT3SteelSledgehammer,sdcsSwap_meleeWpnSpearT0StoneSpear,sdcsSwap_meleeWpnSpearT3SteelSpear,sdcsSwap_gunHandgunT2Magnum44,sdcsSwap_gunRifleT2LeverActionRifle,sdcsSwap_gunShotgunT1DoubleBarrel,sdcsSwap_gunBowT0PrimitiveBow,sdcsSwap_gunBowT3CompoundBow,sdcsSwap_gunBowT3CompoundCrossbow,bandit,no_voice"/>
 			<property name="SdcsSentry" value="true"/>
 			<property name="SdcsSpawnAmmoCount" value="120"/>
-			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunShotgunT0PipeShotgun,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
+			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
 		</entity_class>
 		<entity_class name="npcSdcsBanditSentryRangedFemaleT2" extends="npcSdcsBanditFemaleT2">
 			<property name="Faction" value="bandits"/>
@@ -5506,7 +5586,7 @@
 			<property name="Tags" value="entity,female,npc,human,sdcsnpc,sdcsSwap_meleeWpnBladeT1HuntingKnife,sdcsSwap_meleeWpnBladeT3Machete,sdcsSwap_meleeWpnClubT0WoodenClub,sdcsSwap_meleeWpnClubT1BaseballBat,sdcsSwap_meleeToolAxeT1IronFireaxe,sdcsSwap_meleeWpnSpearT1IronSpear,sdcsSwap_gunHandgunT3SMG5,sdcsSwap_gunHandgunT0PipePistol,sdcsSwap_gunShotgunT0PipeShotgun,sdcsSwap_gunRifleT0PipeRifle,sdcsSwap_gunMGT0PipeMachineGun,sdcsSwap_gunMGT3M60,sdcsSwap_gunHandgunT1Pistol,sdcsSwap_gunHandgunT3DesertVulture,sdcsSwap_gunMGT1AK47,sdcsSwap_gunMGT2TacticalAR,sdcsSwap_gunRifleT1HuntingRifle,sdcsSwap_gunRifleT3SniperRifle,sdcsSwap_gunBowT1WoodenBow,sdcsSwap_gunBowT1IronCrossbow,sdcsSwap_gunShotgunT2PumpShotgun,sdcsSwap_gunShotgunT3AutoShotgun,sdcsSwap_gunExplosivesT3RocketLauncher,sdcsSwap_meleeWpnBladeT0BoneKnife,sdcsSwap_meleeWpnClubT3SteelClub,sdcsSwap_meleeWpnBatonT0PipeBaton,sdcsSwap_meleeWpnBatonT2StunBaton,sdcsSwap_meleeWpnKnucklesT0LeatherKnuckles,sdcsSwap_meleeWpnKnucklesT1IronKnuckles,sdcsSwap_meleeWpnKnucklesT3SteelKnuckles,sdcsSwap_meleeToolAxeT2SteelAxe,sdcsSwap_meleeToolAxeT3Chainsaw,sdcsSwap_meleeWpnSledgeT0StoneSledgehammer,sdcsSwap_meleeWpnSledgeT1IronSledgehammer,sdcsSwap_meleeWpnSledgeT3SteelSledgehammer,sdcsSwap_meleeWpnSpearT0StoneSpear,sdcsSwap_meleeWpnSpearT3SteelSpear,sdcsSwap_gunHandgunT2Magnum44,sdcsSwap_gunRifleT2LeverActionRifle,sdcsSwap_gunShotgunT1DoubleBarrel,sdcsSwap_gunBowT0PrimitiveBow,sdcsSwap_gunBowT3CompoundBow,sdcsSwap_gunBowT3CompoundCrossbow,bandit,no_voice"/>
 			<property name="SdcsSentry" value="true"/>
 			<property name="SdcsSpawnAmmoCount" value="120"/>
-			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunShotgunT0PipeShotgun,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
+			<property name="SdcsWeapons" value="gunHandgunT0PipePistol,gunRifleT0PipeRifle,gunMGT0PipeMachineGun,gunHandgunT1Pistol"/>
 		</entity_class>
 		<entity_class name="npcSdcsBanditSentryMaleT3" extends="npcSdcsBanditMaleT3">
 			<property name="Faction" value="bandits"/>
@@ -5514,7 +5594,7 @@
 			<property name="Tags" value="entity,male,npc,human,sdcsnpc,sdcsSwap_meleeWpnBladeT1HuntingKnife,sdcsSwap_meleeWpnBladeT3Machete,sdcsSwap_meleeWpnClubT0WoodenClub,sdcsSwap_meleeWpnClubT1BaseballBat,sdcsSwap_meleeToolAxeT1IronFireaxe,sdcsSwap_meleeWpnSpearT1IronSpear,sdcsSwap_gunHandgunT3SMG5,sdcsSwap_gunHandgunT0PipePistol,sdcsSwap_gunShotgunT0PipeShotgun,sdcsSwap_gunRifleT0PipeRifle,sdcsSwap_gunMGT0PipeMachineGun,sdcsSwap_gunMGT3M60,sdcsSwap_gunHandgunT1Pistol,sdcsSwap_gunHandgunT3DesertVulture,sdcsSwap_gunMGT1AK47,sdcsSwap_gunMGT2TacticalAR,sdcsSwap_gunRifleT1HuntingRifle,sdcsSwap_gunRifleT3SniperRifle,sdcsSwap_gunBowT1WoodenBow,sdcsSwap_gunBowT1IronCrossbow,sdcsSwap_gunShotgunT2PumpShotgun,sdcsSwap_gunShotgunT3AutoShotgun,sdcsSwap_gunExplosivesT3RocketLauncher,sdcsSwap_meleeWpnBladeT0BoneKnife,sdcsSwap_meleeWpnClubT3SteelClub,sdcsSwap_meleeWpnBatonT0PipeBaton,sdcsSwap_meleeWpnBatonT2StunBaton,sdcsSwap_meleeWpnKnucklesT0LeatherKnuckles,sdcsSwap_meleeWpnKnucklesT1IronKnuckles,sdcsSwap_meleeWpnKnucklesT3SteelKnuckles,sdcsSwap_meleeToolAxeT2SteelAxe,sdcsSwap_meleeToolAxeT3Chainsaw,sdcsSwap_meleeWpnSledgeT0StoneSledgehammer,sdcsSwap_meleeWpnSledgeT1IronSledgehammer,sdcsSwap_meleeWpnSledgeT3SteelSledgehammer,sdcsSwap_meleeWpnSpearT0StoneSpear,sdcsSwap_meleeWpnSpearT3SteelSpear,sdcsSwap_gunHandgunT2Magnum44,sdcsSwap_gunRifleT2LeverActionRifle,sdcsSwap_gunShotgunT1DoubleBarrel,sdcsSwap_gunBowT0PrimitiveBow,sdcsSwap_gunBowT3CompoundBow,sdcsSwap_gunBowT3CompoundCrossbow,bandit,no_voice"/>
 			<property name="SdcsSentry" value="true"/>
 			<property name="SdcsSpawnAmmoCount" value="120"/>
-			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunShotgunT1DoubleBarrel,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunShotgunT2PumpShotgun,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunShotgunT3AutoShotgun,gunMGT3M60"/>
+			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunMGT3M60"/>
 		</entity_class>
 		<entity_class name="npcSdcsBanditSentryFemaleT3" extends="npcSdcsBanditFemaleT3">
 			<property name="Faction" value="bandits"/>
@@ -5522,7 +5602,7 @@
 			<property name="Tags" value="entity,female,npc,human,sdcsnpc,sdcsSwap_meleeWpnBladeT1HuntingKnife,sdcsSwap_meleeWpnBladeT3Machete,sdcsSwap_meleeWpnClubT0WoodenClub,sdcsSwap_meleeWpnClubT1BaseballBat,sdcsSwap_meleeToolAxeT1IronFireaxe,sdcsSwap_meleeWpnSpearT1IronSpear,sdcsSwap_gunHandgunT3SMG5,sdcsSwap_gunHandgunT0PipePistol,sdcsSwap_gunShotgunT0PipeShotgun,sdcsSwap_gunRifleT0PipeRifle,sdcsSwap_gunMGT0PipeMachineGun,sdcsSwap_gunMGT3M60,sdcsSwap_gunHandgunT1Pistol,sdcsSwap_gunHandgunT3DesertVulture,sdcsSwap_gunMGT1AK47,sdcsSwap_gunMGT2TacticalAR,sdcsSwap_gunRifleT1HuntingRifle,sdcsSwap_gunRifleT3SniperRifle,sdcsSwap_gunBowT1WoodenBow,sdcsSwap_gunBowT1IronCrossbow,sdcsSwap_gunShotgunT2PumpShotgun,sdcsSwap_gunShotgunT3AutoShotgun,sdcsSwap_gunExplosivesT3RocketLauncher,sdcsSwap_meleeWpnBladeT0BoneKnife,sdcsSwap_meleeWpnClubT3SteelClub,sdcsSwap_meleeWpnBatonT0PipeBaton,sdcsSwap_meleeWpnBatonT2StunBaton,sdcsSwap_meleeWpnKnucklesT0LeatherKnuckles,sdcsSwap_meleeWpnKnucklesT1IronKnuckles,sdcsSwap_meleeWpnKnucklesT3SteelKnuckles,sdcsSwap_meleeToolAxeT2SteelAxe,sdcsSwap_meleeToolAxeT3Chainsaw,sdcsSwap_meleeWpnSledgeT0StoneSledgehammer,sdcsSwap_meleeWpnSledgeT1IronSledgehammer,sdcsSwap_meleeWpnSledgeT3SteelSledgehammer,sdcsSwap_meleeWpnSpearT0StoneSpear,sdcsSwap_meleeWpnSpearT3SteelSpear,sdcsSwap_gunHandgunT2Magnum44,sdcsSwap_gunRifleT2LeverActionRifle,sdcsSwap_gunShotgunT1DoubleBarrel,sdcsSwap_gunBowT0PrimitiveBow,sdcsSwap_gunBowT3CompoundBow,sdcsSwap_gunBowT3CompoundCrossbow,bandit,no_voice"/>
 			<property name="SdcsSentry" value="true"/>
 			<property name="SdcsSpawnAmmoCount" value="120"/>
-			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunShotgunT1DoubleBarrel,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunShotgunT2PumpShotgun,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunShotgunT3AutoShotgun,gunMGT3M60"/>
+			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunMGT3M60"/>
 		</entity_class>
 		<entity_class name="npcSdcsBanditSentryRangedMaleT3" extends="npcSdcsBanditMaleT3">
 			<property name="Faction" value="bandits"/>
@@ -5530,7 +5610,7 @@
 			<property name="Tags" value="entity,male,npc,human,sdcsnpc,sdcsSwap_meleeWpnBladeT1HuntingKnife,sdcsSwap_meleeWpnBladeT3Machete,sdcsSwap_meleeWpnClubT0WoodenClub,sdcsSwap_meleeWpnClubT1BaseballBat,sdcsSwap_meleeToolAxeT1IronFireaxe,sdcsSwap_meleeWpnSpearT1IronSpear,sdcsSwap_gunHandgunT3SMG5,sdcsSwap_gunHandgunT0PipePistol,sdcsSwap_gunShotgunT0PipeShotgun,sdcsSwap_gunRifleT0PipeRifle,sdcsSwap_gunMGT0PipeMachineGun,sdcsSwap_gunMGT3M60,sdcsSwap_gunHandgunT1Pistol,sdcsSwap_gunHandgunT3DesertVulture,sdcsSwap_gunMGT1AK47,sdcsSwap_gunMGT2TacticalAR,sdcsSwap_gunRifleT1HuntingRifle,sdcsSwap_gunRifleT3SniperRifle,sdcsSwap_gunBowT1WoodenBow,sdcsSwap_gunBowT1IronCrossbow,sdcsSwap_gunShotgunT2PumpShotgun,sdcsSwap_gunShotgunT3AutoShotgun,sdcsSwap_gunExplosivesT3RocketLauncher,sdcsSwap_meleeWpnBladeT0BoneKnife,sdcsSwap_meleeWpnClubT3SteelClub,sdcsSwap_meleeWpnBatonT0PipeBaton,sdcsSwap_meleeWpnBatonT2StunBaton,sdcsSwap_meleeWpnKnucklesT0LeatherKnuckles,sdcsSwap_meleeWpnKnucklesT1IronKnuckles,sdcsSwap_meleeWpnKnucklesT3SteelKnuckles,sdcsSwap_meleeToolAxeT2SteelAxe,sdcsSwap_meleeToolAxeT3Chainsaw,sdcsSwap_meleeWpnSledgeT0StoneSledgehammer,sdcsSwap_meleeWpnSledgeT1IronSledgehammer,sdcsSwap_meleeWpnSledgeT3SteelSledgehammer,sdcsSwap_meleeWpnSpearT0StoneSpear,sdcsSwap_meleeWpnSpearT3SteelSpear,sdcsSwap_gunHandgunT2Magnum44,sdcsSwap_gunRifleT2LeverActionRifle,sdcsSwap_gunShotgunT1DoubleBarrel,sdcsSwap_gunBowT0PrimitiveBow,sdcsSwap_gunBowT3CompoundBow,sdcsSwap_gunBowT3CompoundCrossbow,bandit,no_voice"/>
 			<property name="SdcsSentry" value="true"/>
 			<property name="SdcsSpawnAmmoCount" value="120"/>
-			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunShotgunT1DoubleBarrel,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunShotgunT2PumpShotgun,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunShotgunT3AutoShotgun,gunMGT3M60"/>
+			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunMGT3M60"/>
 		</entity_class>
 		<entity_class name="npcSdcsBanditSentryRangedFemaleT3" extends="npcSdcsBanditFemaleT3">
 			<property name="Faction" value="bandits"/>
@@ -5538,7 +5618,7 @@
 			<property name="Tags" value="entity,female,npc,human,sdcsnpc,sdcsSwap_meleeWpnBladeT1HuntingKnife,sdcsSwap_meleeWpnBladeT3Machete,sdcsSwap_meleeWpnClubT0WoodenClub,sdcsSwap_meleeWpnClubT1BaseballBat,sdcsSwap_meleeToolAxeT1IronFireaxe,sdcsSwap_meleeWpnSpearT1IronSpear,sdcsSwap_gunHandgunT3SMG5,sdcsSwap_gunHandgunT0PipePistol,sdcsSwap_gunShotgunT0PipeShotgun,sdcsSwap_gunRifleT0PipeRifle,sdcsSwap_gunMGT0PipeMachineGun,sdcsSwap_gunMGT3M60,sdcsSwap_gunHandgunT1Pistol,sdcsSwap_gunHandgunT3DesertVulture,sdcsSwap_gunMGT1AK47,sdcsSwap_gunMGT2TacticalAR,sdcsSwap_gunRifleT1HuntingRifle,sdcsSwap_gunRifleT3SniperRifle,sdcsSwap_gunBowT1WoodenBow,sdcsSwap_gunBowT1IronCrossbow,sdcsSwap_gunShotgunT2PumpShotgun,sdcsSwap_gunShotgunT3AutoShotgun,sdcsSwap_gunExplosivesT3RocketLauncher,sdcsSwap_meleeWpnBladeT0BoneKnife,sdcsSwap_meleeWpnClubT3SteelClub,sdcsSwap_meleeWpnBatonT0PipeBaton,sdcsSwap_meleeWpnBatonT2StunBaton,sdcsSwap_meleeWpnKnucklesT0LeatherKnuckles,sdcsSwap_meleeWpnKnucklesT1IronKnuckles,sdcsSwap_meleeWpnKnucklesT3SteelKnuckles,sdcsSwap_meleeToolAxeT2SteelAxe,sdcsSwap_meleeToolAxeT3Chainsaw,sdcsSwap_meleeWpnSledgeT0StoneSledgehammer,sdcsSwap_meleeWpnSledgeT1IronSledgehammer,sdcsSwap_meleeWpnSledgeT3SteelSledgehammer,sdcsSwap_meleeWpnSpearT0StoneSpear,sdcsSwap_meleeWpnSpearT3SteelSpear,sdcsSwap_gunHandgunT2Magnum44,sdcsSwap_gunRifleT2LeverActionRifle,sdcsSwap_gunShotgunT1DoubleBarrel,sdcsSwap_gunBowT0PrimitiveBow,sdcsSwap_gunBowT3CompoundBow,sdcsSwap_gunBowT3CompoundCrossbow,bandit,no_voice"/>
 			<property name="SdcsSentry" value="true"/>
 			<property name="SdcsSpawnAmmoCount" value="120"/>
-			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunShotgunT1DoubleBarrel,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunShotgunT2PumpShotgun,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunShotgunT3AutoShotgun,gunMGT3M60"/>
+			<property name="SdcsWeapons" value="gunMGT1AK47,gunRifleT1HuntingRifle,gunHandgunT2Magnum44,gunRifleT2LeverActionRifle,gunMGT2TacticalAR,gunHandgunT3SMG5,gunHandgunT3DesertVulture,gunRifleT3SniperRifle,gunMGT3M60"/>
 		</entity_class>
 
 		<!-- [SDCS-SENTRY] The friendly sentries: survivors that hold a post until hired. A POI
@@ -5627,6 +5707,10 @@
 			     attack rate allows). -->
 			<property name="AttackTimeoutDay" value="0.05"/>
 			<property name="AttackTimeoutNight" value="0.05"/>
+			<!-- [SDCS-ARMOR] her armour tier for Settings.xml Armor (the quality of rolled
+			     pieces, or the flat protection when she cannot dress); a pack author
+			     overrides it per class. -->
+			<property name="SdcsArmorTier" value="1"/>
 		</entity_class>
 
 		<entity_class name="npcHumanoidPlayerCtrlFemale" extends="npcSdcsBaseFemale">
@@ -5640,6 +5724,8 @@
 			     the male base; see the comment on npcHumanoidPlayerCtrl above. -->
 			<property name="AttackTimeoutDay" value="0.05"/>
 			<property name="AttackTimeoutNight" value="0.05"/>
+			<!-- Same armour tier as the male base; a pack author overrides it per class. -->
+			<property name="SdcsArmorTier" value="1"/>
 		</entity_class>
 
 		<!-- The five test classes are rebased onto the SDCS character

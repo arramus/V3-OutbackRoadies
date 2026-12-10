@@ -2,6 +2,166 @@
 
 Release notes, newest first. How to install and use the mod is in `ReadMeFirst.md`, next to this file.
 
+## What's New in 3.5.00
+
+3.5.00 is the first public release since 3.4.08: everything below is new since then.
+
+### Requires 7 Days to Die 3.5 and SCore 3.5.8.1508 or later
+- This version is built and tested on game 3.5 with SCore 3.5.8.1508. On a server, the server and every player need SCore 3.5.8.1508 or
+  later: its NPC sync carries the survivor's name, so a player on an older SCore cannot see the server's survivors correctly. Players still on game 3.4 stay on
+  NPC Core 3.4.08.
+- SCore now ships several fixes this mod used to carry itself, so ours are gone: the trader-area check, the oversized root hit box and the
+  duplicate spawn on a multiplayer client (their Settings.xml keys `<TraderAreaScanOff>` and `<HitBoxFix>` are gone), a dismissed survivor's talk
+  menu showing the hire options straight away, the picked-up survivor item saving its numbers the same on every language setting, and the
+  trader's pack window showing its title in your language. A bandit's loot bag and hires' needs also come from SCore now.
+
+### New features
+
+**Driving and flying**
+- **A hired survivor can drive.** Give her the **Driver** role (the last socket on her Roles page) and flip the wheel's switch to **NPC drives**:
+  she takes the wheel of the vehicle you enter and the **Drive to...** list opens with your saved map waypoints (Quick Waypoint first). She
+  plans her own route, starts the engine, and parks with the brake on. Flip back to **I drive** and she leaves you the seat.
+- **She flies the gyrocopter.** She picks a clear take-off run (paved roads first), climbs straight until she is clear of what stands ahead
+  before she turns, flies over trees and buildings in her way, and lands on a clear strip near the waypoint, a road when there is one. If no
+  strip fits near the waypoint she searches farther out instead of landing in the street. She parks ready for the next take-off.
+- **Gyro landings with a dive and a flare.** She lines up high on the strip's centre line, dives steeply, and flares on a predicted curve to a
+  soft touchdown about 10 m into the strip. She captures the centre line on the join in one pass instead
+  of swinging wide past it, strips she can fly straight into score better, and a glide floor holds her level over a tall tree on the final.
+  Over a tree on the way in she climbs with full power and the take-off climb limits, then carries on to the strip.
+- **A gyro landing on a road touches down on the road's middle.** After she picks a road strip, its line moves sideways to the middle of the
+  paved road under it, so she no longer lands near the kerb beside lamp posts and signs. A moved line still has to pass every check the
+  strip did, or she keeps the first line. Settings.xml `<Drive><FlightRoadStripSnapMiddle>` (on) and `<FlightRoadStripSnapMaxMetres>` (12).
+- **Take-offs head for the destination** when a run that way is as safe as the one off her nose, instead of flying away along her nose.
+  The climb after the roll is checked along the path she actually flies: a climb that has to bend round something is checked along the
+  turn she makes, and once she is airborne a tree on her own track turns her away early, from 10 m up. The log names what blocked the
+  straight climb.
+- **When a take-off is refused she sorts it out herself:** she gets out and turns the gyro by hand (you stay seated), or pushes it up to 10 m
+  to a spot with a clear run, then tries again. She says who moves the gyro. Small things on the ground such as road decals no longer block
+  a run, and grass no longer stops the turn.
+- **Obstacles.** Parked cars and model blocks such as street lamps on or beside a road are obstacles over their whole footprint and their
+  real height, for take-offs and landings, and the roll-out past a touchdown needs 30 m clear. On the ground she drives round what a careless
+  driver would hit: raised rubble piles she would high-centre on, and parked vehicles on a gyro strip.
+- **Fuel and service.** She refuels and repairs her own vehicle from the gas cans and repair kits in her bag: on the "Refuel / repair" order,
+  before a trip on a low tank, and after parking when it is low or damaged. She takes missing gas cans and repair kits from the party riding
+  with her, says when her vehicle needs fuel or repair and she has no cans, refuses a take-off below 15% fuel, and an empty tank refuses a
+  trip out loud.
+- **Other aircraft fly by their own vehicle settings.** A vehicle whose up force sits on the jump key flies vertically, like a balloon: it
+  climbs, cruises, holds over the waypoint or the nearest clear pad, descends and parks. A spot with something overhead passes the search to open ground farther out, and a lift-off that cannot climb (a roof
+  over it) is refused out loud after 5 s (`<FlightVerticalLiftoffStallSeconds>`). One with a rotor spun by airspeed needs a runway,
+  like the gyro. An `<Aircraft>` section in Settings.xml overrides the flight keys for a whole style or one vehicle. Helicopters stay off
+  until they can be tested (`<FlightHelicopterClassEnabled>`). Flight settings load as written (only crash guards remain).
+- **A Driver stays with her vehicle**, drives on to the waypoint if you get out, and waits at the wheel; the ground round her stays loaded.
+  A pilot who arrives without you greets you when she gets there.
+- **The Drive to list opens again when you arrive as a passenger**, for the next stop, on a dedicated server too. Your other hires leave the
+  last free seat for the Driver.
+- **Multiplayer:** other players see her at the controls with the propeller turning, and you can change the destination or swap seats in
+  flight.
+- **Motorcycles and minibikes:** she drives one while you ride with her.
+- **Voice:** "be the driver", "you drive", "I'll drive", "drive to <waypoint>", "come get me".
+- Vehicle driving code by ncrs.
+
+**Survivors in a fight**
+- **Footwork.** In melee she steps back after her swing and steps in to hit again, backs off facing her enemy, and rolls out when two enemies
+  close on her, then stands her ground and meets the first one to reach her.
+- **She fights whoever is hitting her**, and keeps swinging at her target through other hits.
+- **She heals when there is a gap.** No bandage with an enemy in melee reach and no room to roll; she fights first. The heal roll plays forwards.
+- **Revived, she hides and heals first.** After a revive she goes to the nearest spot out of her enemies' sight, crouches and heals, and fights
+  again once she is back to half health (`<Downed><ReviveRejoinHealth>`) or her 60 s grace ends. An enemy that reaches her gets fought off.
+- **Hired survivors wear armour that matches their tier**; the light-armour perk adds to it.
+- **Survivors follow the server's AI block damage setting.** Game 3.5 scales an NPC's weapon damage to blocks by the AI block damage setting,
+  but never down to nothing. NPC Core now makes 0% mean 0 for survivors and bandits too, as it already does for zombies: at 0% their
+  weapon hits do not damage blocks (those hits then also show no impact effect). Above 0% nothing changes.
+
+**Bandits**
+- **Bandit types.** Each bandit is a Raider, Marksman, Brute, Scout or Breacher by his weapon, with a tier, and fights like one (marksmen see
+  further and pop out of cover briefly; brutes run in).
+- **They take turns:** a few attack each player at once (more at higher game stage), shots from cover included; the rest flank round to a spot
+  that can hit you.
+- **Fairer shooting:** a short aim delay before a bandit's first shot, misses that go high or wide, less damage at lower tiers.
+- **Big hits stagger them:** a heavy hit knocks a bandit to one knee or flat, a shotgun blast counts as one hit, a leg hit can cripple him.
+- **They heal only with the medical items they carry.**
+- **They give your death bag room:** bandits near where you died walk off and hold a 2 minute truce while you recover it.
+- **They break out of POI hides:** a bandit spawned in a POI sleeper hide breaks out through weak walls and doors, like zombies. Modders:
+  `UAI-MODDING.md` section 8.
+
+**Hires**
+- **The character sheet** (E > **Character...**) shows health, stamina, food and water, and Trust and Affinity as a word with the number,
+  for example "neutral (+12)", beside her equipment.
+- **Hired survivors get hungry and thirsty.** NPC Core switches on SCore's needs (no extra modlet): a hire's food and water drain over the day, and
+  she eats and drinks to refill them. Turn needs off, or tune the drain, in `0-XNPCCore/Config/blocks.xml` (the `NPCNeeds` lines).
+  - **Where her food comes from:** her own bag first, then her backpack (put food and water there: they are not gifts), looting (she keeps
+    food and drinks in her bag, up to `<Loot><BagMaxFood>` / `<BagMaxDrinks>`, 10 each), and your base storage (a hire in your base tops up her
+    food and drinks once either stock is under half, like the ammo restock). Settings.xml `<Needs>`. Gifts that move affinity are meds, ammo
+    for a gun she carries and the hire currency.
+  - **She notices what you put in her backpack.** When her leader closes her backpack after putting items in or taking items out, she says
+    one line (thanks, or that she hopes she will not need it), at most once every 20 s. It works from a client on a dedicated server too.
+    Settings.xml `<Needs><InventoryAckEnabled>` (on) and `<InventoryAckCooldownSeconds>` (20).
+  - **Warnings:** a spoken line and a tooltip when she gets hungry or thirsty with nothing to eat, when she has gone without, and the day before she
+    leaves. She stays quiet while her own bag can feed her.
+  - **She quits over neglect:** after `<Neglect><QuitAfterUnmetDays>` (2) days of unmet needs she leaves (modconfig). An unpaid salary works the same
+    way: either quit costs trust (`<Relationship><NeglectQuitTrust>`, -20) and leaves a scar on her relationship with you, and she refuses to be
+    hired by you again for `<Needs><RehireBlockDays>` (3) days. Another player can hire her; your own dismissal never blocks a re-hire.
+  - **The same leader keeps the contract:** re-hire a survivor you dismissed and her contract resumes at its week, with her trust, affinity and
+    scar as they were. A different leader starts fresh.
+- **The building clear uses the POI's key racks, buttons and levers.** Before she reaches for her axe at a locked door, she uses a key rack, push
+  button, lever or valve that opens it, like a player would; using one never wakes sleepers. Settings.xml `<PoiClear><Triggers>`: `needed`
+  (default: only the ones that open her way), `all` (the clear is not done until she has used every one she can reach) or `off`. A door she opens
+  herself also sets off what that door is wired to, once per clear.
+- **She picks locks.** Survivors keep lockpicks in their bag (from loot and gifts, up to `<Loot><BagMaxLockPicks>`, 5). In a building clear she
+  picks locked safes and chests in the rooms she loots, with the game's own pick time and break chance (a broken pick is used up), and breaks open
+  a picture hiding a wall safe when she can pick the safe behind it. No lockpick: locked containers stay shut. `<PoiClear><PickLocks>`.
+- **The building clear tells you how it ended:** a tooltip and her spoken line when the building is clear, the run took too long, you went too far
+  away, or a reload lost the order.
+- **A dead hire's backpack shows on your map and compass.**
+- **A craft queue:** a second order waits in her list (up to `<Crafting><QueueMax>` 5).
+
+**Modders**
+- **Armour packs can keep a piece off survivors.** New armour item property `<property name="SdcsArmorExclude" value="true"/>`, set in
+  the pack's own `items.xml`: survivors never spawn wearing that piece, the same as naming it in Settings.xml `<SdcsArmorExcludeItems>` (a
+  set left with no other piece for that slot drops out). Unlike the Settings.xml lists, a pack can ship it. With `<VerboseLogging>` on, the
+  game start log names each piece it keeps out.
+
+**Troubleshooting**
+- **Other mods that change the same game code are named in the log.** When a world loads, the log gets one `[SDCS-PATCHSHARE]` line counting the game
+  methods NPC Core changes and how many other mods change too, then one line per method another mod also changes, naming that mod. `CAN SKIP` and
+  `REWRITES` mark the ones that can stop ours from running (SCore's are only counted). The console command `sdcspatches` lists them all, SCore
+  included; on a dedicated server it lists the server's mods. Send that log with any report of hires misbehaving alongside other mods.
+- **Quieter verbose logs:** Settings.xml `<VerboseMuteTags>` (a comma list; a trailing `*` matches a prefix) mutes chosen log tags while
+  `VerboseLogging` is on, so a busy dedicated server console stays usable. It ships empty.
+
+### Fixed
+A picked-up survivor can be placed again: on game 3.5 the item's placement preview pointed at a model the game no longer has, so holding it
+threw an error and nothing could be placed (the preview is now the placement mannequin). A picked-up survivor keeps everything in her own
+bag (her starting weapon, meds, ammo, coins, lockpicks) and her gun stays loaded: she used to come back with only her class's starting
+stock and its default weapon in place of the one she spawned with, on a dedicated server too. One placed by a client on a dedicated server
+while on Stay or Guard holds the spot she is placed on. A rescued captive follows you again (our AI file no longer wipes other mods' AI
+packages). A bandit who backs into a wall fights again instead of freezing. Hires stuck below a railing stair in a POI hop to the top of the
+stair, so they follow you upstairs again. One bandage now counts for both bleeding and health. "Read all" shows for two or more copies of a
+magazine. A trader's high-tier stock carries the miner's helmet again (game 3.5 renamed the item). A custom-look survivor with no skin
+variant set gets the first variant instead of none. NPC Core no longer redefines SCore's `spherePickUpNPC`. An add-on character whose gun is
+listed only in `BagItems` now spawns with its ammo (`SdcsSpawnAmmoCount`, unless her `HarvestItems` carry it), so a modder's rifle bandit no
+longer spawns dry and switches to his club. An add-on humanoid character on a heavily rigged model no longer kneels or reaches twice with a
+flicker when she loots.
+
+### Outstanding issues
+- **The gyro can still clip a tall tower or tree on a sharp turn in cruise** (the take-off climb and the approach are checked).
+- **Gyro take-offs can still be refused** in a tight spot (she turns or pushes the gyro first, and the log names what blocked the run).
+- **On a paved road, only parked vehicles and 3D models taller than 0.5 m** (car wrecks, signs, lamp posts) count as obstacles for a
+  gyro take-off or landing; lower blocks on the road (rubble, decor, curbs) are rolled over. Beside the road, anything 3 m or taller still
+  counts (trees, buildings, walls). A tree growing on the road surface itself is not seen yet (`<Drive><FlightRoadTrusted>`,
+  `<FlightRoadTrustModelBelowMetres>`, `<FlightRoadSideClutterMetres>`).
+- **Vertical aircraft** (a modded balloon, for example) have been tested in single player only; the dedicated server test is still to
+  come. Helicopters are not supported yet.
+- **At 0% AI block damage, a survivor clearing a POI** swings at a locked door, trap or sealed crate for up to 60 s without effect, then moves
+  on without saying why.
+- **Her spoken acknowledgements when she eats or drinks are untested** (hunger and thirst themselves work: she eats and drinks from her bag
+  and backpack).
+- **Not yet tested in the field:** the 0% AI block damage rule; a survivor's fall damage; the rocket launcher reload top-up; a hire driving a
+  vehicle through a trader's gate; respawn, and hunger and thirst, on game 3.5; bandits breaking out of POI hides (needs POI testers); the building clear's triggers and lock
+  picking; the bag truce; bandits' cover fire waiting its turn; the revive hide; the hand turn with players aboard and the push to a new spot;
+  on a dedicated server, the pilot and propeller seen from far away and a far-off pilot coming to get you; her steering round vehicles and
+  people. Please report how they go.
+
 ## What's New in 3.4.08
 
 ### Fixed

@@ -65,13 +65,15 @@
         </window_group>
     </append>
 
-    <!-- Her equipment window (XUiC_NpcEquipWindow): her loadout (left) and the
-         choices from her pack for the picked row (right), craft-window look.
+    <!-- Her equipment window, her character sheet (XUiC_NpcEquipWindow): her loadout
+         and vitals (left), the choices from her pack for the picked row (centre) and her
+         progress (right), craft-window look.
          Opened modal, so Escape closes it. -->
     <append xpath="/xui">
         <window_group name="NpcEquipGroup" controller="XUiC_NpcEquipWindow, 1-XNPCVoiceControl" always_update="true" close_compass_on_open="true">
             <window name="windowNpcEquipLoadout"/>
             <window name="windowNpcEquipChoices"/>
+            <window name="windowNpcEquipProgress"/>
         </window_group>
     </append>
 

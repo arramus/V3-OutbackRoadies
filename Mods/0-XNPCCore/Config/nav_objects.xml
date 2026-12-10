@@ -47,6 +47,35 @@
 				<property name="has_pulse" value="false"/>
 			</compass_settings>
 		</nav_object_class>
+		<!-- A dead hire's dropped backpack. It marks the bag on every player's
+		     map and compass until the bag is gone, plus the game's own on-screen
+		     backpack icon within 100 m. -->
+		<nav_object_class name="sdcs_hire_bag">
+			<map_settings>
+				<property name="sprite_name" value="ui_game_symbol_backpack"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="0,255,255,255"/>
+				<property name="has_pulse" value="false"/>
+				<property name="use_rotation" value="false"/>
+			</map_settings>
+			<compass_settings>
+				<property name="sprite_name" value="ui_game_symbol_backpack"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="-1"/>
+				<property name="color" value="0,255,255,255"/>
+				<property name="has_pulse" value="false"/>
+			</compass_settings>
+			<onscreen_settings>
+				<property name="sprite_name" value="ui_game_symbol_backpack"/>
+				<property name="min_distance" value="0"/>
+				<property name="max_distance" value="100"/>
+				<property name="color" value="0,255,255,255"/>
+				<property name="has_pulse" value="true"/>
+				<property name="text_type" value="Distance"/>
+				<property name="offset" value="0,0.4,0"/>
+			</onscreen_settings>
+		</nav_object_class>
 		<!-- The target mark ([VC-MARK]): a red skull above the enemy the player
 		     marked with the mark key, on screen and on the compass, until the
 		     mark ends. The voice mod registers it on the local player only, at

@@ -557,6 +557,19 @@ If the entire transcript contains no extractable facts, write only: NONE</Extrac
     </Billing>
 
     <!-- ================================================================ -->
+    <!-- Neglect: a hire whose SCore needs go unmet warns her leader      -->
+    <!-- (a spoken line plus his tooltip) as they get worse.              -->
+    <!-- QuitAfterUnmetDays: in game days she may stay without food or    -->
+    <!-- water before she quits; the day before that is her last warning.  -->
+    <!-- Clamped to 1 to 30 (the code keeps its own floor of 1).          -->
+    <!-- Needs switched off in 0-XNPCCore/Config/blocks.xml means no      -->
+    <!-- warnings and no quit.                                            -->
+    <!-- ================================================================ -->
+    <Neglect>
+        <QuitAfterUnmetDays>2</QuitAfterUnmetDays>
+    </Neglect>
+
+    <!-- ================================================================ -->
     <!-- Relationship: trust and affinity, the price, the event signals   -->
     <!-- and gifts. Fully inert when Enabled is false or the class carries -->
     <!-- OptOutTag.                                                        -->
@@ -588,6 +601,8 @@ If the entire transcript contains no extractable facts, write only: NONE</Extrac
         <RevivedAffinity>3</RevivedAffinity>
         <!-- Global trust when one of your hires dies. -->
         <HireDiedGlobalTrust>-5</HireDiedGlobalTrust>
+        <!-- Trust hit on her modifier when she quits over neglect (unpaid pay or unmet needs). -->
+        <NeglectQuitTrust>-20</NeglectQuitTrust>
         <!-- Trust when you kill an enemy that was targeting her. -->
         <AttackerKilledTrust>1</AttackerKilledTrust>
         <!-- Affinity for a blood moon survived together. -->

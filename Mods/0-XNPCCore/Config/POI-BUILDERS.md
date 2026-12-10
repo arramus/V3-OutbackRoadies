@@ -1,11 +1,11 @@
-# Bandits in your POIs: a guide for POI builders (NPCCore 3.4.08)
+# Bandits in your POIs: a guide for POI builders (NPCCore 3.5.00)
 
 NPCCore's bandits are hostile survivors built on the game's own character system: they fight with real weapons, use cover,
 throw explosives, and sleep in your POIs like zombies do. This guide covers what you need to place them and test them.
 
 ## What to install
 
-- `0-SCore` 3.4.25.925 or newer and `0-XNPCCore` 3.4.08 (the Core zip): required.
+- `0-SCore` 3.5.8.1508 or newer and `0-XNPCCore` 3.5.00 (the Core zip): required.
 - The voice add-on (`1-XNPCVoiceControl-Voice` or `-Complete`): optional. Without it bandits work the same, they only stay
   silent (their one spoken line needs text to speech).
 - Generate a NEW random world after installing your POI pack: an existing world never gains new POIs.
@@ -91,7 +91,7 @@ awake, on the block when its chunk loads, facing the way the block faces. The ti
 | `SpawnCubeBanditT2Stay` / `SpawnCubeBanditT2Guard` | tier 2 |
 | `SpawnCubeBanditT3Stay` / `SpawnCubeBanditT3Guard` | tier 3 |
 
-**Weapons.** Every sentry rolls from her tier's guns and spawns with 120 rounds, loaded and ready; the tier 1 bandit melee sentry
+**Weapons.** Every sentry rolls from her tier's guns (no shotguns: a shotgun cannot reach from a post) and spawns with 120 rounds, loaded and ready; the tier 1 bandit melee sentry
 (`npcSdcsBanditSentryMelee`) is the one melee sentry.
 
 Both kinds keep their spot in a fight, never leaving her spot's level and never jumping down:

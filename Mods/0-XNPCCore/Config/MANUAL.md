@@ -331,10 +331,9 @@ Press the radial key (default **Semicolon**) to open the order wheel; it stays o
 **Targeting.** The wheel commands the companion you are looking at, otherwise the last one you gave an order to, otherwise the nearest. Their name sits in the middle of the ring and the mouse wheel cycles through your hires.
 
 **Three menus, one home per command.** The wheel is for **tactics** (how the squad moves and fights). **Press E** on a hire is the
-**top menu**: talk, hire or dismiss (asks you to confirm first), **Follow me**, **Come here**, **Equipment...** (the equipment window, below), **Craft...**, and two links: **Order
-wheel** opens this wheel on the squad's first page with them shown, and **Jobs and orders** opens it locked on them, on a page that lists
-their hold-E ring's job and order entries: **Jobs**, **Orders**, **Roles**, **Emotes**, **Read** and **Your progress** (the same entries, for
-players who never hold E; their gear entries stay on the ring). **Hold E** is their **work and gear**.
+**top menu**: talk, hire or dismiss (asks you to confirm first), **Follow me**, **Character...** (their character sheet and equipment window, below), **Open
+backpack**, **Craft...**, **Pay / Gift...**, and **Radial menu**, which opens this wheel on the squad's first page with them shown. **Hold E**
+is their **work and gear**: **Jobs**, **Orders**, **Roles**, **Emotes**, **Read**, **Your progress** and their gear entries.
 
 **From the E ring.** Hold **E** on one of your hires and the ring shows their own menu after Talk: **Jobs**, **Orders**, **Roles**, **Equipment**,
 **Emotes**, **Read**, **Progress**, **Inventory** and **Pick me up** (Jobs, Roles and Read only on a survivor who can do that work). Pick an
@@ -353,7 +352,6 @@ pick it. Only their leader sees these entries. (The game's own **remove** entry 
 | **0 (root)** | `Follow`, `Stay`, `Come here` commit directly; `Equipment` opens the equipment window for the aimed hire (Guard is the voice order and the Orders page's `Guard and return`); `Orders`, `Stance`, `Position`, `Formation`, `Jobs` open a drill-down page. Jobs, Roles, Emotes and their gear are one survivor's menus: they open from their hold-E ring (above), not from this wheel |
 | **Orders** | `Crouch` (the 0/1 toggle - Crouch / Resume resolved from their state, exactly as before), `Stand up` (the voice `stand up`, SetCrouch arg 2), `Scout` (the voice wander order), `Guard and return` (patrol the spot: walk out within `<Guard><PatrolMetres>` (6 m), look around, come back, face your way, repeat; fight freely, then back to the spot), `Record patrol` / `Run patrol` / `Cancel patrol` (the patrol trio - one survivor's route; a Shift+click goes to the target, not the squad), `Clear building` (the voice "clear this building" for the hire you aim at, with the same answers and refusals - see *Hired survivors: clearing the building*; target only) |
 | **Roles** (from their ring) | One survivor's roles, each a toggle that reads **Stop ...** while they have it (target only, never the squad): `Medic` (the designated medic role), `Cook` (the campfire), `Blacksmith` (the forge), `Chemist` (the chemistry station), `Crafter` (the workbench and cement mixer). A survivor uses a workstation only with its role - see *Hired survivors: crafting* |
-| **Their ring** (Press E > Jobs and orders) | Their hold-E ring's job and order entries for you (Jobs, Orders, Roles, Emotes, Read, Your progress - those they have), in the ring's order; a pick does what the ring entry does |
 | **Jobs** (from their ring) | `Follow + loot` (starts **follow and loot**, exactly the voice "loot" command - see *Hired survivors: follow and loot* below), `Loot here`, the `Harvest` and `Mine` drill-downs (the wood / plants / crops / butcher orders and the mine / clay orders), the two base-keeper duties `Base Repair` (most damaged block first, the wheel arg `baserepair`) and `Combat Repair` (a block damaged in the last few seconds first, the wheel arg `combatrepair`), and `Remember base` |
 | **Stance** | `Aggressive` (1), `Hunting` (4), `Defensive` (0), `Hold fire` (2), `Disengage` (3) - the SetEngage args verbatim |
 | **Position** | `Close` (1 m), `Normal` (2.5 m), `Far` (5 m) - the real metres are drawn in the icon slot - `Point` (the voice "take point": the companion leads 2 m ahead of you), `Go there` (aimed at an enemy: the quiet-kill order, see *Hired survivors: stealth kills*), `Jump down`, `Get in` / `Get out` (your vehicle). **Look first, then open the wheel:** `Go there` goes to the spot under your crosshair *when the wheel opened*, not where you aim when you pick it. |
@@ -817,11 +815,13 @@ The scan, reach and range numbers are on the hired loot action in `Config/utilit
 
 **Where they show when not following:** a hire who is loaded but standing on her own - a job, Stay or Guard - shows as a pale blue arrow
 with her name at her position on your map and compass (map and compass only, no in-world part). After a restart it comes back where you
-left her from the saved roster. A dismissed one and a dead one never show it.
+left her from the saved roster. A dismissed one never shows it. A hire who dies drops her pack (when it
+holds anything): a cyan backpack icon marks it on every player's map and compass until the bag is gone.
 
 ## Hired survivors: the equipment window
 
-**E > Equipment...** (or hold E > **Equipment**) opens one window for a hire's gear. On the left their loadout: **Head**, **Chest**, **Hands**,
+**E > Character...** (or hold E > **Equipment**) opens one window for a hire's gear, with their health, stamina, food and water bars and
+their Trust and Affinity as a word with the number (for example "neutral (+12)"). On the left their loadout: **Head**, **Chest**, **Hands**,
 **Feet** (the icon and name of the armour piece they wear; the piece they came with reads "(own piece)"), **Weapon** (the one in their hand, or the one they put away to
 talk; "Bare hands" when none) and **Ammo** (the type loaded; not shown for a melee weapon). Pick a row and its choices show on the right,
 all from **their own pack**: armour that fits that slot (a piece that would protect them but has no model to show, or does not fit them, is
@@ -834,7 +834,7 @@ replaced the old Weapons, Ammo and Wardrobe pages; voice and the order wheel sti
 
 ## Hired survivors: ammo
 
-- **Choosing their ammo:** **E > Equipment...**, then the **Ammo** row, lists each ammo type of their gun they carry, with how many; the one loaded is marked.
+- **Choosing their ammo:** **E > Character...**, then the **Ammo** row, lists each ammo type of their gun they carry, with how many; the one loaded is marked.
   Pick one and they load it at once: the rounds in their gun go back to their pack first. While they talk to you their gun is put
   away: it takes the new type then, and they load it when they draw it. Or say it: **"use armor
   piercing"**, **"use hollow points"**, **"use slugs"**, **"use breaching slugs"**, **"use standard ammo"**, **"use flaming
@@ -842,6 +842,46 @@ replaced the old Weapons, Ammo and Wardrobe pages; voice and the order wheel sti
   gun, or their gun takes no such ammo.
 - **When it runs out:** they switch to any other type they have for that gun and stay on it until you choose again.
 - **At your base:** inside your land claim they top their ammo up from the base's containers (`<Ammo>` in the settings table).
+
+## Hired survivors: driving and flying
+
+Give a hire the **Driver** role (hold E > Roles, the last socket). The order wheel's switch picks who drives: **NPC drives** or **I drive**.
+
+- **Driving:** with NPC drives on, she takes the wheel of the vehicle you enter (you ride) and the **Drive to...** list opens with your saved
+  map waypoints, Quick Waypoint first. She plans her route, starts the engine, steers round rubble piles, parked vehicles and people, and parks
+  with the brake on. The list opens again when you arrive, for the next stop. Flip to I drive and she leaves you the seat. Your other hires
+  leave the last free seat for the Driver.
+- **Staying with the vehicle:** if you get out she drives on to the waypoint and waits at the wheel; the ground round her stays loaded.
+- **Come get me:** say it (voice add-on) or pick it on the wheel: she brings her vehicle to you.
+- **The gyrocopter:** she picks a take-off run (paved roads first), climbs straight until she is clear of what stands ahead, flies over
+  trees and buildings, and lands on a clear strip near the waypoint (a road when there is one), lined up on its centre line. With no
+  strip near the waypoint she searches farther out. When no take-off run is clear she gets out and turns the gyro by hand, or pushes it up
+  to 10 m to a better spot (you stay seated), then tries again. A road strip is trusted as clear except for vehicles.
+- **Fuel and repairs:** she refuels and repairs her vehicle from the gas cans and repair kits in her bag: on the "Refuel / repair" order,
+  before a trip on a low tank, and after parking when it is low or damaged.
+- **Voice:** "be the driver", "you drive", "I'll drive", "drive to <waypoint>", "come get me".
+- **Settings:** Settings.xml `<Drive>` (driving and the gyro's take-off, flight and landing numbers).
+
+## Hired survivors: food, water and neglect
+
+Needs need SCore 3.4.35 or later. NPC Core switches SCore's needs on in `0-XNPCCore/Config/blocks.xml` (the six `NPCNeeds` lines: `Enabled`, the food and
+water drain per day, the hungry / thirsty thresholds, the recovery while unhired). Set `Enabled` to false to turn needs off: then there is no hunger, no
+warning and no neglect quit. F1 `npcneeds` lists your hires' food and water; `npcneeds <id> food <0-100>` sets one (for a test).
+
+- **Eating:** a hired survivor eats or drinks one item from her own bag when SCore marks her hungry or thirsty (thirst first), at most once every
+  `<Needs><EatCooldownSeconds>` (10).
+- **Her stock:** looting keeps food and drinks in her bag (up to `<Loot><BagMaxFood>` and `<BagMaxDrinks>`, 10 each); food and drink are not gifts: put
+  them in her backpack and she eats from her bag first, then her backpack. When her leader closes her backpack after putting items in or
+  taking some out she says one line for it, at most every `<Needs><InventoryAckCooldownSeconds>` (20; `<InventoryAckEnabled>` turns it off); in your base she tops both up from your storage once either is under `<Needs><RestockBelowFraction>`
+  (half) of its cap, every `<Needs><RestockCheckSeconds>` (30).
+- **Warnings:** a spoken line and a tooltip when she is hungry or thirsty with nothing in her bag, when she has gone without food or water, and the day
+  before she leaves.
+- **Neglect:** after `<Neglect><QuitAfterUnmetDays>` (2, in modconfig) days of unmet needs she quits, and so does a hire whose salary goes unpaid past
+  its grace. Either quit costs trust (`<Relationship><NeglectQuitTrust>`, -20) plus a scar, and for `<Needs><RehireBlockDays>` (3) she refuses to be
+  hired again by the player she quit on (with a line and a tooltip naming the days left). Another player can hire her; your own dismissal never
+  blocks a re-hire.
+- **Coming back:** re-hire a survivor you had before and her contract resumes at its week, with her trust, affinity and scar kept; a different
+  leader starts fresh at week 1.
 
 ## Hired survivors: crafting
 
@@ -1076,6 +1116,14 @@ pained line ("Argh... I'm down! Help me!"); they do no chat and take no orders u
   the grace does not re-down them), and a second down within `<Downed><RedownWindowSeconds>` of
   the revive is a real death. The revive is remembered in their leader's record, naming who got them
   back up (the memory, so it needs the memory / RAG option on).
+- **Hide and heal first:** after a revive they do not fight. They walk to the nearest spot out of
+  their enemies' sight (every living enemy within `<Downed><ReviveHideThreatMetres>`, zombies too, plus
+  the gunmen they have seen; the spot within the cover search area, `<Cover><FollowAreaMetres>`) and
+  hold there crouched, facing the threat; with no enemy near, or no spot near, they crouch where they
+  stand. An enemy in their melee reach makes them fight back until it is gone; then they hide again. Once there, their self-heal runs as usual (only with a medical item they carry: there is no
+  free regeneration). They rejoin the fight when their health reaches `<Downed><ReviveRejoinHealth>`
+  (half by default) or the grace ends, whichever comes first, and they do not hide again inside the
+  same grace. A medic still treats a squad mate while hiding.
 - **What they will not do while down:** nothing else starts - no animation clip, no self-heal (their
   health holds at the floor), no dodge, no kneel, no loot pose, no torch, no vehicle auto-board,
   no pickup, no team teleport, no chat or orders.
@@ -1083,7 +1131,7 @@ pained line ("Argh... I'm down! Help me!"); they do no chat and take no orders u
   post-revive grace on load (the redown window, if one is running, survives the save).
 - Settings (Settings.xml `<Downed>`, base mod): `<Enabled>` (true), `<FloorHealth>` (10),
   `<SurviveSeconds>` (60), `<GraceSeconds>` (60), `<RedownWindowSeconds>` (600),
-  `<HoldSeconds>` (9998), `<LateShowSeconds>` (1.0), `<ReviveItems>`
+  `<ReviveRejoinHealth>` (0.5), `<ReviveHideThreatMetres>` (15), `<HoldSeconds>` (9998), `<LateShowSeconds>` (1.0), `<ReviveItems>`
   (medicalFirstAidBandage, medicalFirstAidKit), `<ReviveRangeMetres>` (4), `<WarnSeconds>`
   (30,10).
 
@@ -1110,8 +1158,7 @@ nothing here happens.
 - **A scar:** when their effective trust reaches `<ScarThreshold>` (-50) or below, they are scarred, and their trust can
   never again raise their effective trust above `<ScarCeiling>` (+50). A new leader starts clean.
 - **Gifts:** hand them something they can use and it goes into their private bag, within their caps, and moves their
-  affinity by the gift's value. They take the **medical** items on `<GiftItems>` (First Aid Bandages and First Aid Kits up to 2 stacks each, Painkillers 1 stack; plain bandages are not a gift), **drinks** they can douse a fire with (up to
-  `<Loot><BagMaxDrinks>`), **ammo for a gun they carry**, and the **hire currency**. A gift's points are `ceil(log2(1 + value / <GiftValueUnit>))`, capped at `<GiftDailyCap>` (6)
+  affinity by the gift's value. They take the **medical** items on `<GiftItems>` (First Aid Bandages and First Aid Kits up to 2 stacks each, Painkillers 1 stack; plain bandages are not a gift), **ammo for a gun they carry**, and the **hire currency**. A gift's points are `ceil(log2(1 + value / <GiftValueUnit>))`, capped at `<GiftDailyCap>` (6)
   per game day per hire. The gift window works in single player, on a host and from a client on a dedicated server; the
   held-item Gift (ring or voice) is single player and host only. If a week is due when you hand them
   coins, the coins **pay the week first**; only the rest is a gift (too few for the week: nothing is taken, they tell you the cost).
@@ -1131,7 +1178,7 @@ nothing here happens.
 
 A hire can wave, salute, dance and more: a short animation they play where they stand.
 
-- **Hold E > Emotes** (or **Press E > Jobs and orders > Emotes**): `Wave`, `Salute`, `Fist bump`, `Stretch`, `Warm up`, `Whatever`, then **Dances**
+- **Hold E > Emotes**: `Wave`, `Salute`, `Fist bump`, `Stretch`, `Warm up`, `Whatever`, then **Dances**
   (ten dances, seven a page plus More) and **More** (`Flip off`, `Insult`, `Loser`, `Threaten`). Pick one and they play it.
 - **By voice**, the whole phrase: "wave at me", "salute me", "bump fists", "do a stretch", "do a warm up", "dance for me" or "do a
   dance" (a random dance), "flip me off", "do an insult", "do the loser", "do a threat". A sentence that only mentions dancing ("do
@@ -1291,6 +1338,19 @@ picked up again afterwards: the time she spent away does not count against the g
 outside a wall, say) is skipped at once. A target whose first route ends `<PoiClear><TargetUnreachableMetres>` (4 m) or more short of it, or on
 another floor, is skipped at once. Parked cars are walked round (`<NpcPathOversizedBlocks>`).
 
+**Key racks, buttons and levers.** Before she breaks a locked door she checks the POI's own triggers: if a key rack, push button, lever or valve
+opens that door, she walks to it (within `<PoiClear><TriggerReachMetres>`, 2 m) and uses it, and the door opens without a swing. Using one never wakes
+sleepers. She tries a door's triggers once per run; if they do not open it, or she cannot reach one, the axe decides as before. A door too strong to
+break (above `<PoiClear><BreakDoorMaxHealth>`, 5000 health: jail, garage, vault and roll up doors) is a wall for the run: she finds another way in or
+skips the room, and never walks back to swing at it. With `<PoiClear><Triggers>` `all` the clear is not done until she has used every trigger she can
+reach (within the leash, nearest first; one she cannot reach is skipped); `off` ignores them. A door she opens herself also sets off what that door is
+wired to, once per door per clear.
+
+**Locked safes and chests.** With a lockpick in her bag (`<Loot><LockPickItem>`, kept from loot and gifts up to `<Loot><BagMaxLockPicks>`, 5) she
+picks the locked containers in a room once its other loot is done: she stands at it for the block's own pick time (15 to 20 s), and every pick that
+breaks on the way (the game's own break chance) is used up. Out of picks before it opens: that container is left for the run. A picture that hides a
+wall safe is broken open only when she can pick the safe. `<PoiClear><PickLocks>` false: locked containers stay shut.
+
 **What she does in a room.** She takes the room's sleepers one by one, each as an ordered quiet kill; a room nobody has entered yet gets a
 moment to spawn before it counts as quiet. Awake enemies are fought like any other fight, and she stands up for it, crouching again after. A
 target a floor above or below her that she cannot reach with a melee swing is left at once (`<Combat><MeleeStoreyMetres>`). A gun-holding hire
@@ -1321,7 +1381,8 @@ marker also rises over the spot she is working on (her walk's spot, the door she
 
 **Console:** `sdcspoiclear plan` prints the plan for the POI you stand in - each counted room with its targets nearest first and each
 skipped volume with why; nothing is ordered or spawned. `sdcspoiclear start` puts your nearest hired survivor within 60 m on a clear run
-of that POI, and `sdcspoiclear stop` ends the run (single player / listen host).
+of that POI, and `sdcspoiclear stop` ends the run. `sdcspoiclear triggers` lists the POI's key racks, buttons and levers and, for each locked
+door, the ones that open it; `sdcspoiclear fire <x> <y> <z>` uses one the way a hire does (single player / listen host).
 
 ## Bandits
 
@@ -1357,7 +1418,7 @@ if they crouch (`<Combat><HearingLevel>`, `<Combat><HearingSeenSeconds>`). A zom
 (`<Bandits><PoiTierFloors>`): difficulty 1-2 gives at least tier 1 bandits, 3-4 tier 2, 5 tier 3.
 
 **Sentries:** a POI builder can name `GroupNPCBanditsSentry` (or `GroupNPCBanditsSentryRanged`) in a sleeper volume instead. A
-sentry spawns awake on their spot, facing the way it faces, and holds it. Every sentry rolls from their tier's guns and spawns with 120
+sentry spawns awake on their spot, facing the way it faces, and holds it. Every sentry rolls from their tier's guns (no shotguns: a shotgun cannot reach from a post) and spawns with 120
 rounds for it; the tier 1 bandit melee sentry (`npcSdcsBanditSentryMelee`) is the one melee sentry. In a fight a sentry with a gun
 steps at most about a block (`<Bandits><SentryLeashMetres>`) for a shot or cover; a sentry holding a melee weapon (or one whose gun
 ran dry, with their club out) steps out to fight an enemy within `<Bandits><SentryMeleeLeashMetres>` (6 m) of their spot and walks back
@@ -1397,6 +1458,8 @@ does not post them again. A sentry is never made a POI resident.
   (most tier 2 and 3 guns, the steel melee weapons) as 1 or 2 of those parts, with a 1 in 10 chance of the whole weapon too; one
   with no parts (pipe guns, simple melee) whole, at quality 1-2 at tier 1, 2-3 at tier 2, 3-4 at tier 3, empty, no mods. It goes in
   when the bag is first opened; a bag left unopened over a save and reload keeps only the game's loot.
+- **How many attack at once:** only a few bandits may shoot, swing or throw at one player at the same time (more as your game stage
+  rises, `<Bandits><SlotsRanged>` and friends); the rest take cover or hold until a slot frees. Zombies and survivors get no such protection.
 - **Damage to players:** `<Bandits><PlayerDamage>` in Settings.xml (half by default). In the console, `sdcsbandit` shows it and lists
   the bandits in the world; `sdcsbandit damage 0.75` changes it at once, until the game restarts.
 - **Aim:** a bandit shoots like a survivor of their level (see *Survivors' aim*). `<Bandits><SpreadByTier>` can widen it by tier
@@ -1432,7 +1495,7 @@ overrides what should differ. A tier 3 bandit boss with a better loot bag, more 
 | `SdcsWildStance` | How they treat enemies while unhired: `defensive` (the default: what hurts them, comes within 5 m, targets them or attacks someone near), `guard` (holds the spot they spawn on and fights any enemy within their guard radius of it, then walks back; the same as `SdcsSentry="true"`), or `holdfire` (only what hurt them). Hiring hands them to your stance orders. |
 | `SdcsWildEngageMetres` | A guard's radius in metres, 5 to 80 (default `<Bandits><SentryEngageMetres>`, 80), capped by their held gun's range (a shotgun reaches about 10 m, a pipe pistol 40, a rifle 80; with no gun, 40). Past 80 the game's sight stops, so 80 is the ceiling. |
 | `SdcsArmorTier` | Which armour sets their look may roll (1 light, 2, 3); a bandit's aim tier too. |
-| `SdcsSpawnAmmo` / `SdcsSpawnAmmoCount` | Whether a rolled gun comes with ammo, and how many rounds. |
+| `SdcsSpawnAmmo` / `SdcsSpawnAmmoCount` | Whether their gun comes with ammo, and how many rounds: the gun they roll, or with no `SdcsWeapons` the first gun in `BagItems` (skipped when `HarvestItems` or `SdcsHarvestItems` already carry its ammo). |
 | `SdcsThrowables` | Throwables they spawn with, `item:count,...` (once per life). |
 | `HarvestItems` | Fixed starting items in their pack, `item=count` (the bandages). |
 | `SdcsSpawnStock` | The loot container a wild NPC's rolled starting stock comes from (blank: none). |
@@ -1539,7 +1602,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<AnyWeaponSettleSeconds>` | `2.0` | How long the backpack must stay unchanged before they equip (minimum about 1). |
 | `<NoWear>` | `true` | Survivors' gear takes no wear (they have no way to repair it yet). |
 | `<PlayerCtrlDeathWeapon>` | `vanish` | For player-controller NPCs only: on death the held weapon `vanish`es, or `fall`s with the body. |
-| `<Progression>` | | Hired survivors level up: `<HealthPerLevel>` (0.03), `<DamagePerLevel>` (0.02), `<AimErrorAtLevel1>` (2, survivors), `<BanditAimErrorAtLevel1>` (3, bandits) and `<AimErrorAtMaxLevel>` (1, their spread is a player's aimed spread times this factor, falling in a straight line from level 1 to `<MaxLevel>`; see *Survivors' aim*), `<MaxLevel>` (10), `<StartLevelDaysPerLevel>` (7, world days per start level: a survivor met on day 8 starts at level 2), `<HealthRegenPerSecond>` (0.2), `<HarvestPerLevel>` (0.10, extra yield per level above 1 from wood, stone, ore, clay, plants, crops and butchering). Their XP: kills, crafting and harvesting (butchering included) pay them what they pay a player. |
+| `<Progression>` | | Hired survivors level up: `<HealthPerLevel>` (0.03), `<DamagePerLevel>` (0.02), `<AimErrorAtLevel1>` (2, survivors), `<BanditAimErrorAtLevel1>` (3, bandits) and `<AimErrorAtMaxLevel>` (1, their spread is a player's aimed spread times this factor, falling in a straight line from level 1 to `<MaxLevel>`; see *Survivors' aim*), `<MaxLevel>` (10), `<StartLevelDaysPerLevel>` (7, world days per start level: a survivor met on day 8 starts at level 2), `<HealthRegenRankLevels>` (`1,3,5,7,10`) and `<HealthRegenByRank>` (`0.011,0.022,0.05,0.1,0.16`: their slow natural healing works like the player's Healing Factor perk, a rank at each listed level, HP per second for each rank, and none while they are hungry or thirsty), `<HarvestPerLevel>` (0.10, extra yield per level above 1 from wood, stone, ore, clay, plants, crops and butchering). Their XP: kills, crafting and harvesting (butchering included) pay them what they pay a player. |
 | `<Crafting><PostReachMetres>` | `4` | How close to their post a crafting survivor must stand; farther away (after a fight) they walk back first. Clamped 1 to 20. |
 | `<Crafting><StationReachMetres>` | `5` | How close to you a workstation must be for its recipes to show in **Craft...**. Clamped 1 to 10. |
 | `<Crafting><StationFuel>` | `resourceWood,resourceCoal` | What they feed a forge or campfire, the first one found first (a comma list of item names). |
@@ -1625,6 +1688,8 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Downed><SettleAfterSeconds>` | `1` | How long after they go down the settle starts, so the blow that downed them plays out first. Clamped 0 to 10. |
 | `<Downed><SettleMaxAngularVelocity>` | `1` | The fastest each ragdoll body may spin while settled, radians per second (1 is the game's dead body value). Clamped 0.1 to 50. |
 | `<Downed><SettleMaxDepenetrationVelocity>` | `2` | The fastest the physics may push overlapping ragdoll bodies apart while settled, m/s (2 is the game's dead body value). Clamped 0.1 to 50. |
+| `<Downed><ReviveRejoinHealth>` | `0.5` | After a revive they hide in the nearest spot out of their attackers' sight, crouched, and heal there (only with a medical item they carry) instead of fighting, until their health reaches this share of their max or the grace (`<GraceSeconds>`) ends, whichever comes first. 1 = they hide for the whole grace unless fully healed. Clamped 0.1 to 1. |
+| `<Downed><ReviveHideThreatMetres>` | `15` | While they hide after a revive, every living enemy within this many metres of them (zombies too) counts as a threat to hide from, alongside the gun threats they have seen. An enemy in their melee reach makes them fight back until it is gone; then they hide again. Clamped 4 to 40. |
 | `<Downed><LateShowAfterRagdollSeconds>` | `6` | Multiplayer: a client never starts its own catch-up downed ragdoll this soon after one ended on that client (so a hire who was just revived is not laid down again). Clamped 0 to 30. |
 | `<Combat><WildTargetedRadiusMetres>` | `15` | How far away a zombie that targets a wild (unhired) survivor still makes them fight it. Clamped 1 to 60. |
 | `<Combat><WildHelpMetres>` | `15` | A wild (unhired) survivor fights an enemy that is attacking you or another survivor within this distance of them. 0 turns it off. Clamped 0 to 40. |
@@ -1691,6 +1756,9 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Loot><BagMaxMedical>` | `5` | Medical items they keep in their own bag from looting; the rest goes to their harvest window. Clamped 0 to 100. |
 | `<Loot><BagMaxAmmoStacks>` | `2` | Full stacks of each carried gun's ammo they keep in their bag. Clamped 0 to 20. |
 | `<Loot><BagMaxDrinks>` | `10` | Drinks a gift puts in their own bag (a hired survivor needs a drink to douse themselves when they burn). Clamped 0 to 100. |
+| `<Loot><BagMaxFood>` | `10` | Food units a gift or a loot puts in their own bag. Clamped 0 to 100. |
+| `<Loot><BagMaxLockPicks>` | `5` | Lockpicks a gift or a loot puts in their own bag; she uses them on locked safes and chests in a building clear. Clamped 0 to 50. |
+| `<Loot><LockPickItem>` | `resourceLockPick` | The item she keeps and uses as a lockpick. |
 | `<Loot><VerticalReachMetres>` | `3` | How far above or below you they loot (one storey). Clamped 1 to 20. |
 | `<Loot><BagRangeMetres>` | `25` | How far from you, flat, they still take a loot bag on the ground; any height they can reach. Clamped 1 to 100. |
 | `<Loot><ReturnTeleportMetres>` | `40` | After "loot around here" ends: within this distance they walk back to you, beyond it they teleport. Clamped 5 to 44. |
@@ -1712,6 +1780,37 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Leadership><DamageBonus>` | `0.2` | Rank 2 and up: the extra damage they deal (0.2 = 20%), to blocks too with a melee weapon. Clamped 0 to 1. |
 | `<Leadership><DamageResist>` | `0.1` | Rank 3 and up: the share of damage they do not take (0.1 = 10%). Clamped 0 to 0.9. |
 | `<Bandits><PlayerDamage>` | `0.5` | The damage a bandit deals to PLAYERS, as a multiplier on their weapon's (1 = full, 0.5 = half); survivors, zombies and animals take full damage. Change it while playing with `sdcsbandit damage <x>` (lasts until the game restarts). Clamped 0 to 5. |
+| `<Bandits><AttackSlots>` | `true` | Only so many bandits may attack one player at once; the others take cover, hold or look for a clear shot until a slot frees. |
+| `<Bandits><SlotsRanged>` | `0:2,10:4` | How many may shoot at one player at once, by that player's game stage (`stage:count` pairs: 2 from stage 0, 4 from stage 10). `<SlotsMelee>` (`0:2,10:3`) and `<SlotsThrow>` (`0:1,10:2`) likewise. |
+| `<Bandits><SlotHoldSeconds>` | `3` | A bandit keeps its slot this long after its last attack, so it keeps it through its own peek-and-hide. Clamped 1 to 15. |
+| `<Bandits><SlotsProtectHires>` | `false` | `true` gives your hired survivors slots too (counted at your game stage). |
+| `<Bandits><SlotFlank>` | `true` | A bandit with no free slot moves round to your side instead of waiting: a cover spot that can hit you, well round from her and from the bandits already attacking you. A hurt bandit carrying a medical item stays in cover and heals first. With no such spot she keeps her cover. |
+| `<Bandits><FlankMinDegrees>` | `45` | How far round you (in degrees, seen from you) a flank spot must be from her and from each bandit attacking you with the same kind of weapon. Clamped 10 to 170. |
+| `<Bandits><FlankMaxMetres>` | `20` | How far from her a flank spot may be. Clamped 4 to 40. |
+| `<Bandits><FlankCooldownSeconds>` | `6` | The wait between two flank tries. Clamped 1 to 30. |
+| `<Bandits><FlankMaxSeconds>` | `8` | The longest a flank walk may take before she gives up. Clamped 2 to 30. |
+| `<Bandits><BanditTypes>` | `true` | A bandit's type comes from the weapon she spawns with, and sets how long she hides and fires from cover, whether she walks or runs in to fire, and (a marksman) how far she sees. Hired and wild survivors never get a type. `false` = every bandit fights alike. |
+| `<Bandits><BanditTypeMap>` | `gunHandgun:raider,gunMG:raider,gunRifle:marksman,gunBow:marksman,gunShotgun:breacher,meleeWpnBlade:scout,meleeWpnKnuckles:scout,meleeWpnSpear:scout,meleeWpnSledge:brute,meleeToolAxe:brute,meleeWpnClub:brute,meleeWpnBaton:brute` | Weapon to type (`itemprefix:type` pairs): the first prefix her weapon's item name starts with names her type (raider, marksman, breacher, scout or brute); a weapon no prefix matches gives no type. A bad pair is skipped with a warning. |
+| `<Bandits><TypeHideScale>` | `raider:1,marksman:1.5,breacher:0.6,scout:1,brute:1` | Her time hidden between pop-outs, times her type's scale (1 = unchanged). Clamped 0.2 to 5 each. |
+| `<Bandits><TypeFireScale>` | `raider:1.4,marksman:0.6,breacher:1,scout:1,brute:1` | Her firing window out of cover, times her type's scale. Clamped 0.2 to 5 each. |
+| `<Bandits><TierCoverScale>` | `1,0.9,0.75` | One scale per bandit tier (1, 2, 3), multiplied into both cover scales of a typed bandit: higher tiers cycle faster. Clamped 0.2 to 2 each. |
+| `<Bandits><TypeApproachRuns>` | `raider:false,marksman:false,breacher:true,scout:true,brute:true` | `true` = that type runs in to firing range, `false` = walks. A type with no pair keeps the run. |
+| `<Bandits><Stagger>` | `true` | One big hit on a bandit staggers him: at least the knee fraction of his max health drops him to a knee (no moving or shooting), and at least the down fraction knocks him flat until he gets up. `false` = hits are just hits. |
+| `<Bandits><StaggerKneeFraction>` | `0.4` | The share of his max health ONE hit must take to drop him to a knee (never a running total: each hit counts on its own). Clamped 0.05 to 1. |
+| `<Bandits><StaggerKneeSeconds>` | `1` | How long the kneel lasts, in seconds; he stands up straight when it ends (no get-up clip). Clamped 0.2 to 5. |
+| `<Bandits><StaggerDownFraction>` | `0.75` | The share of his max health ONE hit must take to knock him down; he gets up when the down seconds end. A big hit still floors a kneeling bandit, but never re-floors one that is already down. Clamped 0.05 to 1. |
+| `<Bandits><StaggerDownSeconds>` | `2` | How long the knockdown lasts, in seconds. Clamped 0.5 to 10. |
+| `<Bandits><StaggerGunKnockdown>` | `true` | A bandit holding a gun is knocked down instead of kneeling at the knee threshold (his kneel would look like kneeling to fire). `false` = he kneels too. |
+| `<Bandits><BreakoutEnabled>` | `true` | A bandit who spawned in a POI sleeper hide breaks out through a weak wall or a door when his path to his target is blocked (the hides zombies punch their way out of). Only sleeper-hide bandits, melee and gun holders alike. `false` = he stays sealed in. |
+| `<Bandits><BreakoutBlockedSeconds>` | `0.35` | How long he must be blocked before he starts hitting (the zombie's own threshold). Clamped 0.1 to 5. |
+| `<Bandits><BreakoutHitDamage>` | `50` | Block damage per hit; a weak wood frame has 100, so it falls in two. Clamped 1 to 10000. |
+| `<Bandits><BreakoutHitSeconds>` | `1.2` | Seconds between his hits. Clamped 0.3 to 10. |
+| `<Bandits><BreakoutDoorMaxHealth>` | `1000` | A door with more max health than this is never hit: wooden house doors (250 to 1000) break, iron and vault doors (5000 and up) do not. Clamped 0 to 100000; 0 = he hits no door. |
+| `<Bandits><BreakoutMaterials>` | `Mwood_weak,Mwood_weak_shapes` | The weak block materials he may hit, as material ids separated by commas (the weak wood frames and their shapes). Any other block that is not a door he leaves alone. |
+| `<Bandits><BreakoutHideMetres>` | `12` | He hits only blocks within this many metres of the spot the POI sleeper volume spawned him on (straight-line distance, up and down included), so a hide bandit who chases you home never breaks into your base. A bandit with no recorded spawn spot never breaks anything. Clamped 2 to 100. |
+| `<Bandits><CrippleChanceScale>` | `2` | A leg hit can cripple him: the chance is that one hit's share of his max health times this scale (no roll below 5 %, 0 = never). The cripple lasts the rest of his life and survives a save. Clamped 0 to 5. |
+| `<Bandits><CrippleSpeedScale>` | `0.6` | While crippled he walks and runs at this share of his speed, for the rest of his life (walks and runs only: rolls, ladders, jumps and swimming are not scaled). Clamped 0.2 to 1. |
+| `<Bandits><MarksmanSightRange>` | `90` | How far a marksman sees, in metres (every other survivor and bandit sees 60). A marksman never flanks: she keeps her spot. Clamped 30 to 200. |
 | `<Bandits><SpreadByTier>` | `0,0,0` | An extra spread for a bandit by their tier (T1, T2, T3), added to their hip spread on top of the aim every survivor of their level has (see *Survivors' aim*): 0 = they shoot like a survivor of their level, 1 = one more hip spread of their gun. Clamped 0 to 10 each. |
 | `<Bandits><MatesMinMetres>` | `2` | The nearest a tier 2 or 3 bandit's mates spawn to them. |
 | `<Bandits><MatesMaxMetres>` | `6` | The farthest their mates spawn from them. |
@@ -1759,6 +1858,9 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<PoiClear><LootRoomGiveUpSeconds>` | `90` | She leaves a room she is looting after this long. Clamped 10 to 600. |
 | `<PoiClear><LockedDoors>` | `break` | A room behind a locked door with no other way in waits until every other room is done. `break`: she breaks the door with an axe, then clears the room; `skip`: she leaves the room. |
 | `<PoiClear><BreakDoorGiveUpSeconds>` | `60` | She stops breaking a door after this long and skips its room. Clamped 10 to 300. |
+| `<PoiClear><Triggers>` | `needed` | The POI's key racks, buttons, levers and valves: `needed` = she uses one that opens a locked door on her way, before any axe; `all` = the clear is not done until she has used every one she can reach; `off` = never. |
+| `<PoiClear><TriggerReachMetres>` | `2` | How close she stands to a trigger to use it. Clamped 1 to 4. |
+| `<PoiClear><PickLocks>` | `true` | With a lockpick in her bag she picks locked safes and chests in the rooms she loots; `false`: they stay shut. |
 | `<PoiClear><BreakDoorMaxHealth>` | `5000` | A locked door with more health left than this is never broken during a clear: she treats it as a wall (another way in, or the room is skipped). Clamped 100 to 100000. |
 | `<PoiClear><RetryUnreachableSeconds>` | `120` | A room she cannot reach comes back for another try after this long instead of being dropped. Clamped 0 to 600; `0` drops it. |
 | `<PoiClear><NoZombieMetres>` | `8` | A room with no live enemy within this distance is looted as soon as she arrives (a room whose sleepers have not spawned yet always counts). Clamped 3 to 20. |
@@ -1834,7 +1936,7 @@ head, chest, hands and feet piece. To keep a whole set off survivors, add its gr
 `groupPreacher`) to `<SdcsArmorExcludeGroups>`; to keep one piece off, add the item name to `<SdcsArmorExcludeItems>` (a set with no
 other piece for that slot drops out). Armour made for one sex is worn by that sex only. It is detected from the item's SDCS `Prefab`
 path: a path with the `{sex}` token (all vanilla gear) fits both; otherwise `female` in the path or the item name means women only, and
-`male` means men only. A pack author can instead set `<property name="SdcsArmorSex" value="female"/>` (or `male`, `both`) on the armour item; it beats the detection, and the lists below beat it. Otherwise, where the guess is wrong, name the group or item in `<SdcsArmorFemaleOnly>` or `<SdcsArmorMaleOnly>` (an item
+`male` means men only. A pack author can instead set `<property name="SdcsArmorSex" value="female"/>` (or `male`, `both`) on the armour item; it beats the detection, and the lists below beat it. To keep one of its own pieces off survivors, a pack sets `<property name="SdcsArmorExclude" value="true"/>` on the item; it works like `<SdcsArmorExcludeItems>`. Otherwise, where the guess is wrong, name the group or item in `<SdcsArmorFemaleOnly>` or `<SdcsArmorMaleOnly>` (an item
 name beats its group; a name in both lists counts as female). A one-sex piece that is one of several choices for its slot is just
 skipped for the other sex. At game start `Player.log` prints `[SDCS-LOOK] armour pool: <n> sets (<f> female-only, <m> male-only,
 <u> unisex), <x> excluded`; with `<VerboseLogging>` on it also names each one-sex set and the piece that decided it. A survivor already
