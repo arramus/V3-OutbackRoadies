@@ -142,7 +142,7 @@
         ActionParam2 (the tag) is unchanged and still gates the swap via NpcHasTag.
 
     === Combat Modes ===
-      Mode 0 = Hunting (default): NPCs attack freely at will
+      Mode 0 = Standard (default, the stance formerly named Hunting): NPCs attack freely at will
       Mode 1 = Threat Control: NPCs only attack when player is actively being attacked or attacking
       Mode 2 = Full Control: NPCs never attack unless player explicitly engages a target
 
@@ -3267,8 +3267,9 @@
 
         <!-- === SIMPLE ENGAGEMENT MODEL === -->
         <!-- vcEngage gates hired combat via MayEngage. Stances: 1=aggressive, 0=defensive, 2=hold fire
-             (self-defence only, no leader-assist), 3=hunting (the leashed stalker: any enemy within
-             the hunting leash of the leader; the order arg is 4 because arg 3 is the action).
+             (self-defence only, no leader-assist), 3=hunting - cvar key of the Standard stance
+             (the leashed stalker: any enemy within that stance's leash of the leader; the order
+             arg is 4 because arg 3 is the action).
              This trigger is deliberately NOT named "full
              control": that phrase collides with SetCombatMode mode 2 below and means ONLY the
              player-wide tactical mode. -->
@@ -3351,25 +3352,28 @@
             <ActionType>SetEngage</ActionType>
             <ActionParam>3</ActionParam>
         </Trigger>
-        <!-- ActionParam 4 is the HUNTING STANCE (cvar 3, the leashed stalker). "hunting mode"
-             moved here from the Aggressive trigger (it meant the old player-wide mode 0 and now
-             names this stance); the bare word "hunting" is NOT an alias: aliases substring-match
-             the transcript and "hunting" would fire inside "hunting rifle" (SwapWeapon). -->
+        <!-- ActionParam 4 is the STANDARD STANCE (cvar 3, the leashed stalker), formerly named
+             Hunting; its keys are still spelled hunting. "hunting mode" moved here from the
+             Aggressive trigger (it meant the old player-wide mode 0 and now names this stance);
+             added: standard mode, standard stance, default stance. The bare words "hunting" and
+             "standard" are NOT aliases: aliases substring-match the transcript, "hunting" would
+             fire inside "hunting rifle" (SwapWeapon) and "standard" inside the ammo phrases
+             (use standard ammo). -->
         <Trigger enabled="true">
-            <Phrase>hunting mode;hunt them;go hunting;stalk;</Phrase>
-            <Response lang="en">Hunting mode.;On the hunt.;Stalking them.</Response>
-            <Response lang="zh">猎杀模式。;开始狩猎。;悄悄接近。</Response>
-            <Response lang="zh-TW">獵殺模式。;開始狩獵。;悄悄接近。</Response>
-            <Response lang="tr">Av modu.;Ava çıktım.;Sessizce takip ediyorum.</Response>
-            <Response lang="ru">Режим охоты.;Начинаю охоту.;Тихо подкрадываюсь.</Response>
-            <Response lang="pt">Modo caça.;Na caça.;Perseguindo em silêncio.</Response>
-            <Response lang="pl">Tryb polowania.;Wybiegamy na łowy.;Cicho ich poluję.</Response>
-            <Response lang="ko">사냥 모드. ;사냥 시작해. ;소리 없이 쫓을게.</Response>
-            <Response lang="ja">ハンティングモード。;狩りだ。;静かに追跡する。</Response>
-            <Response lang="it">Modalità caccia.;Alla caccia.;Li seguo in silenzio.</Response>
-            <Response lang="fr">Mode chasse.;En chasse.;Je les traque en silence.</Response>
-            <Response lang="es">Modo caza.;A cazar.;Los acecho en silencio.</Response>
-            <Response lang="de">Jagdmodus.;Auf die Jagd.;Ich stelle mich still an.</Response>
+            <Phrase>standard mode;standard stance;default stance;hunting mode;hunt them;go hunting;stalk;</Phrase>
+            <Response lang="en">Standard.;Back to standard.;Fighting as usual.</Response>
+            <Response lang="zh">标准。;回到标准。;照常战斗。</Response>
+            <Response lang="zh-TW">標準。;回到標準。;照常戰鬥。</Response>
+            <Response lang="tr">Standart.;Standarta dönüldü.;Savaş eskisi gibi.</Response>
+            <Response lang="ru">Стандарт.;Перехожу на стандарт.;Сражаюсь как обычно.</Response>
+            <Response lang="pt">Padrão.;De volta ao padrão.;Combatendo como de costume.</Response>
+            <Response lang="pl">Standard.;Wracam do standardu.;Walczę jak zwykle.</Response>
+            <Response lang="ko">표준.;표준으로 돌아가.;평소처럼 싸워.</Response>
+            <Response lang="ja">標準。;標準に戻る。;いつものように戦う。</Response>
+            <Response lang="it">Standard.;Torno allo standard.;Combattiamo come sempre.</Response>
+            <Response lang="fr">Standard.;Retour au standard.;On se bat comme d'habitude.</Response>
+            <Response lang="es">Estándar.;Vuelvo al estándar.;Luchamos como siempre.</Response>
+            <Response lang="de">Standard.;Zurück zum Standard.;Kampf wie immer.</Response>
             <ActionType>SetEngage</ActionType>
             <ActionParam>4</ActionParam>
         </Trigger>

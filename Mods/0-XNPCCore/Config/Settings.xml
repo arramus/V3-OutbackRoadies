@@ -166,7 +166,17 @@
          ReshowRingMetres: how far past the exit clearance the re show ring of spots
              sits out from the vehicle's body.
          ReshowSpacingMetres: the minimum distance of a ring spot from the leader and
-             from every other living body; a spot closer than this is skipped. -->
+             from every other living body; a spot closer than this is skipped.
+         RideBackWaitSeconds: after a load, how long a hire who rode a vehicle at the
+             save waits for it to come back, and how long an aircraft that was in the
+             air is held still for its pilot; then the hires go on the ground beside
+             their leader and the craft is let go.
+         RideBackLeaderWaitSeconds: how long a hire back in her seat after a load
+             stays in it for her leader to get back in before she gets out.
+         RideBackSpinUpSeconds: once a hire is back at the controls of a held aircraft,
+             the longest it is kept in place while its rotor spins up.
+         RideBackSpinUpRpm: the share of full rotor speed (0 to 1) that ends that
+             spin up early. -->
     <Vehicle>
         <GunnerMaxRangeMetres>40</GunnerMaxRangeMetres>
         <GunnerIdleHolsterSeconds>5</GunnerIdleHolsterSeconds>
@@ -176,6 +186,10 @@
         <ReshowWindowSeconds>5</ReshowWindowSeconds>
         <ReshowRingMetres>1</ReshowRingMetres>
         <ReshowSpacingMetres>1</ReshowSpacingMetres>
+        <RideBackWaitSeconds>20</RideBackWaitSeconds>
+        <RideBackLeaderWaitSeconds>30</RideBackLeaderWaitSeconds>
+        <RideBackSpinUpSeconds>10</RideBackSpinUpSeconds>
+        <RideBackSpinUpRpm>0.9</RideBackSpinUpRpm>
     </Vehicle>
     <!-- [SDCS-LIGHT] A hire's gun flashlight, read once at boot; a missing or
          unreadable node warns once and keeps the value below.
@@ -485,6 +499,11 @@
         <!-- HP per second for each rank (comma separated, clamped 0 to 5); none while she is hungry or thirsty. -->
         <HealthRegenByRank>0.011,0.022,0.05,0.1,0.16</HealthRegenByRank>
         <KillXpWorkaround>true</KillXpWorkaround>
+        <!-- A hire's kill counts as her leader's, the way a turret's kill counts as its owner's: he gets
+             the kill XP and the kill credit, shared with his party like his own kill, while she is within
+             the game's party share range of him (the PartySharedKillRange server setting). Needs
+             KillXpWorkaround true; false (or KillXpWorkaround false) leaves SCore's own leader payment. -->
+        <LeaderKillXp>true</LeaderKillXp>
         <!-- The hire's weapon-class perk ranks: every PerkLevelsPerRank levels
              earn one rank (level 6 and 7 are rank 3 at the default 2), capped at
              PerkRankCap (clamped 0 to 5; 0 leaves the perks off). Applied at
@@ -517,15 +536,21 @@
         <ReviveRejoinHealth>0.5</ReviveRejoinHealth>
         <!-- ReviveHideThreatMetres: while they hide after a revive, every living enemy within this many metres (zombies too) counts as a threat to hide from, with the gun threats they have seen. An enemy in their melee reach makes them fight back until it is gone. Clamped 4 to 40. -->
         <ReviveHideThreatMetres>15</ReviveHideThreatMetres>
+        <!-- ReviveFleeMetres: after a revive, when no cover spot hides them from their threats they run this far from the nearest threat instead of holding in the open. Clamped 4 to 60. -->
+        <ReviveFleeMetres>20</ReviveFleeMetres>
         <HoldSeconds>9998</HoldSeconds>
         <LateShowSeconds>1.0</LateShowSeconds>
         <!-- LateShowAfterRagdollSeconds: a client never starts a local (late join) ragdoll within this of one that ended on that client (the revive case: the get up stamp ends the ragdoll, and a downed cvar arriving late must not re ragdoll a standing hire). Clamped 0 to 30. -->
         <LateShowAfterRagdollSeconds>6</LateShowAfterRagdollSeconds>
-        <!-- ReviveItems: the item names that, used on them while downed, revive them (the item is consumed exactly like a normal use; its heal is not applied to them). ReviveRangeMetres is how close the player must be to them for the server to accept the revive (clamped 2 to 8). -->
+        <!-- ReviveItems: the item names that, used on them while downed, revive them (the item is consumed exactly like a normal use; it also heals them as it would when they use it themselves (a first aid kit far more than a first aid bandage)). ReviveRangeMetres is how close the player must be to them for the server to accept the revive (clamped 2 to 8). -->
         <ReviveItems>medicalFirstAidBandage, medicalFirstAidKit</ReviveItems>
         <ReviveRangeMetres>4</ReviveRangeMetres>
         <!-- AnyHireRevives: any hire holding a revive item revives a downed squad mate who shares their leader. false = only their leader, or the whole party with the medic role (true or false). -->
         <AnyHireRevives>true</AnyHireRevives>
+        <!-- OneRescuer: only one medic walks to a downed squad mate at a time; the first whose aid decision picks them keeps the rescue while it keeps picking them, the others hold back. false = every medic who can revive them goes (true or false). -->
+        <OneRescuer>true</OneRescuer>
+        <!-- RescueClaimSeconds: a rescue lapses this long after its medic last picked the downed squad mate, so another medic may go; it also ends at once when that medic is dead or downed, s. 0 = it lapses at once (every medic goes). -->
+        <RescueClaimSeconds>3</RescueClaimSeconds>
         <!-- ReviveCures: the buffs every revive removes (their bleeding: a revive is a treatment). A buff they do not have is skipped. -->
         <ReviveCures>buffInjuryBleeding, buffInjuryBleedingOne, buffInjuryBleedingTwo, buffInjuryBleedingBarbedWire, buffLacerationBleedingStatus, buffInternalBleeding</ReviveCures>
         <!-- ClearNegativeBuffs: a down removes their negative status effects (the game's own definition: a buff class with a damage type, so fire, shock, bleeding and the long term ones). -->
@@ -550,6 +575,14 @@
         <!-- SettleMaxDepenetrationVelocity: the fastest the physics may push an overlapping ragdoll body apart while
              settled, metres per second (clamped 0.1 to 50; 2 is the game's dead body value). -->
         <SettleMaxDepenetrationVelocity>2</SettleMaxDepenetrationVelocity>
+        <!-- NoReviverSeconds: this long after a hire goes down (counted with their bleed, so a paused bleed waits too), once per down,
+             their squad is checked: when no conscious squad mate within NoReviverMetres carries a revive item (ReviveItems), their
+             leader gets a HUD message and the nearest of those squad mates says they have nothing to revive them with, s. 0 = at the
+             first second of the down. -->
+        <NoReviverSeconds>3</NoReviverSeconds>
+        <!-- NoReviverMetres: how far from the downed hire a squad mate counts for that check, m. 0 = no squad mate counts: the leader's
+             HUD message only, nobody speaks. -->
+        <NoReviverMetres>40</NoReviverMetres>
     </Downed>
     <!-- Work-site scan radii in metres around the worker's post: HarvestRadius is how far the chop-wood, mine-stone and pick-plants scans reach; ClayRadius does the same for dig-clay (clay is everywhere, so it stays smaller). HarvestRadius is clamped to 20 to 40 m and ClayRadius to 4 to 40 m by the loader, so a hand-typed 0 or 500 cannot break a scan. -->
     <WorkSite>
@@ -926,6 +959,18 @@
              cap and forget window) instead of after MeleeUnreachableSeconds.
              She is held on it again only when the mark expires or the target
              comes to her floor. Clamped 1.5 to 6.
+         MeleeStoreyNearMetres: the storey mark above fires at once only
+             while the target is also within this many metres across (level
+             distance, nearly overhead or underfoot). Farther across they
+             may still find the stairs, so the no-progress window decides as
+             for any target. 0 = off (never a storey mark). Not negative.
+         UnreachableFallbackSeconds: a melee hire whose only visible enemy
+             is marked unreachable (the lines above) waits this long, then
+             takes a carried gun that has ammo and fights with it (her melee
+             weapon comes back when an enemy she can reach turns up or the
+             fight ends); with no such gun she takes cover near the party
+             from a gunman she cannot reach, else goes back to following.
+             A saved melee order skips the gun. Seconds, not negative.
          TimidFleeDistanceMetres: the radius in metres at which a class that
              sets the $Timid cvar (the SdcsNpcVillager Flee action) flees an
              enemy it can see instead of fighting; npcSdcsSurvivorFemaleTimid
@@ -974,6 +1019,11 @@
              enemy hurts them, that enemy is seen whatever way they face,
              so they turn and fight back at any range. Their view cone is
              their class's MaxViewAngle. 0 = no exemption. Clamped 0 to 25.
+         SightCorpsePasses: their sight ray steps past a dead body on the
+             line (never the target itself) up to this many times, a
+             tenth of a metre each, so a corpse does not hide the enemy
+             behind it; past that the corpse blocks. A living body still
+             blocks. 0 = a corpse always blocks. Not negative.
          HearingLevel: how loud an enemy's footstep must be where they
              stand for an awake survivor or bandit to hear it (the step's
              noise, 3 to 15 by surface, doubled when running, x0.4 when an
@@ -1027,9 +1077,18 @@
         <MeleeUnreachableForgetSeconds>20</MeleeUnreachableForgetSeconds>
         <MeleeUnreachableNearMetres>3</MeleeUnreachableNearMetres>
         <MeleeStoreyMetres>2.5</MeleeStoreyMetres>
+        <MeleeStoreyNearMetres>4</MeleeStoreyNearMetres>
+        <UnreachableFallbackSeconds>1</UnreachableFallbackSeconds>
         <!-- UnreachableDropSeconds: a holder whose swing at their target stays blocked by a door or a wall inside their reach drops it after this long and ignores it until it is reachable again (a shut door keeps it ignored), s (3 to 60). -->
         <UnreachableDropSeconds>10</UnreachableDropSeconds>
         <AttackerPrioritySeconds>3</AttackerPrioritySeconds>
+        <!-- [SDCS-AIM] ShootThroughGlass: survivors and bandits with a gun shoot through
+             glass panes and window shapes like the player does (the shot breaks the
+             pane and flies on; bulletproof glass and real walls still block it).
+             false = glass blocks their shot, so they hold their fire or walk up to it.
+             The effective value prints once as glass=on or off in the [SDCS-COMBAT]
+             settings line. -->
+        <ShootThroughGlass>true</ShootThroughGlass>
         <!-- [SDCS-TARGET] The melee target switch for survivors (bandits keep their own rule).
              SwitchToAttacker: when an enemy in their reach hits them while they fight
              another, they turn to the one hitting them. false = every target scores
@@ -1043,7 +1102,7 @@
         <SwitchToAttacker>true</SwitchToAttacker>
         <SwitchHoldSeconds>3</SwitchHoldSeconds>
         <SwitchOtherScore>0.5</SwitchOtherScore>
-        <!-- [SDCS-MARKWALK] The mark walk-in give-up: a Hunting or Aggressive gun hire
+        <!-- [SDCS-MARKWALK] The mark walk-in give-up: a Standard or Aggressive gun hire
              whose walk to the leader's marked enemy stalls (the walk goes nowhere)
              does not score at that target again for this many seconds (a per target
              skip window, never a buff, so a new mark is not blocked). Clamped 0 to 60;
@@ -1106,12 +1165,19 @@
              target is a normal swing. -->
         <PowerAttackMinSwings>3</PowerAttackMinSwings>
         <PowerAttackMaxSwings>6</PowerAttackMaxSwings>
+        <!-- [SDCS-STAMINA] Melee stamina: each melee swing in a fight of a survivor or a bandit costs the weapon's
+             stamina, as a player's swing does, and with too little left they wait until it comes back
+             before the next swing (job and harvest swings stay free). It comes back at
+             MeleeStaminaRegenPerSecond (10 = a player's base). -->
+        <MeleeStamina>true</MeleeStamina>
+        <MeleeStaminaRegenPerSecond>10</MeleeStaminaRegenPerSecond>
         <SightStealthOnlyWhileLeaderCrouches>true</SightStealthOnlyWhileLeaderCrouches>
         <SightThroughPlants>true</SightThroughPlants>
         <SightStealth>true</SightStealth>
         <SightPlantStealthFactor>0.7</SightPlantStealthFactor>
         <SightPlantStealthFactorHidden>0.35</SightPlantStealthFactorHidden>
         <SightAttackerExemptSeconds>5</SightAttackerExemptSeconds>
+        <SightCorpsePasses>3</SightCorpsePasses>
         <HearingLevel>3</HearingLevel>
         <HearingSeenSeconds>5</HearingSeenSeconds>
         <HearingVoiceQuietNoise>8</HearingVoiceQuietNoise>
@@ -1423,8 +1489,8 @@
              point at this interval.
          SeekLookMetres: how far away those search look points are. These Seek* keys also
              time an Aggressive hire's seek of a bandit they lost sight of (the hire seek
-             reuses the bandits' seek task and these settings; its leash is Cover
-             GunThreatLeashMetres, not a key here).
+             reuses the bandits' seek task and these settings; its leash is Leash
+             GunThreatMetres, not a key here).
          MatesMinMetres, MatesMaxMetres: when a biome line spawns a bandit whose class
              names mates (SdcsSpawnMates), each mate spawns this far from them, in whole
              metres, on a spot a zombie could spawn on. Clamped 0 to 31 and 1 to 32;
@@ -1467,6 +1533,50 @@
          DropUnseenSeconds: a bandit holds on to an enemy only while they have seen
              it, heard it or been hurt by it within this many seconds; after that
              they drop it and go back to their post or their patrol. Clamped 2 to 60.
+         GunHoldSeconds: a bandit with a gun who loses sight of the enemy they were just
+             shooting holds for a firing position for this long after their last shot at it:
+             they step to a spot in their area that sees where the enemy was, or crouch, and
+             shoot again the moment they see it, instead of running after it or toward a noise
+             it made. After this they seek it as before. Melee bandits and posted bandits are
+             not affected. 0 = off. The window holds only while the hold still knows the enemy
+             (DropUnseenSeconds): once it lets go, the bandit seeks at once. Seconds, 0 or more.
+         NoiseMemorySeconds: a bandit who hears a player out of sight walks to the spot the noise
+             came from (never to where the player is now) while their last hearing of that player
+             is at most this many seconds old; a noise heard on the way from somewhere else moves
+             the walk there. At the spot they search like a seek (SeekArriveMetres,
+             SeekArriveHeightMetres, SeekSearchSeconds, SeekLookTurnSeconds, SeekLookMetres), then
+             only a new noise sends them again. Posted bandits never walk to a noise. 0 = off.
+             Seconds, 0 or more.
+         HearGunfire: true = a bandit who hears an enemy survivor fire a gun (one of your hires,
+             or any survivor that is their enemy) walks to where the shot came from, exactly as
+             for a player's noise above: the same NoiseMemorySeconds window from the last shot
+             they heard, the same search at the spot, and a new shot sends them again. Only the
+             gun's own fire sound counts; a survivor's footsteps and voice do not. A player's
+             noise is unchanged. false = bandits ignore survivors' gunfire as before.
+         FightTurrets: true = a bandit fights a player turret that is firing at them or at a
+             bandit near them: the block auto turret, shotgun turret and M60 turret, and the
+             junk turret and junk sledge. A bandit with an explosive and a free throw slot throws
+             it, a gun holder shoots it (from cover when they can), a melee holder smashes it
+             when it is within TurretSmashMetres and otherwise takes cover out of its line of
+             fire. While it fires at them it comes before you; once it is silenced or quiet they
+             come after you, its owner, again. Their damage to a turret ignores land claim
+             hardness. Idle turrets are ignored. false = bandits ignore turrets as before.
+         TurretMemorySeconds: one turret shot keeps that turret "firing at them" this long.
+             Seconds, 0 or more (0 = never).
+         TurretMateMetres: a turret shot at a bandit counts for every bandit within this many
+             metres of them too. Metres, 0 or more (0 = only the bandit it shot at).
+         TurretSmashMetres: a melee bandit this close to a firing turret walks up and smashes
+             it; farther away they take cover from it. Metres, 0 or more.
+         TurretSmashDamage: the block damage of one smash hit on a block turret (on a junk
+             turret, the damage to it). 0 or more.
+         TurretFocusOtherScore: while a junk turret fires at a bandit, every other target scores
+             this much for their attacks and the turret scores 1, so they go for it first.
+             0 to 1.
+         TurretBlastDamage: true = every explosion (a bandit's grenade, yours, anyone's) damages
+             each junk turret and junk sledge within its entity radius, by the damage a
+             creature's torso takes at that distance: full at the blast, falling off to none at
+             the edge of the radius. A turret already switched off is left alone. false = an
+             explosion never damages a junk turret, as in the base game.
          SentryLeashMetres: a posted bandit holds their post in a fight. Posted: a
              sentry (the Bandits Sentry and SentryRanged sleeper groups: they wake on
              their sleeper spot on the Stay order, their post there) or any bandit on the
@@ -1540,8 +1650,14 @@
          SlotHoldSeconds: a bandit keeps their slot this long after their last
              attack, so they keep it while ducking into cover between shots and lose
              it once they stop attacking. Clamped 1 to 15.
+         SlotsThrowPerSquad: true = the throw slots are shared by a player and his
+             hired survivors: one set per squad, counted at the player's gamestage, so
+             a player with hires faces as many explosives in the air as a player
+             alone. false = each player (and, with SlotsProtectHires, each hire) has
+             their own throw slots.
          SlotsProtectHires: true = a hired survivor gets the same limit as their
-             leader (counted at the leader's gamestage); false = no limit on hires.
+             leader (counted at the leader's gamestage); false = no limit on hires
+             (except the squad's throw slots with SlotsThrowPerSquad).
          SlotFlank: true = a bandit who wants to attack a player but has no free slot
              moves round to the player's side instead of waiting: a cover spot that
              can hit him, at least FlankMinDegrees round from her and from every
@@ -1624,7 +1740,15 @@
              commas. Any other block that is not a door he leaves alone.
          BreakoutHideMetres: he hits only blocks within this many metres of the spot the POI
              spawned him on, so he never breaks into a player's base. A bandit with no recorded
-             spawn spot never breaks anything. Clamped 2 to 100. -->
+             spawn spot never breaks anything. Clamped 2 to 100.
+         BreakoutRefusedSeconds: when his break-out won the decision but its start found him no longer
+             allowed (no longer blocked, the block gone), the break-out stays off for him this long, so
+             it does not stop his cover walk on every decision. Keep it above Cover WalkStuckSeconds so a
+             walk into the same wall can give its spot up first. 0 = no wait. At least 0.
+         BreakoutPickSeconds: the start of his break-out runs after his last action stopped, and that
+             stop clears what his feet said blocks him. So the start takes the block the decision picked
+             when that pick is at most this many seconds old and the block is still there; otherwise it
+             looks again. 0 = always look again. At least 0. -->
 
     <Bandits>
         <PlayerDamage>0.5</PlayerDamage>
@@ -1649,6 +1773,16 @@
         <WakeSightCurveMetres>30</WakeSightCurveMetres>
         <NoCoverRetrySeconds>3</NoCoverRetrySeconds>
         <DropUnseenSeconds>10</DropUnseenSeconds>
+        <GunHoldSeconds>8</GunHoldSeconds>
+        <NoiseMemorySeconds>20</NoiseMemorySeconds>
+        <HearGunfire>true</HearGunfire>
+        <FightTurrets>true</FightTurrets>
+        <TurretMemorySeconds>4</TurretMemorySeconds>
+        <TurretMateMetres>12</TurretMateMetres>
+        <TurretSmashMetres>8</TurretSmashMetres>
+        <TurretSmashDamage>60</TurretSmashDamage>
+        <TurretFocusOtherScore>0.1</TurretFocusOtherScore>
+        <TurretBlastDamage>true</TurretBlastDamage>
         <SentryLeashMetres>1.5</SentryLeashMetres>
         <SentryMeleeLeashMetres>6</SentryMeleeLeashMetres>
         <SentryEngageMetres>80</SentryEngageMetres>
@@ -1659,6 +1793,7 @@
         <SlotsRanged>0:2,10:4</SlotsRanged>
         <SlotsMelee>0:2,10:3</SlotsMelee>
         <SlotsThrow>0:1,10:2</SlotsThrow>
+        <SlotsThrowPerSquad>true</SlotsThrowPerSquad>
         <SlotHoldSeconds>3</SlotHoldSeconds>
         <SlotsProtectHires>false</SlotsProtectHires>
         <SlotFlank>true</SlotFlank>
@@ -1699,6 +1834,8 @@
         <BreakoutDoorMaxHealth>1000</BreakoutDoorMaxHealth>
         <BreakoutMaterials>Mwood_weak,Mwood_weak_shapes</BreakoutMaterials>
         <BreakoutHideMetres>12</BreakoutHideMetres>
+        <BreakoutRefusedSeconds>8</BreakoutRefusedSeconds>
+        <BreakoutPickSeconds>1</BreakoutPickSeconds>
     </Bandits>
 
     <!-- [SDCS-REPAIRSKILL] A hired keeper learns to repair by repairing. Every paid
@@ -1908,7 +2045,8 @@
          SearchRadiusBlocks: the ring radius in blocks (Chebyshev) of the
              sdcscover console bench ONLY. Clamped 1 to 12. The live scans
              size their own ring from the order's area radius (the guard
-             patrol metres or the cover follow area metres), a posted
+             patrol metres, a hire's stance Leash CoverAreaMetres or Cover
+             FreeAreaMetres), a posted
              bandit's leash (SentryLeashMetres or DeathGuardLeashMetres)
              or BoundStepMetres.
          MaxCandidates: the most spots one scan keeps before it stops. Clamped
@@ -1958,8 +2096,10 @@
              spots (P4c1 holds the base hold for everyone).
          ReentryCooldownSeconds: the no-cover wait after they leave a
              spot, so a flanked leave does not re-commit at once.
-         FollowAreaMetres: the area radius for a hired follow order,
-             around their leader.
+         FreeAreaMetres: the area radius round themselves for anyone not on
+             a hired follow (a bandit, a wild survivor, a hire on a job), and
+             the revive hide's ring. A hired follower uses the area of their
+             stance (Leash CoverAreaMetres).
          FlankCheckSeconds: the most often the held spot is re-traced for
              a flank, in seconds.
          NoSpotCooldownSeconds: the no-cover wait after a scan finds no
@@ -1979,8 +2119,6 @@
         <ThreatHitWindowSeconds>5</ThreatHitWindowSeconds>
         <!-- GunThreatMemorySeconds: after a threat has engaged (it targeted them, their leader or a squad mate; a bandit, another bandit; or it hurt them), it still counts as a GUN THREAT for this long, s. -->
         <GunThreatMemorySeconds>15</GunThreatMemorySeconds>
-        <!-- GunThreatLeashMetres: how far from their leader a gun threat may sit and still authorise a Defensive hire to answer it, and holds their engagement commitment to it, m. -->
-        <GunThreatLeashMetres>40</GunThreatLeashMetres>
         <LeanBodyDegrees>25</LeanBodyDegrees>
         <LeanSpeed>4</LeanSpeed>
         <LeanWallMarginMetres>0.1</LeanWallMarginMetres>
@@ -1989,11 +2127,13 @@
         <MinHoldSeconds>6</MinHoldSeconds>
         <AdvanceHoldSeconds>3</AdvanceHoldSeconds>
         <ReentryCooldownSeconds>2</ReentryCooldownSeconds>
-        <FollowAreaMetres>8</FollowAreaMetres>
+        <FreeAreaMetres>8</FreeAreaMetres>
         <!-- LeaderMoveMarginMetres: slack beyond their follow cover area; their held spot is left and re-picked at the leader's current position when the leader is this far past it, m. -->
         <LeaderMoveMarginMetres>2</LeaderMoveMarginMetres>
         <FlankCheckSeconds>0.5</FlankCheckSeconds>
         <NoSpotCooldownSeconds>3</NoSpotCooldownSeconds>
+        <!-- NoSpotBackoffMaxSeconds: repeated no-cover exits against the same threat double the no-cover wait (NoSpotCooldownSeconds, or Bandits NoCoverRetrySeconds for a charge) up to this, so a fight with no cover does not interrupt what they do every few seconds; a spot, a shelter or another threat starts over; at or below the base wait it is off, s. -->
+        <NoSpotBackoffMaxSeconds>24</NoSpotBackoffMaxSeconds>
         <!-- HideSeconds: how long they stay hidden in cover before they pop out to fire, s. -->
         <HideSeconds>2</HideSeconds>
         <!-- FireMinSeconds: the shortest out-of-cover firing window one cycle rolls, s. -->
@@ -2033,8 +2173,8 @@
         <DefensiveCloseInMetres>5</DefensiveCloseInMetres>
         <!-- DefensiveAssistMetres: the distance from their leader at which a Defensive melee holder steps out toward a gunman that targets the party (them, their leader or a squad mate), m (5 to 40). -->
         <DefensiveAssistMetres>15</DefensiveAssistMetres>
-        <!-- HuntingLeashMetres: the distance from their leader at which a Hunting hire engages any enemy they see, and keeps their fight commitment, m (8 to 40). -->
-        <HuntingLeashMetres>20</HuntingLeashMetres>
+        <!-- MeleeCloseEnemyMetres: a survivor or hire holding a melee weapon leaves cover (and its bound hops) for any living enemy within this distance of them and goes for it, whatever gunman the cover was for; Hold fire is unchanged, and an enemy already marked out of their reach does not count, m (0 = off). -->
+        <MeleeCloseEnemyMetres>4</MeleeCloseEnemyMetres>
         <!-- HireDropUnseenSeconds: a hire holds a fight only on an enemy she has seen, heard or been hurt by within this many seconds; after that she lets it go and follows, s (2 to 60). -->
         <HireDropUnseenSeconds>10</HireDropUnseenSeconds>
         <!-- ShelterMetres: how close to their leader a sheltering (spotless, Wait-mode) hired holder crouches, m. -->
@@ -2051,10 +2191,113 @@
         <FocusMemorySeconds>3</FocusMemorySeconds>
         <!-- FocusOtherScore: the score a non-focus target gets while the squad holds a focus (0.75 to 1). -->
         <FocusOtherScore>0.9</FocusOtherScore>
+        <!-- SquadOutShare: the share of a hired squad's shooters in cover that may be out firing at once (rounded up, at least 1; a squad of 1 or 2 is never held back; 1 = no stagger). -->
+        <SquadOutShare>0.5</SquadOutShare>
+        <!-- BanditOutShare: the same share for the bandits shooting at one target (1 = no stagger). -->
+        <BanditOutShare>0.5</BanditOutShare>
+        <!-- Bounding: an advancing squad moves up one at a time while the others pop out and cover the mover (true / false). -->
+        <Bounding>true</Bounding>
+        <!-- MoveTokenSeconds: the longest one squad mover holds the move before the next may go (a stalled mover never blocks the squad longer), s. -->
+        <MoveTokenSeconds>10</MoveTokenSeconds>
+        <!-- SquadFlank: an Aggressive or Standard hire on a follow moves round an enemy that has stayed hidden from the whole squad, one flanker per squad (true / false). -->
+        <SquadFlank>true</SquadFlank>
+        <!-- BanditSquadFlank: the same for the bandits on one target, a hire or a player who stays hidden (needs Bandits SlotFlank on) (true / false). -->
+        <BanditSquadFlank>true</BanditSquadFlank>
+        <!-- SquadFlankHiddenSeconds: how long no one in the squad has seen the target while still fighting it before one of them flanks, s. -->
+        <SquadFlankHiddenSeconds>8</SquadFlankHiddenSeconds>
+        <!-- SquadFlankMinInCover: how many of the squad (the flanker counted) must hold cover before one flanks. -->
+        <SquadFlankMinInCover>2</SquadFlankMinInCover>
+        <!-- SquadFlankMinDegrees: how far round the target (seen from it) the flank spot must be from her and from every mate in cover, deg. -->
+        <SquadFlankMinDegrees>45</SquadFlankMinDegrees>
+        <!-- SquadFlankCooldownSeconds: after a squad flank ends, how long before anyone in that squad may flank again, s. -->
+        <SquadFlankCooldownSeconds>10</SquadFlankCooldownSeconds>
+        <!-- SquadFlankMaxSeconds: the longest a squad flank walk runs before she gives up, s. -->
+        <SquadFlankMaxSeconds>8</SquadFlankMaxSeconds>
+        <!-- SquadReportSeconds: with VerboseLogging on, every squad in cover logs one summary line this often (how many in cover and out against the cap, the mover, the flanker and how long the target has been hidden), s; 0 = off. -->
+        <SquadReportSeconds>5</SquadReportSeconds>
+        <!-- SpotHoldSeconds: when a survivor or bandit leaves their cover spot alive (to pop out and fire, or any other leave), the spot stays theirs this long so no mate takes it while they are out, s. Death, a despawn and a move to a new spot release it at once. 0 = off (released at once). -->
+        <SpotHoldSeconds>3</SpotHoldSeconds>
+        <!-- SpotSpacingMetres: a cover spot within this distance of a spot another survivor or bandit holds (or holds while popped out) is not taken, so one grenade does not catch the squad, m. 0 = off. -->
+        <SpotSpacingMetres>3</SpotSpacingMetres>
     </Cover>
 
-    <!-- [SDCS-STEALTH] The stealth kill: a HIRED melee holder on the Hunting
-         stance crouch-walks in on an unaware enemy inside the leader's hunting
+    <!-- [SDCS-LEASH] The leash of a hire, one block per stance (Defensive,
+         Aggressive, HoldFire, Hunting - that block is the Standard stance, whose keys
+         are named Hunting). Every distance is measured from their
+         leader and holds for a hire on Follow or Loot unless it says otherwise.
+         HoldMetres: how far THEY may stand from the leader in a fight; past it
+             their hold lets go and they follow (a melee step never takes them
+             farther), m.
+         CommitMetres: how far an ENEMY may be from the leader and still be
+             fought once the fight started; for Hunting also the distance at
+             which they start a fight with any enemy they see and stalk one
+             for a stealth kill, m.
+         CoverAreaMetres: the radius of their cover, re-take and squad flank
+             search. At or below CoverSelfAboveMetres it is centred on the
+             leader; above it, on themselves, and any spot farther than their
+             HoldMetres from the leader is skipped. A search ring never reaches
+             past 12 blocks, m.
+         FollowBreakMetres (Aggressive, Hunting): past this from the leader
+             following wins over the fight (catch-up), m.
+         AssistWalkMetres (Defensive, Aggressive, Hunting): a hire with a gun
+             walks toward an enemy going for the leader or a squad mate only
+             while it is within this of the leader, m.
+         The formation they follow in scales every value above: Close by
+         FormationCloseScale, Far by FormationFarScale, Normal by 1. Their
+         spacing is their formation slot distance while they hold a slot, else
+         their follow distance; at or below FormationCloseAtOrBelowMetres it is
+         Close, at or above FormationFarAtOrAboveMetres Far, between them (and
+         unset) Normal. After the scale the leash distances are kept between 8
+         and MaxMetres and the cover area between 0 and MaxMetres.
+         GunThreatMetres: how far from their leader a gun threat may sit and
+             still authorise a Defensive or Hunting hire to answer it at range,
+             keep their commitment to it, bound toward it, or (Aggressive) seek
+             it after losing sight, m. Every stance.
+         ReturnBandMetres: once released past HoldMetres (or past
+             FollowBreakMetres) they come back under the leash only inside the
+             line minus this, so they do not flip at the line, m. 0 is the
+             plain line.
+         MaxMetres: the ceiling of every leash distance, m (never below 8).
+             Keep it under 60: past 60 m the follow order teleports a hire to
+             the player whatever they are doing. -->
+    <Leash>
+        <Defensive>
+            <HoldMetres>30</HoldMetres>
+            <CommitMetres>20</CommitMetres>
+            <AssistWalkMetres>20</AssistWalkMetres>
+            <CoverAreaMetres>8</CoverAreaMetres>
+        </Defensive>
+        <Aggressive>
+            <HoldMetres>40</HoldMetres>
+            <CommitMetres>40</CommitMetres>
+            <FollowBreakMetres>40</FollowBreakMetres>
+            <AssistWalkMetres>30</AssistWalkMetres>
+            <CoverAreaMetres>8</CoverAreaMetres>
+        </Aggressive>
+        <HoldFire>
+            <HoldMetres>30</HoldMetres>
+            <CommitMetres>20</CommitMetres>
+            <CoverAreaMetres>8</CoverAreaMetres>
+        </HoldFire>
+        <Hunting>
+            <HoldMetres>30</HoldMetres>
+            <CommitMetres>30</CommitMetres>
+            <FollowBreakMetres>30</FollowBreakMetres>
+            <AssistWalkMetres>20</AssistWalkMetres>
+            <CoverAreaMetres>8</CoverAreaMetres>
+        </Hunting>
+        <GunThreatMetres>40</GunThreatMetres>
+        <ReturnBandMetres>3</ReturnBandMetres>
+        <FormationCloseScale>1</FormationCloseScale>
+        <FormationFarScale>1</FormationFarScale>
+        <FormationCloseAtOrBelowMetres>2</FormationCloseAtOrBelowMetres>
+        <FormationFarAtOrAboveMetres>5</FormationFarAtOrAboveMetres>
+        <CoverSelfAboveMetres>8</CoverSelfAboveMetres>
+        <MaxMetres>50</MaxMetres>
+    </Leash>
+
+    <!-- [SDCS-STEALTH] The stealth kill: a HIRED melee holder on the Standard
+         stance (keys named Hunting) crouch-walks in on an unaware enemy within the standard
          leash and strikes while still crouched, so the game's own sneak-attack
          bonus applies; the ordered target id (the SdcsStealthTargetId cvar,
          written by the leader order) is a second trigger that works from any
@@ -2111,7 +2354,50 @@
         <SightGraceAllStalks>true</SightGraceAllStalks>
         <!-- HoldCrouchesWithLeader: a hire holding on an enemy stays crouched while you crouch; false = they crouch only under gunfire (true or false). -->
         <HoldCrouchesWithLeader>true</HoldCrouchesWithLeader>
+        <!-- LeaderShotLiftSeconds: while you crouch, your hires do not walk up to or shoot an enemy that cannot see you; after you fire a loud shot (an unsilenced gun or an explosion; a bow and most silenced guns fired crouched stay under it) that hold is off for this long for every target, s (0 or less = your shot never lifts it). -->
+        <LeaderShotLiftSeconds>10</LeaderShotLiftSeconds>
+        <!-- FightHoldsStalkSeconds: no automatic stalk in a fight. While your squad fired at, hit or was hit by an enemy (a hire or you; your loud shot counts too) within this many seconds, a Standard hire fights normally instead of starting a stalk. A stalk already running keeps going, and your Stealth kill order and your mark while you crouch still start one, s (0 = off). -->
+        <FightHoldsStalkSeconds>10</FightHoldsStalkSeconds>
+        <!-- FinishReleaseSeconds: when a hire's quiet kill strike does not kill (or the target noticed them and they charge), your other hires leave the target to them while it fights only them; they join when it hurts the hire, goes for anyone else, or once the hire has been off it this long, s. A melee, bow or crossbow hire may help at once. -->
+        <FinishReleaseSeconds>3</FinishReleaseSeconds>
+        <!-- FinishMaxSeconds: the others join at the latest this long after the strike or the charge, s (0 or less: they join as soon as the target turns on the hire). -->
+        <FinishMaxSeconds>20</FinishMaxSeconds>
     </Stealth>
+
+    <!-- [SDCS-SNIPE] The Snipe pick on the mark wheel: the hire with the longest range gun shoots your marked
+         target from where she stands, steps aside or walks for a clear line, and keeps firing until it dies or
+         notices your party. Your other hires leave it to her until her first shot. Read once at first use. -->
+    <Snipe>
+        <!-- GiveUpSeconds: the order ends this long after you gave it or after her last shot on the target, s. -->
+        <GiveUpSeconds>60</GiveUpSeconds>
+        <!-- MaxRangeMetres: the farthest she fires from on her snipe target, m (0 = her gun's own range). -->
+        <MaxRangeMetres>0</MaxRangeMetres>
+        <!-- NoGunSeconds: the order ends once she has held no usable gun (none in hand, or out of ammo) this long, s. -->
+        <NoGunSeconds>3</NoGunSeconds>
+    </Snipe>
+
+    <!-- [SDCS-ALLYICON] The automatic combat icons: in a fight with a bandit near you, every survivor in range
+         carries a colour on screen. Green for your hires and your party's hires, red for a bandit your side has
+         spotted (or a survivor who turned on you), grey for a survivor who is neither. Your target keeps its skull.
+         No icon in a fight with only zombies. Read once at first use. -->
+    <Markers>
+        <!-- AllyIcons: show the green icon over your hires and your party members' hires (true / false). -->
+        <AllyIcons>true</AllyIcons>
+        <!-- EnemyIcons: show the red icon over a spotted bandit or a survivor fighting you (true / false). -->
+        <EnemyIcons>true</EnemyIcons>
+        <!-- NeutralIcons: show the grey icon over a survivor who is neither friend nor foe (true / false). -->
+        <NeutralIcons>true</NeutralIcons>
+        <!-- CombatMetres: how near you a survivor fighting a bandit (or a bandit fighting) must be to start the icons, and how far red and grey reach, m. -->
+        <CombatMetres>40</CombatMetres>
+        <!-- CombatLingerSeconds: how long the icons stay after the last such fighter was seen, s. -->
+        <CombatLingerSeconds>5</CombatLingerSeconds>
+        <!-- AllyIconMetres: how far the green icon reaches, m (0 = no limit). -->
+        <AllyIconMetres>0</AllyIconMetres>
+        <!-- SpottedSeconds: how long a bandit stays red after your side last saw him, s. -->
+        <SpottedSeconds>10</SpottedSeconds>
+        <!-- PartyMarks: not active yet: party target skulls are not shared in this version, so this switch does nothing for now (true / false). -->
+        <PartyMarks>true</PartyMarks>
+    </Markers>
 
     <!-- [SDCS-POICLEAR] The clear-this-POI hire order: she works the sleepers of the POI her leader stands in,
          nearest first, and waits for him at the next room. Read once at first use. -->
@@ -2248,6 +2534,12 @@
         <RefusalEjectSeconds>5</RefusalEjectSeconds>
         <!-- HoldReleaseSpeed: the post-trip hold also releases at or below this speed, m/s (0.05 to 3). -->
         <HoldReleaseSpeed>0.4</HoldReleaseSpeed>
+        <!-- ExitBlockEnabled: true keeps your own exit key from working while the vehicle you sit in is moving or airborne (any vehicle), with a short message; false lets you out anywhere. Death, a destroyed vehicle and every forced exit still take you out. -->
+        <ExitBlockEnabled>true</ExitBlockEnabled>
+        <!-- ExitBlockSpeed: faster than this the vehicle counts as moving, m/s. A hired passenger whose leader left also stays in her seat until the vehicle is slower than this and grounded (with ExitBlockEnabled false as well). -->
+        <ExitBlockSpeed>1</ExitBlockSpeed>
+        <!-- ExitBlockAirborneMetres: with no wheel on the ground, not floating in water, and its lowest point higher than this over the ground under it, the vehicle counts as airborne, m. -->
+        <ExitBlockAirborneMetres>2</ExitBlockAirborneMetres>
         <!-- Every Flight number below is an estimate while the flight is tuned and loads as written. Only a value that would break the maths loads its default with a warning: not a number, or zero or less for the few that are divided by or size a loop. -->
         <!-- FlightCruiseAgl: how high above the highest thing ahead of it she cruises in a flight trip, m. -->
         <FlightCruiseAgl>120</FlightCruiseAgl>
@@ -2323,11 +2615,11 @@
         <FlightVerticalSlowMetres>40</FlightVerticalSlowMetres>
         <!-- FlightVerticalBrake: the braking the slow down plans on, m/s2; closing faster than she could stop at this, she reverses. -->
         <FlightVerticalBrake>0.8</FlightVerticalBrake>
-        <!-- FlightVerticalStationMetres: over the pad within this and on station (FlightVerticalStationSpeed, FlightVerticalStationSeconds), she starts down, m; drifting past twice this she holds her height until back. -->
+        <!-- FlightVerticalStationMetres: over the pad within this (a tilt-to-move craft: FlightVerticalTiltLandMetres) and on station (FlightVerticalStationSpeed, FlightVerticalStationSeconds), she starts down, m; drifting past twice this she holds her height until back (a tilt-to-move craft never holds: it keeps sinking and steers back). -->
         <FlightVerticalStationMetres>2</FlightVerticalStationMetres>
         <!-- FlightVerticalPadHalfMetres: half the side of the square of clear ground a vertical landing needs, m. -->
         <FlightVerticalPadHalfMetres>2</FlightVerticalPadHalfMetres>
-        <!-- FlightVerticalPadSearchMetres: the waypoint itself first; else the nearest clear pad within this of it, m. None found, she holds over the waypoint. -->
+        <!-- FlightVerticalPadSearchMetres: the waypoint itself first; else the nearest clear pad within this of it, m. None found, she holds over the waypoint. A tilt-to-move craft lands on a strip instead (the FlightStrip keys) and never uses the pad keys. -->
         <FlightVerticalPadSearchMetres>40</FlightVerticalPadSearchMetres>
         <!-- FlightVerticalPadMaxRise: the most the ground may rise across a pad, blocks. -->
         <FlightVerticalPadMaxRise>1</FlightVerticalPadMaxRise>
@@ -2341,7 +2633,7 @@
         <FlightVerticalEaseAgl>10</FlightVerticalEaseAgl>
         <!-- FlightVerticalCreepThrottle: the least forward input on the way in to the pad, so she never stops short of it (0 to 1). -->
         <FlightVerticalCreepThrottle>0.1</FlightVerticalCreepThrottle>
-        <!-- FlightVerticalStationBrakeGain: over the pad, the reverse input for each m/s she still moves forward, to hold her still. -->
+        <!-- FlightVerticalStationBrakeGain: over the pad, the reverse input for each m/s she still moves forward, to hold her still. A tilt-to-move craft also brakes by it on the climb and in cruise: nose up by this share of full for each m/s she closes faster than she could stop at FlightVerticalBrake (0 or less: full nose up the moment she is faster). -->
         <FlightVerticalStationBrakeGain>0.5</FlightVerticalStationBrakeGain>
         <!-- FlightVerticalYawFullDegrees: she turns at full yaw input once she faces this far off her bearing, deg. -->
         <FlightVerticalYawFullDegrees>30</FlightVerticalYawFullDegrees>
@@ -2367,6 +2659,98 @@
         <FlightVerticalLiftoffStallSeconds>5</FlightVerticalLiftoffStallSeconds>
         <!-- FlightVerticalLiftoffMinGainMetres: the climb that counts as height gained for the lift-off stall, m. -->
         <FlightVerticalLiftoffMinGainMetres>1</FlightVerticalLiftoffMinGainMetres>
+        <!-- FlightVerticalTiltMaxDegrees: a tilt-to-move helicopter (no forward thrust key: it moves by tipping its nose) tips its nose down this far at full throttle and up this far at full brake, deg. The FlightVertical keys from here to FlightVerticalTiltBrake act on such a craft only. -->
+        <FlightVerticalTiltMaxDegrees>15</FlightVerticalTiltMaxDegrees>
+        <!-- FlightVerticalTiltYawDegrees: a tilt-to-move craft tips no nose down while her heading is further off her bearing than this, so she turns first, level, deg. -->
+        <FlightVerticalTiltYawDegrees>30</FlightVerticalTiltYawDegrees>
+        <!-- FlightVerticalPitchLeadFactor: a tilt-to-move craft judges its nose where it will settle: this times the craft's angular drag time times the nose rate ahead of where it is. -->
+        <FlightVerticalPitchLeadFactor>1.35</FlightVerticalPitchLeadFactor>
+        <!-- FlightVerticalHoverFeedforward: the share of the collective that holds a tilt-to-move craft level at its tilt and rotor speed added to the climb demand (0 = off, 1 = all of it). -->
+        <FlightVerticalHoverFeedforward>1</FlightVerticalHoverFeedforward>
+        <!-- FlightVerticalCruiseCollectiveFloor: a tilt-to-move craft never drops its collective under this in Cruise and Arrive (at 0 or more it keeps the forward speed cap; a negative collective lowers it). -->
+        <FlightVerticalCruiseCollectiveFloor>0</FlightVerticalCruiseCollectiveFloor>
+        <!-- FlightVerticalTiltTurbo: true lets a tilt-to-move craft press its turbo key in Cruise. -->
+        <FlightVerticalTiltTurbo>false</FlightVerticalTiltTurbo>
+        <!-- FlightVerticalChordAgl: under this height in the lift off and the descent a tilt-to-move craft presses its nose up and nose down keys together when no pitch key fires (they cancel and hold the wheel brake), m. -->
+        <FlightVerticalChordAgl>3</FlightVerticalChordAgl>
+        <!-- FlightVerticalParkCollective: the collective a parked tilt-to-move craft holds while she sits at the controls (with the brake chord), -1 to 1. -->
+        <FlightVerticalParkCollective>-1</FlightVerticalParkCollective>
+        <!-- FlightVerticalPadMarginMetres: a tilt-to-move craft's rotor reach is her measured horizontal half-span plus this, m: on a landing strip that much ground each side of its centreline must be clear of all but low clutter (FlightVerticalRotorClearMetres). -->
+        <FlightVerticalPadMarginMetres>2</FlightVerticalPadMarginMetres>
+        <!-- FlightVerticalNudgeGuardSpeed: under this speed a tilt-to-move craft keeps the game's stuck-vehicle push (a shove along the nose when the vehicle barely moves with its wheel brake off) from firing: a tick with no pitch key holds the brake chord, a tick with the nose-down key alone sends no collective, m/s. -->
+        <FlightVerticalNudgeGuardSpeed>0.5</FlightVerticalNudgeGuardSpeed>
+        <!-- FlightVerticalRotorClearMetres: a tilt-to-move craft lands on the same strip the gyrocopter picks (the FlightStrip keys); within her rotor reach of its centreline (her measured half-span plus FlightVerticalPadMarginMetres) clutter up to this high may stand, nothing taller and no tree, m (whole metres). -->
+        <FlightVerticalRotorClearMetres>2</FlightVerticalRotorClearMetres>
+        <!-- FlightVerticalShortTripMetres: a tilt-to-move craft's trip shorter than this flies at FlightVerticalShortTripAgl over the highest thing ahead instead of the full cruise height, m. -->
+        <FlightVerticalShortTripMetres>300</FlightVerticalShortTripMetres>
+        <!-- FlightVerticalShortTripAgl: a tilt-to-move craft's cruise height over the highest thing ahead on a short trip (never above the full cruise height), m. -->
+        <FlightVerticalShortTripAgl>40</FlightVerticalShortTripAgl>
+        <!-- FlightVerticalSideGain: a tilt-to-move craft steers by its velocity: it turns its nose onto the change of velocity it needs and tips toward it. For each m/s she moves across the line to her aim, that change asks this share of full tilt against it, so sideways speed dies instead of carrying her round the pad. 0 turns the sideways part off. -->
+        <FlightVerticalSideGain>0.5</FlightVerticalSideGain>
+        <!-- FlightVerticalSteerMinDemand: under this steering demand (0 to 1, a share of full tilt) a tilt-to-move craft's nose blends back to facing her aim, or over the pad holds its heading, so a near zero demand never swings the nose about. -->
+        <FlightVerticalSteerMinDemand>0.1</FlightVerticalSteerMinDemand>
+        <!-- FlightVerticalSteerSwitchDegrees: a tilt-to-move craft points its nose along the steering demand and tips nose down, or opposite it and tips nose up, whichever is the smaller turn; it swaps between the two only when the other needs this much less turn, deg. -->
+        <FlightVerticalSteerSwitchDegrees>20</FlightVerticalSteerSwitchDegrees>
+        <!-- FlightVerticalPadHoldDemand: over the pad keeping station (on the way down FlightVerticalTiltLandHoldDemand) a tilt-to-move craft holds its heading while its steering demand is under this share of full tilt, so a small drift never spins it; a larger drift turns the nose again. 0 turns the hold off. -->
+        <FlightVerticalPadHoldDemand>0.25</FlightVerticalPadHoldDemand>
+        <!-- FlightVerticalTiltDescentRate: a tilt-to-move craft sinks this fast over the pad while higher than FlightVerticalTiltEaseAgl, m/s (FlightVerticalDescentRate is for every other vertical craft). -->
+        <FlightVerticalTiltDescentRate>10</FlightVerticalTiltDescentRate>
+        <!-- FlightVerticalTiltEaseAgl: below this height a tilt-to-move craft's sink eases from FlightVerticalTiltDescentRate toward FlightVerticalTouchdownRate, m. -->
+        <FlightVerticalTiltEaseAgl>20</FlightVerticalTiltEaseAgl>
+        <!-- FlightVerticalTiltDescentYawSpeed: coming down, a tilt-to-move craft presses no yaw key while her speed (sink included) is over this, m/s: a turn at speed banks her and slides her off the pad. Her nose still brakes her drift fore and aft; slower than this she turns as usual. -->
+        <FlightVerticalTiltDescentYawSpeed>3</FlightVerticalTiltDescentYawSpeed>
+        <!-- FlightVerticalTiltLandMetres: a tilt-to-move craft may set down with its centre anywhere within this of her touchdown point, m. She starts down once on station within it, and on the way down inside it she only brakes her drift and never pulls back toward the touchdown point; past it she steers back. 0 or less: FlightVerticalStationMetres. -->
+        <FlightVerticalTiltLandMetres>4</FlightVerticalTiltLandMetres>
+        <!-- FlightVerticalTiltLandHoldDemand: on the way down a tilt-to-move craft holds her heading while her steering demand is under this share of full tilt, within FlightVerticalTiltLandMetres of the pad (FlightVerticalPadHoldDemand rules on station). 0 turns this hold off. -->
+        <FlightVerticalTiltLandHoldDemand>0.15</FlightVerticalTiltLandHoldDemand>
+        <!-- FlightVerticalTiltGlide: true makes a tilt-to-move craft fly a straight sloped line from her route down to a low hover over the pad (FlightVerticalTiltGlideDegrees, FlightVerticalTiltGlideHoverAgl), slowing along it, then set down; anything tall on the line keeps her over it. false: she flies in at her cruise height, stops high over the pad and comes straight down. -->
+        <FlightVerticalTiltGlide>true</FlightVerticalTiltGlide>
+        <!-- FlightVerticalTiltGlideDegrees: the glide's line rises this steeply from the low hover over the pad, deg above level; she joins it once her height reaches it. Outside 0 to 90 there is no glide. -->
+        <FlightVerticalTiltGlideDegrees>30</FlightVerticalTiltGlideDegrees>
+        <!-- FlightVerticalTiltGlideHoverAgl: the glide's line ends this high over the pad's surface, m. -->
+        <FlightVerticalTiltGlideHoverAgl>3</FlightVerticalTiltGlideHoverAgl>
+        <!-- FlightVerticalTiltGlideSettleSpeed: at the glide's end, inside FlightVerticalTiltLandMetres of the pad she only brakes her drift, and starts down once slower than this, m/s (or after FlightVerticalTiltGlideSettleSeconds there). A glide never keeps station. -->
+        <FlightVerticalTiltGlideSettleSpeed>1</FlightVerticalTiltGlideSettleSpeed>
+        <!-- FlightVerticalTiltGlideSettleSeconds: at the glide's end she starts down anyway once she has been this long inside FlightVerticalTiltLandMetres of the pad since she last entered it, s. -->
+        <FlightVerticalTiltGlideSettleSeconds>3</FlightVerticalTiltGlideSettleSeconds>
+        <!-- FlightVerticalTiltGlideStopMetres: a glide that stops short (slower than FlightVerticalTiltGlideSettleSpeed for FlightVerticalTiltGlideSettleSeconds) outside FlightVerticalTiltLandMetres but within this of the pad starts down where she is and steers back in as she sinks, m. 0 or less: she stays on the line until inside the land circle. -->
+        <FlightVerticalTiltGlideStopMetres>10</FlightVerticalTiltGlideStopMetres>
+        <!-- FlightVerticalTiltNoseUpSpeed: farther than FlightVerticalSlowMetres from her aim a tilt-to-move craft tips nose up (flying backwards) only to brake while she still moves forward faster than this, m/s; otherwise she turns to face where she is going. -->
+        <FlightVerticalTiltNoseUpSpeed>1</FlightVerticalTiltNoseUpSpeed>
+        <!-- FlightVerticalTiltGlideHeadingDegrees: in the glide, and coming down inside FlightVerticalTiltLandMetres of the touchdown point after it, a tilt-to-move craft keeps her nose within this many degrees of her approach line (the strip's heading), or of its opposite tipping nose up to brake; slower than FlightVerticalTiltGlideSettleSpeed over the ground the limit is off, so she can turn to the touchdown point and creep in; 0 = no limit, deg. -->
+        <FlightVerticalTiltGlideHeadingDegrees>10</FlightVerticalTiltGlideHeadingDegrees>
+        <!-- FlightVerticalTiltEntryMetres: a tilt-to-move craft flies first to an entry point on her landing strip's extended centreline (FlightVerticalTiltFinalMetres out); within this of it she turns onto the strip's line and glides in to its touchdown point, m. A helipad block takes no entry: she flies straight to it and drops. -->
+        <FlightVerticalTiltEntryMetres>10</FlightVerticalTiltEntryMetres>
+        <!-- FlightVerticalTiltFinalMetres: a tilt-to-move craft's entry point sits this far before her strip's touchdown point on its extended centreline, whatever her height, never under FlightStripCone, m. On her way to it she already comes down along her glide line extended out past it (never under the corridor or sweep floors, never above her cruise height), so she meets it at about the line's height. -->
+        <FlightVerticalTiltFinalMetres>60</FlightVerticalTiltFinalMetres>
+        <!-- FlightVerticalTiltBrake: the braking a tilt-to-move craft's steering plans on as she slows toward the pad, keeps station and comes down, m/s2 (FlightVerticalBrake is for every other vertical craft). -->
+        <FlightVerticalTiltBrake>0.3</FlightVerticalTiltBrake>
+        <!-- FlightVerticalProbe: DEBUG ONLY. true makes a tilt-to-move craft run a fixed measuring script the first time she is on station over a found pad, before her descent, then the trip goes on as usual. It logs a [SDCS-PROBE] line every FlightVerticalProbeLogSeconds and one summary line per phase. Phase A hands off (height hold only); B the yaw key right, held then released; C the same to the left; D a nose down tilt, held then neutral; E the same nose up. Never on a balloon or any other craft. Keep it false for play. -->
+        <FlightVerticalProbe>false</FlightVerticalProbe>
+        <!-- FlightVerticalProbeHandsOffSeconds: the measuring script's phase A: no tilt and no yaw asked, the collective holding her height, s. -->
+        <FlightVerticalProbeHandsOffSeconds>10</FlightVerticalProbeHandsOffSeconds>
+        <!-- FlightVerticalProbeYawShare: the measuring script's phases B and C: the yaw key held, share of full (1 = the whole key). -->
+        <FlightVerticalProbeYawShare>1</FlightVerticalProbeYawShare>
+        <!-- FlightVerticalProbeYawSeconds: the measuring script's phases B and C: how long the yaw key is held, s. -->
+        <FlightVerticalProbeYawSeconds>2</FlightVerticalProbeYawSeconds>
+        <!-- FlightVerticalProbeYawReleaseSeconds: the measuring script's phases B and C: how long it is then released, s. -->
+        <FlightVerticalProbeYawReleaseSeconds>6</FlightVerticalProbeYawReleaseSeconds>
+        <!-- FlightVerticalProbeTiltShare: the measuring script's phases D and E: the tilt asked, share of FlightVerticalTiltMaxDegrees (nose down in D, nose up in E). -->
+        <FlightVerticalProbeTiltShare>0.2</FlightVerticalProbeTiltShare>
+        <!-- FlightVerticalProbeTiltSeconds: the measuring script's phases D and E: how long the tilt is asked, s. -->
+        <FlightVerticalProbeTiltSeconds>2</FlightVerticalProbeTiltSeconds>
+        <!-- FlightVerticalProbeTiltReleaseSeconds: the measuring script's phases D and E: how long it is then neutral, s. -->
+        <FlightVerticalProbeTiltReleaseSeconds>6</FlightVerticalProbeTiltReleaseSeconds>
+        <!-- FlightVerticalProbeAbortMetres: the measuring script stops, and the trip goes on, once she is farther than this from the pad, m (0 = no limit). -->
+        <FlightVerticalProbeAbortMetres>15</FlightVerticalProbeAbortMetres>
+        <!-- FlightVerticalProbeAbortHeightMetres: the measuring script stops once her height is more than this off the height she began it at, m (0 = no limit). -->
+        <FlightVerticalProbeAbortHeightMetres>5</FlightVerticalProbeAbortHeightMetres>
+        <!-- FlightVerticalProbeMinAgl: the measuring script never starts, and stops, under this height over the ground, m. -->
+        <FlightVerticalProbeMinAgl>30</FlightVerticalProbeMinAgl>
+        <!-- FlightVerticalProbeMoveSpeed: in the measuring script's summary a change of her forward or side speed this large counts as moved, m/s. -->
+        <FlightVerticalProbeMoveSpeed>0.2</FlightVerticalProbeMoveSpeed>
+        <!-- FlightVerticalProbeLogSeconds: the measuring script logs one sample line this often, s. -->
+        <FlightVerticalProbeLogSeconds>0.1</FlightVerticalProbeLogSeconds>
         <!-- FlightHelicopterClassEnabled: true lets her fly a helicopter class vehicle. Off until helicopters are tested. -->
         <FlightHelicopterClassEnabled>false</FlightHelicopterClassEnabled>
         <!-- FlightStripRetryMetres: how close to the destination a second strip search arms when the first found nothing on an under-loaded grid, m. -->

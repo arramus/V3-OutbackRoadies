@@ -12,11 +12,11 @@ you, loot, harvest, mine, craft at your workstations, read books, guard your bas
 
 Unzip into your `Mods` folder:
 
-1. **`0-XNPCCore-v3.5.00.zip` - required.** The survivors, the bandits, every order and menu, and the mod's code. On its own it runs
+1. **`0-XNPCCore-v3.5.02.zip` - required.** The survivors, the bandits, every order and menu, and the mod's code. On its own it runs
    with every voice and AI feature off.
 2. **Plus at most ONE add-on, if you want voice:**
-   - **`1-XNPCVoiceControl-Complete-v3.5.00.zip`** - AI chat, voice in and voice out. **Most players want this one.**
-   - **`1-XNPCVoiceControl-Voice-v3.5.00.zip`** - voice in and voice out only, no AI chat.
+   - **`1-XNPCVoiceControl-Complete-v3.5.02.zip`** - AI chat, voice in and voice out. **Most players want this one.**
+   - **`1-XNPCVoiceControl-Voice-v3.5.02.zip`** - voice in and voice out only, no AI chat.
 
 You should end up with `Mods/0-XNPCCore` and, if you took an add-on, `Mods/1-XNPCVoiceControl-Complete` or `Mods/1-XNPCVoiceControl-Voice` beside it. The add-on holds only models and helper servers; it does nothing without `0-XNPCCore`.
 
@@ -38,7 +38,11 @@ You should end up with `Mods/0-XNPCCore` and, if you took an add-on, `Mods/1-XNP
 
 Survivors live in towns and out in the wild. Walk up to one and press **E** to talk; hire them from that menu. A hire is paid weekly:
 the cost grows each week up to a cap, they ask you when it is due, and a missed payment ends the contract after a few grace days
-(`<Billing>` in modconfig.xml). Only their leader can give them orders.
+(`<Billing>` in modconfig.xml). To play without pay, set `<Billing><Enabled>` to `false`: no contract, no pay prompt and no quitting
+over pay (on a server the server's setting rules every player). Only their leader can give them orders.
+
+A new hire starts on the **Standard** stance (the old hunting name): they take on enemies near you and make stealth kills with a melee weapon. Pick another
+stance on the order wheel's **Stance** page, or set the starting stance with `<DefaultHireStance>` in modconfig.xml.
 
 ### How to command your hires
 
@@ -49,6 +53,7 @@ Three menus, each with one job, so every command has one home:
 | **Press E** on them | Up close: the game's own "Press E" reach, about 3.5 m in a survival game (a game value, not a mod setting) | The **top menu**: talk; hire or dismiss; **Follow me**; **Come here**; **Character...** (their character sheet and gear window); **Craft...**; and two links: **Order wheel** (opens the **;** wheel on them) and **Jobs and gear** (their hold-E menu, as a wheel page, for players who never hold E) |
 | **Hold E** on them | The same reach | **Work and gear**, one hire at a time: **Jobs**, **Roles**, **Equipment** (the equipment window: armour, weapon, ammo), **Emotes**, **Read** (books), **Progress**, **Inventory**, **Pick me up**. Rest the cursor on an entry or let go of E over it; a quick tap of E still talks. Jobs, Roles and Read show only on a survivor who can do that work |
 | **Order wheel**: the **;** key | Any distance | **Tactics**, for one hire or the whole squad: follow, stay, guard, come here, stance, **positioning** (follow distance, take point, go there, jump down, get in / out of your vehicle), formation, crouch, scout, guard and return, patrols |
+| **Mark key**: the middle mouse button | What your crosshair is on, up to 50 m | **Mark an enemy** with a red skull: it becomes the target of Go there and Stealth kill. Keep the key held a moment and the **mark wheel** opens on that enemy: **All attack** (every hire fights it, any stance; a whistle calls it off), **Stealth kill**, **Snipe** (the hire whose gun reaches farthest shoots it), **Clear**. A quick tap only marks |
 | **Voice** (Voice / Complete add-on) | A hire within 40 m, a stranger within 15 m | Everything by speech (see *Voice and AI add-on*) |
 | **Text chat** | The nearest NPC | Press **T** and type `@your message` in global chat (the `@` targets the nearest NPC) |
 
@@ -68,7 +73,7 @@ so it is how you give orders to hires out of reach and call them back:
   and **Formation** pages.
 - **Orders** - Crouch (a toggle: **Crouch** or **Resume**), Stand up, Scout, Guard and return, and the patrol trio (Record / Run /
   Cancel patrol).
-- **Stance** - Aggressive / Defensive / Hold fire / Disengage.
+- **Stance** - Aggressive / Standard (a new hire's stance; the old hunting name) / Defensive / Hold fire / Disengage.
 - **Position** - Close (1 m), Normal (2.5 m) and Far (5 m), drawn as the real metres; Point (they lead 2 m ahead of you); Go there
   (the spot under your crosshair when the wheel opened); Jump down; Get in / Get out (your vehicle).
 - **Formation** - the eight compass bearings (north at the top). Each companion keeps its own distance; the socket sets the direction
@@ -78,6 +83,10 @@ so it is how you give orders to hires out of reach and call them back:
   uses a workstation only with its role), **Weapons**, **Emotes**, **Read**, **Progress**, **Inventory** and **Pick me up**. Their craft
   window is **Press E > Craft...**.
 
+**Combat icons.** In a fight with bandits near you, a small icon shows who is who: **green** over your hires (and your party members'
+hires), **red** over a bandit your side has spotted, **grey** over a survivor who is neither. They fade a few seconds after the fight.
+Settings.xml `<Markers>` switches each colour off.
+
 ---
 
 ## What Your Hires Can Do
@@ -86,7 +95,7 @@ Each line names the `MANUAL.md` section with the details.
 
 - **Follow, stay and guard** - they keep their distance (Close, Normal, Far), take a formation bearing, take point, go where you
   point, patrol a route you record, and guard a spot (several guards on one spot spread out). *Order Wheel.*
-- **Fight** - four stances (Aggressive, Defensive, Hold fire, Disengage); they take cover and peek, swap to melee up close, heal
+- **Fight** - four stances (Standard, a new hire's stance; Aggressive; Defensive; Hold fire) and Disengage; they take cover and peek, swap to melee up close, heal
   themselves with what they carry, and get more accurate as they level up. *Survivors' aim; Survivor Settings.*
 - **Jobs** (hold E > Jobs) - follow and loot as you go, loot around a spot (bags, containers, and fresh kills they butcher), harvest
   wood, plants and crops, mine ore, clay and stone, and keep your base repaired. A full pack pauses the job; empty it and they go back.

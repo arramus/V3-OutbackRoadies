@@ -2,6 +2,169 @@
 
 Release notes, newest first. How to install and use the mod is in `ReadMeFirst.md`, next to this file.
 
+## What's New in 3.5.02
+
+3.5.02 is the first public release since 3.5.00 (3.5.01 was never released; its fixes are here). It needs the same game and SCore as
+3.5.00: **7 Days to Die 3.5** and **SCore 3.5.8.1508 or later**.
+
+**If you edited `Settings.xml`:** start from the new file. The hire leash moved out of `<Cover>` into a new `<Leash>` section, one block per
+stance; the old `<Cover><HuntingLeashMetres>`, `<FollowAreaMetres>` and `<GunThreatLeashMetres>` are no longer read (the cover search
+round an NPC who is not following you is now `<Cover><FreeAreaMetres>`). With an add-on, also take its new `modconfig.xml`: it has new keys.
+
+### New features
+
+**Squad tactics**
+- **Staggered cover pops.** About half of a squad's shooters pop out of cover to fire at once while the rest stay down, so the squad keeps
+  up a steady fire instead of all ducking together. Your hires count as one squad, and the bandits shooting at one target as another; a
+  squad of one or two is never held back. Settings.xml `<Cover><SquadOutShare>` and `<BanditOutShare>` (0.5; 1 = no stagger).
+- **Bounding overwatch.** A squad moving up moves one at a time: the mover goes while her mates pop out and cover her, firing only at an
+  enemy they can see. `<Cover><Bounding>` (on) and `<MoveTokenSeconds>` (10: the longest one mover holds the squad).
+- **Flanking.** When an enemy has stayed hidden from the whole squad for 8 s while two or more of them hold cover, one Aggressive or
+  Standard hire with a gun moves at least 45 degrees round it while her mates cover her; one flanker per squad, then a 10 s rest. Bandits do
+  the same to you or a hire who stays hidden in cover. `<Cover><SquadFlank>`, `<BanditSquadFlank>` and the `<SquadFlank...>` keys.
+- **They spread out in cover.** A cover spot stays hers for 3 s after she pops out, so a mate does not take it, and nobody takes a spot within
+  3 m of a squad mate's, so one grenade does not catch them all. Hires and bandits alike: `<Cover><SpotHoldSeconds>`, `<SpotSpacingMetres>`.
+- **One rescuer at a time.** Only one hire walks out to a downed squad mate; the others hold their cover instead of all running through the
+  open to the same body. `<Downed><OneRescuer>` (on), `<RescueClaimSeconds>` (3).
+
+**Marks and the mark wheel**
+- **The mark wheel.** Mark an enemy with the mark key (middle mouse) as before, but keep the key held for a moment: a small wheel opens on
+  that enemy with **Stealth kill**, **All attack**, **Snipe** and **Clear**. A quick tap still only marks. modconfig.xml
+  `<FormationRadial><MarkHoldSeconds>` (0.3; 0 turns the wheel off).
+- **All attack.** Every hire fights the marked enemy, in any stance, Hold fire included. A whistle calls it off.
+- **Stealth kill** from the wheel sends your best hire for a quiet kill (a melee weapon in her bag counts; an empty-handed hire takes it
+  out). Nobody else goes for that target, and if it notices her on the way in, a melee hire charges it. If her strike does not kill it and it fights
+  only her, your other hires let her finish; they join when it hurts her, turns on anyone else, or after a while
+  (`<Stealth><FinishReleaseSeconds>` 3, `<FinishMaxSeconds>` 20).
+- **Snipe.** The hire whose gun reaches farthest (a gun in her bag counts; she swaps to it) shoots the marked enemy from where she stands,
+  steps aside or walks in for a clear line, and keeps firing until it dies or notices your party. Your other hires leave it alone until her
+  first shot. A newer Snipe or Stealth kill on the same enemy hands it to the new hire. Settings.xml `<Snipe>`.
+- **Sneaking with your squad.** While you crouch, a mark only highlights: your hires do not walk up to or shoot an enemy that cannot see
+  you until it goes for the party, you pick All attack, or you fire a loud shot yourself (then they are free for
+  `<Stealth><LeaderShotLiftSeconds>`, 10 s; a bow or a silenced gun fired crouched stays quiet).
+
+**Combat icons**
+- **Friend or foe at a glance.** In a fight with bandits near you, people get a small icon: **green** over your hires and your party
+  members' hires, and within 40 m **red** over a bandit your side has spotted in the last 10 s (you looked at him, or one of your hires
+  saw him), **grey** over a survivor who is neither. Your marked target keeps its skull. A bandit nobody has spotted shows no icon, and a
+  fight with only zombies shows none at all. The icons fade 5 s after the fight. Settings.xml `<Markers>`.
+- **Spotting is shared with your party:** on a server, a bandit your party members or their hires spot turns red on your screen too.
+
+**Bandits**
+- **They follow a noise.** A bandit who hears you without seeing you walks to where the noise came from (not to where you are now) while
+  it is fresh, and searches there. `<Bandits><NoiseMemorySeconds>` (20).
+- **They hear your hires' gunfire** within their sight distance and walk to where the shot came from. `<Bandits><HearGunfire>`.
+- **Fewer explosives at once.** The throw slots are shared by you and your hires, so bringing hires no longer multiplies the bombs thrown
+  at your group. `<Bandits><SlotsThrowPerSquad>` (on).
+- **Gunmen hold a firing position.** A bandit with a gun who loses sight of his target looks for a spot that sees where it was, or crouches,
+  for 8 s before he goes looking (`<Bandits><GunHoldSeconds>`), instead of running at you.
+- **Everyone shoots through windows.** Survivors and bandits with guns shoot through glass panes like you do (bulletproof glass and walls
+  still stop the shot). Glass they cannot break, in a trader area or on protected land, blocks their shot. `<Combat><ShootThroughGlass>`.
+
+**Turrets**
+- **Bandits fight your turrets.** A turret that fires at a bandit, or at a bandit near him, becomes his target first (the auto, shotgun and
+  M60 turrets, the junk turret and the junk sledge): a bandit with an explosive throws it, a gunman shoots it from cover, a melee bandit
+  smashes it when close or hides from it. Once it is silenced he comes for you. Bandit damage to a turret ignores your land claim.
+  `<Bandits><FightTurrets>` and the `<Turret...>` keys.
+- **Turrets stop wasting shots.** Your shooting turrets no longer fire at a bandit or survivor through his cover: a junk turret tries his head and
+  his chest, a block turret traces its real line of fire, and it holds the shot when both are blocked. Zombies and players are unchanged.
+- **Explosions damage junk turrets** (any explosion, yours included) like a creature caught in the blast: full damage at the centre, none at
+  the edge, nothing through a wall. `<Bandits><TurretBlastDamage>` (on).
+
+**Survivors in a fight**
+- **Melee costs stamina.** A survivor's or bandit's melee swing in a fight costs the weapon's stamina as yours does, and when winded they wait
+  for it to come back (you hear them out of breath), so a bandit with a spear no longer out-swings you. Work swings (chopping, mining) stay
+  free. `<Combat><MeleeStamina>`, `<MeleeStaminaRegenPerSecond>` (10).
+- **An enemy she cannot reach:** a melee hire whose only enemy is out of reach (a roof, across a gap) takes a gun she carries that has ammo;
+  with none she takes cover near the party, or comes back to you. `<Combat><UnreachableFallbackSeconds>` (1).
+
+**Downed and revive**
+- **The revive item heals.** Reviving a hire with a first aid kit heals her as the kit would; a bandage as a bandage.
+- **Badly hurt, she stays out of it.** After a revive with an item that heals nothing she keeps hiding past the grace until she is back to
+  `<Downed><ReviveRejoinHealth>`, and with no cover to hide in she runs from the nearest threat (`<ReviveFleeMetres>`, 20).
+- **You are told when nobody can revive.** When no squad mate near a downed hire carries a revive item, you get a message and the nearest hire
+  says so, so you know to do it yourself. `<Downed><NoReviverSeconds>` (3), `<NoReviverMetres>` (40).
+
+**Hires**
+- **Their kills count for you.** A hire's kill gives you the XP, your party its share and the kill and quest credit, as your turret's kill
+  does, while she is within the server's party share range. `<Progression><LeaderKillXp>` (on).
+- **Hunting is now called Standard, and new hires start on it.** A Standard hire takes on enemies near you and makes quiet kills with a
+  melee weapon, but never starts a stalk while the squad is fighting. "Standard mode", "standard stance" and "default stance" pick it; the
+  old phrases still work. modconfig.xml `<DefaultHireStance>` picks another (its word for Standard is `hunting`); a hire who already has a stance keeps it.
+- **The whistle:** a whistled hire follows you first (no butchering or taking cover on the way) and keeps holding fire for at least 10 s
+  after the whistle, even once she is beside you. modconfig.xml `<Whistle><WhistleMinHoldSeconds>`.
+- **A leash per stance.** Settings.xml `<Leash>` sets, for each stance, how far from you a hire may fight, which enemies she takes on, how far
+  she searches for cover and when she breaks off to follow you. A Close or Far formation scales them, a 3 m band stops her flipping between
+  fighting and following on the line, and the ceiling is 50 m. Standard's leash is 30 m and Aggressive's 40 m, so
+  Aggressive is the loosest.
+- **Weekly pay can be switched off:** modconfig.xml `<Billing><Enabled>`. Off: no contract, no pay prompt and no quitting over pay (a
+  hire's existing contract pauses and resumes if you switch it back on). On a server, the server's setting rules every player.
+
+**Vehicles and the helicopter**
+- **She flies helicopters** that move by tipping the nose (no forward-thrust key): she lifts straight up, flies nose down, brakes nose up,
+  turns round rather than flying backwards, and holds the wheel brake on the ground. A short trip flies lower. Settings.xml `<Drive>`, the
+  `FlightVertical...` keys.
+- **Helicopter landings** use the same kind of landing strip as the gyrocopter (parked vehicles count as blocked, the rotor needs room): she
+  comes down a 30 degree glide line from a short final 60 m out and sets down within 4 m of the touchdown point. A **helipad** block
+  within 50 m of the waypoint wins: she drops straight onto it. With neither, she comes down on the road
+  through the waypoint, else at the waypoint itself. Over the pad she now sinks at 10 m/s until the last 20 m. The helipad block is now in the creative menu and crafted at a workbench
+  from concrete mix.
+- **Seats kept over a save.** Hires riding a vehicle when you save sit in the same seat after the load. An aircraft saved in the air is held
+  still until a hire takes the controls (she takes over from a player pilot too) and lands nearby; with nobody able to fly it, everyone is put
+  on the ground clear of it. `<Vehicle><RideBack...>` keys.
+- **No accidental jumps.** Your exit key does nothing while the vehicle is moving or in the air (a short message says why); stop or land
+  first. If you leave it another way (you die, you leave the game), your hires stay in their seats until it is down.
+  `<Drive><ExitBlockEnabled>`, `<ExitBlockSpeed>`, `<ExitBlockAirborneMetres>`.
+
+**Server owners and modders**
+- **`Hirable` false is honoured.** A class that sets SCore's `Hirable` to false shows no Hire in its talk menus and refuses the hire window and
+  a voice hire, with its own line ("Sorry, I'm not for hire.").
+- **New class property `SdcsTradable`:** `<property name="SdcsTradable" value="false"/>` hides Trade on an unhired survivor of that class and
+  refuses a voice trade.
+- **Custom traders open again.** A trader NPC added by a mod keeps the game's trader tick, so its trader area opens and talking to it no
+  longer fails with "Target refused to be locked". Our own survivors, and characters built on them (such as the humanoid characters in the author guide), stay as they were.
+- **At 0% AI block damage the building clear moves on at once.** A hire clearing a POI no longer swings at a locked door, trap or sealed
+  crate for 60 s: she gives it up straight away (a bandit's break-out of a sleeper hide is not weapon damage and still
+  breaks weak walls) and says once "My axe does nothing here. I'll find another way."
+
+**Troubleshooting**
+- With `<VerboseLogging>` on, every squad in a fight writes one summary line every 5 s (who is in cover, who is out, the mover, the flanker),
+  so a squad tactics report can show what happened. `<Cover><SquadReportSeconds>`.
+
+### Fixed
+A bandit blocked in a POI hide breaks out again (since 3.5.00 his break-out never started), and a refused break-out waits 8 s instead of
+interrupting his cover walk every few seconds. Rests between cover tries, throws and back-ups are kept per NPC (one NPC's rest used to
+cut every other's short). NPCs stop taking cover from a dead enemy, so hires move on about a second after the last kill. A melee target a
+storey away is given up at once only when nearly overhead (`<Combat><MeleeStoreyNearMetres>`), and an NPC who finds no cover backs off
+3, 6, 12 then 24 s instead of interrupting what she does every 3 s (`<Cover><NoSpotBackoffMaxSeconds>`). A target's own body, or a corpse
+between them, no longer hides an enemy from a survivor's or bandit's sight (`<Combat><SightCorpsePasses>`), and a base keeper stops
+repairing for a zombie in plain view. A Stealth kill order starts even when the target is outside the hire's view, an empty-handed hire
+takes her bag melee for it, and the squad's pick counts a melee weapon in a bag. A survivor's roll out of a two-on-one no longer stops on
+her own body and stalls into a zombie. A gunner seated in a vehicle holds a shot that would hit her own vehicle. A hire whose peeks from cover see nothing no longer keeps
+re-picking the same spot and leaning into her own wall: she tries her other side, and after two blind peeks she moves. A survivor or bandit who got up from a knockdown no longer
+blocks her own sight with her arm. Hires in a fight no longer walk back and turn to face you when an enemy sits right at 40 m: they
+hold on it a little longer and face the enemy, and a hire who is fighting stays standing when you crouch (a crouch order still works).
+A hire with a melee weapon no longer stays in cover while a bandit stands beside her: an enemy within 4 m takes her out of cover
+(`<Cover><MeleeCloseEnemyMetres>`), and a wall blocking her swing makes her walk round it instead of standing at it. Hires no longer
+crouch-walk off to stalk a bandit in the middle of a fight (`<Stealth><FightHoldsStalkSeconds>`).
+
+### Outstanding issues
+- **Helicopter landings are slow to start and not exact:** she joins her glide high (about 100 m up) and often settles for a road strip
+  when tall things crowd the strips near the waypoint; she sets down a few metres off the touchdown point, with no flare yet. Tested in
+  single player only.
+- **Party target skulls are not shared yet.** `<Markers><PartyMarks>` does nothing in this version; spotting (the red icons) is shared.
+- **Still open from 3.5.00:** the gyro can clip a tall tower or tree on a sharp turn in cruise; gyro take-offs can still be refused in a
+  tight spot; on a paved road only parked vehicles and 3D models taller than 0.5 m count as obstacles; vertical aircraft are untested on a
+  dedicated server; her spoken warnings when she is hungry or thirsty with nothing to eat are untested.
+- **Not yet tested in the field:** hires taking turns to pop out (the bandits' turns are tested), hires moving up one at a time, squad
+  flanking, spreading out in cover, one rescuer, All attack, a hire finishing her own quiet kill, your loud shot freeing crouched hires, your
+  own look turning bandits red, spotting shared on a server, bandits following a noise or your hires' gunfire, gunmen holding a firing
+  position, shooting through windows, melee stamina, the unreachable-enemy fallback, the revive heal, flee and "nobody can revive" message,
+  kill credit on a server and in a party, the Standard default and the whistle hold, the leash per stance, switching pay off, the helipad
+  recipe, a save with a player flying or a parked car or nobody able to fly, the exit key block, a voice trade refused by `SdcsTradable`, a
+  modded trader in a trader POI, the 0% AI block damage clear, an explosion in the open on a junk turret, the roll fix. Please report how
+  they go.
+
 ## What's New in 3.5.00
 
 3.5.00 is the first public release since 3.4.08: everything below is new since then.

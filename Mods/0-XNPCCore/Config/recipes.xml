@@ -10,6 +10,11 @@
 		<recipe name="itemNPCModMode" count="1">
 		</recipe>
 
+		<!-- HELIPAD: the stock helipad block, crafted at a workbench. A survivor flying a tilt helicopter drops straight onto one near her waypoint. -->
+		<recipe name="helipad" count="1" craft_area="workbench" tags="workbenchCrafting">
+			<ingredient name="resourceConcreteMix" count="50"/>
+		</recipe>
+
 	</append>
     
 </Config>

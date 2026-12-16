@@ -285,9 +285,9 @@ Four persistent stances plus one action. Controls hired NPC autonomous combat vi
 
 | ActionParam | Mode | Behavior |
 |------------|------|----------|
-| `0` | Defensive (default) | Fights what threatens the leader or a squad mate, and anything within the contact radius (`EngageContactRadius`, default 2.5 m) that is literally on top of you. They do not fire first: an enemy that has not noticed the party is left alone until it targets you or a squad mate. One holding a melee weapon steps out to a gunman within `<Cover><DefensiveCloseInMetres>` (5 m) of them, or to one shooting at the party within `<Cover><DefensiveAssistMetres>` (15 m) of you, instead of sheltering at your side. May walk toward an already-authorised enemy within the 8 m advance leash, but holds position instead of chasing. Following you, they take cover or move for a shot only at a spot you can see from where you stand, so they never slip into a building ahead of you; with none they crouch where they are. (Hold fire too; Aggressive and Hunting are not limited.) A Defensive group throws only at enemies that target the party. |
+| `0` | Defensive | Fights what threatens the leader or a squad mate, and anything within the contact radius (`EngageContactRadius`, default 2.5 m) that is literally on top of you. They do not fire first: an enemy that has not noticed the party is left alone until it targets you or a squad mate. One holding a melee weapon steps out to a gunman within `<Cover><DefensiveCloseInMetres>` (5 m) of them, or to one shooting at the party within `<Cover><DefensiveAssistMetres>` (15 m) of you, instead of sheltering at your side. May walk toward an already-authorised enemy within the 8 m advance leash, but holds position instead of chasing. Following you, they take cover or move for a shot only at a spot you can see from where you stand, so they never slip into a building ahead of you; with none they crouch where they are. (Hold fire too; Aggressive and Standard are not limited.) A Defensive group throws only at enemies that target the party. |
 | `1` | Aggressive | Hunts and attacks any enemy on sight; closes freely. |
-| `4` | Hunting | Goes after any enemy within `<Cover><HuntingLeashMetres>` (20 m) of you and starts the fight, with every Defensive limit otherwise; never chases past the leash, and a whistled hunter comes back still hunting. With a melee weapon they make stealth kills (see *Hired survivors: stealth kills*). Voice: "hunting mode", "hunt them", "go hunting", "stalk" (the bare word "hunting" is not an alias). |
+| `4` | Standard (default) | A new hire starts on it (modconfig `<DefaultHireStance>` picks another; a hire who already has a stance keeps it). Goes after any enemy within `<Leash><Hunting><CommitMetres>` (30 m, the leash block whose keys are named Hunting) of you and starts the fight, with every Defensive limit otherwise; never chases past the leash, and a whistled hunter comes back still hunting. With a melee weapon they make stealth kills (see *Hired survivors: stealth kills*). Voice: "standard mode", "standard stance", "default stance", "hunting mode", "hunt them", "go hunting", "stalk" (the bare words "hunting" and "standard" are not aliases). |
 | `2` | Hold Fire | Self-defense only. No leader-assist. Clears attack targets when set. (Renamed from "full control" on 2026-08-26; "full control" remains a legacy spoken alias for this same stance.) |
 | `3` | Disengage (ACTION, not a stance) | Breaks off now: clears targets and sets the stance to `2` (hold fire); their order, their post and their place in the formation stay (the whistle is the break-off that also brings them back). For the break-off window (`DisengageWindow`, default 20 s) the NPC still defends themselves against a live enemy, but walks away the moment that enemy is stunned, ragdolled or dead. |
 
@@ -341,7 +341,7 @@ entry by resting the cursor on it, or by letting go of E over it; a quick tap of
 wheel straight on that page, locked on them: every pick is theirs, the mouse wheel does not switch to another hire, and resting on the centre
 steps back up their pages, then closes the wheel. **Equipment** opens the equipment window (below). **Read** and **Progress** open their talk
 menu straight on that page: their books, their progress. Their progress page always
-shows their stance, "Stance: Defensive" (or Aggressive, Hunting, or Hold fire), so a hire who will not join a fight can be checked. **Inventory** opens their pack;
+shows their stance, "Stance: Defensive" (or Aggressive, Standard, or Hold fire), so a hire who will not join a fight can be checked. **Inventory** opens their pack;
 **Pick me up** picks them up. A wheel opened from the ring ignores the spot your cursor was resting on when it appeared: move onto a socket to
 pick it. Only their leader sees these entries. (The game's own **remove** entry still shows only with the debug menu on.)
 
@@ -353,10 +353,27 @@ pick it. Only their leader sees these entries. (The game's own **remove** entry 
 | **Orders** | `Crouch` (the 0/1 toggle - Crouch / Resume resolved from their state, exactly as before), `Stand up` (the voice `stand up`, SetCrouch arg 2), `Scout` (the voice wander order), `Guard and return` (patrol the spot: walk out within `<Guard><PatrolMetres>` (6 m), look around, come back, face your way, repeat; fight freely, then back to the spot), `Record patrol` / `Run patrol` / `Cancel patrol` (the patrol trio - one survivor's route; a Shift+click goes to the target, not the squad), `Clear building` (the voice "clear this building" for the hire you aim at, with the same answers and refusals - see *Hired survivors: clearing the building*; target only) |
 | **Roles** (from their ring) | One survivor's roles, each a toggle that reads **Stop ...** while they have it (target only, never the squad): `Medic` (the designated medic role), `Cook` (the campfire), `Blacksmith` (the forge), `Chemist` (the chemistry station), `Crafter` (the workbench and cement mixer). A survivor uses a workstation only with its role - see *Hired survivors: crafting* |
 | **Jobs** (from their ring) | `Follow + loot` (starts **follow and loot**, exactly the voice "loot" command - see *Hired survivors: follow and loot* below), `Loot here`, the `Harvest` and `Mine` drill-downs (the wood / plants / crops / butcher orders and the mine / clay orders), the two base-keeper duties `Base Repair` (most damaged block first, the wheel arg `baserepair`) and `Combat Repair` (a block damaged in the last few seconds first, the wheel arg `combatrepair`), and `Remember base` |
-| **Stance** | `Aggressive` (1), `Hunting` (4), `Defensive` (0), `Hold fire` (2), `Disengage` (3) - the SetEngage args verbatim |
+| **Stance** | `Aggressive` (1), `Standard` (4, default; its code keys are named hunting), `Defensive` (0), `Hold fire` (2), `Disengage` (3) - the SetEngage args verbatim |
 | **Position** | `Close` (1 m), `Normal` (2.5 m), `Far` (5 m) - the real metres are drawn in the icon slot - `Point` (the voice "take point": the companion leads 2 m ahead of you), `Go there` (aimed at an enemy: the quiet-kill order, see *Hired survivors: stealth kills*), `Jump down`, `Get in` / `Get out` (your vehicle). **Look first, then open the wheel:** `Go there` goes to the spot under your crosshair *when the wheel opened*, not where you aim when you pick it. |
 | **Formation** | The 8 compass bearings, N at top and E to the right. Direction only: each NPC keeps its own distance |
 | **Emotes** (from their ring) | `Wave`, `Salute`, `Fist bump`, `Stretch`, `Warm up`, `Whatever`, then the `Dances` drill-down (seven dances a page plus More) and the `More` drill-down (`Flip off`, `Insult`, `Loser`, `Threaten`). Only the clips the base mod's clip list holds show - see *Hired survivors: emotes* |
+
+**The mark wheel.** The mark key (the middle mouse button, `<MarkKey>`) marks the enemy under your crosshair with a red skull (see
+*Hired survivors: stealth kills*, Mark a target). Keep the key held for a moment after it marks (`<MarkHoldSeconds>`, 0.3 s) and a small
+wheel opens on that enemy; a quick tap still only marks. Click a pick; the mark key again, a right click or Esc closes it. Every pick acts
+on your current mark:
+- **All attack** - every hire you lead fights the marked enemy, in any stance, Hold fire included (its skull is tinted while it lasts).
+  A whistle calls it off (the mark stays, as a plain mark), and so does marking another enemy.
+- **Stealth kill** - your best hire for it (the nearest with a loaded bow or crossbow, else the nearest with a melee weapon, one in her
+  bag included; with neither, the nearest hire) goes for a quiet kill, the same order as Go there on a target; an empty-handed hire takes
+  the melee weapon from her bag. Your other hires leave that enemy to her. If it notices her without turning on the party, a melee hire
+  charges it instead of giving the order up. If her strike does not kill it and it fights only her, the others let her finish: they join
+  when it hurts her, turns on anyone else, once she has been off it `<Stealth><FinishReleaseSeconds>` (3 s), or
+  `<Stealth><FinishMaxSeconds>` (20 s) after the strike at the latest. A hire with a melee weapon, a bow or a crossbow may help at once.
+- **Snipe** - the hire whose gun reaches farthest shoots it from where she stands (see *Hired survivors: stealth kills*, Snipe).
+- **Clear** - ends the mark.
+
+A newer Stealth kill or Snipe on the same enemy hands it to the newly picked hire.
 
 **Commit vs navigate.**
 - **Release the key** while hovering a commit socket - the order goes to the **targeted companion**.
@@ -385,6 +402,7 @@ Every socket carries the exact router arg of the equivalent voice command, so th
 | `<Key>` | `Semicolon` | Unity KeyCode name that opens the wheel. Every letter A-Z has a vanilla default binding, so letters collide. Free keys: Semicolon, Quote (the whistle key's default, see *Whistle*), Comma, Period, Slash, RightBracket, Backslash. Set the key to `None` to disable the wheel (an empty value falls back to the default, Semicolon). An old `<STT><FormationRadialKey>` entry is still read as a fallback. |
 | `<TargetLockSeconds>` | `3` | How long the last kill target your crosshair crossed stays locked, so a Go there click that slipped off it onto the ground still takes it. Clamped 0 to 10; `0` turns the lock off. |
 | `<MarkKey>` | `Mouse2` | The key that marks the enemy under your crosshair (Mouse2 is the middle mouse button): a red skull goes over it and it is the Go there and Stealth kill target until it dies or is farther than `<MarkRangeMetres>` from you. The key on empty space clears it. It does nothing while you aim down sights. `None` turns it off. |
+| `<MarkHoldSeconds>` | `0.3` | Keep the mark key held this many seconds after it marks an enemy and the mark wheel opens on that enemy (All attack, Stealth kill, Clear, Snipe; see *The mark wheel* above). Released sooner, the key only marks. `0` turns the wheel off; below 0 reads as 0. |
 | `<MarkReachMetres>` | `50` | How far the mark key's own ray reaches (the game's gun ray, so grass and plants do not shorten it). Your crosshair's kill target is always preferred. Clamped 10 to 80. |
 | `<MarkAssistMetres>` | `0.6` | The mark key's aim assist: when its ray finds no enemy, the enemy whose chest or head sits nearest your aim line is marked if it is within this many metres of the line (or the `<MarkAssistDegrees>` cone, whichever is wider) and in clear view. Clamped 0 to 2; both at `0` turn the assist off. |
 | `<MarkAssistDegrees>` | `1.5` | The aim assist's cone in degrees (at 40 m, 1.5 degrees is about 1 m off the line). Clamped 0 to 5. |
@@ -402,11 +420,12 @@ order wheel it is a menu feature and works with STT/TTS/LLM all off. The order w
 - **Tap** the key: every hire breaks off the fight and comes to you, and you whistle. It is Disengage and Come here in one: they drop
   their target, go to hold fire (they still defend themselves), their job ends, and they walk back (or are brought to you when they are beyond
   the return distance).
-- **A hire's stance comes back.** A whistle means "come here now", not "hold fire forever": once they are back with you (or the 20 s break-off
-  window, `<DisengageWindow>`, runs out) they get the stance they had before the whistle. A second tap before then keeps the first
+- **A hire's stance comes back.** A whistle means "come here now", not "hold fire forever": once they are back with you, but never sooner
+  than `<WhistleMinHoldSeconds>` (10 s) after the whistle (or when the 20 s break-off window, `<DisengageWindow>`, runs out), they get the
+  stance they had before the whistle. Until then they follow first: no automatic butchering and no taking cover on the way back. A second tap before then keeps the first
   stance; any stance order you give them in between (Aggressive, Defensive, Hold fire, Disengage) wins and nothing is given back.
 - **Hold** the key (`<HoldSeconds>`, 0.30 s): the **combat wheel** opens and stays open after you let go. One page, nine one-click
-  orders: `Follow`, `Stay`, `Aggressive`, `Hunting`, `Defensive`, `Hold fire`, `Disengage`, the **weapon toggle** and `Go there`
+  orders: `Follow`, `Stay`, `Aggressive`, `Standard`, `Defensive`, `Hold fire`, `Disengage`, the **weapon toggle** and `Go there`
   (a tap of the whistle is the recall).
 - **The weapon toggle** tells the target, or the whole squad with **All**, to fight with their melee weapon or their gun. Its label shows
   what they hold now and what a click does: `Melee -> Ranged`, `Ranged -> Melee`, or `Mixed -> Ranged` for a mixed squad. The choice
@@ -428,6 +447,7 @@ order wheel it is a menu feature and works with STT/TTS/LLM all off. The order w
 | `<Key>` | `Quote` | Unity KeyCode name of the whistle key. Every letter A-Z, 0-9 and the F-keys carry a game default binding. `None` disables it (an empty value falls back to Quote). |
 | `<HoldSeconds>` | `0.30` | A press held this long opens the combat wheel; released sooner it is a tap (the whistle). |
 | `<Sound>` | `true` | The tap plays a whistle at you (a base-game trader whistle). |
+| `<WhistleMinHoldSeconds>` | `10` | The least time a whistled hire stays broken off (hold fire, no automatic butchering or cover while they follow), even once they are back beside you; then their stance comes back. `0` gives it back the moment they arrive. Not negative. |
 
 ---
 
@@ -673,6 +693,7 @@ One switch for the on-screen text of every NPC at once, for a clear screen. It c
 
 | Setting | Default | Description |
 |---------|---------|-------------|
+| `<Enabled>` | `true` | Weekly hire pay on or off. `false`: no contract on a hire, so no pay prompt, no grace, no quit over pay, and coins you hand over are a plain gift. A hire who already has a contract keeps it paused (her week is kept; switching back on resumes it, and a pay day that passed meanwhile asks on the next check). On a server, the server's setting applies to every player; a player's own setting is ignored |
 | `<GrowthRate>` | `1.2` | Cost multiplier per week (1.2 = 20% increase) |
 | `<MaxWeeks>` | `12` | Exponent cap so cost plateaus after this many weeks |
 | `<GraceDays>` | `2` | Days after missed payment before auto-dismiss |
@@ -745,6 +766,7 @@ See the *Hired survivors: relationships* section for what each value does in pla
 | `<EngageNearRangedRadius>` | `20` | Defensive (Cover Me) with a gun: they fight any enemy they can see within this distance of themselves, whatever it targets, without leaving you to chase it. Melee hires keep `EngageNearRadius` (5). Clamped 5 to 60. |
 | `<EngageNearRangedReleaseRadius>` | `22` | An enemy they are already fighting that way stays their fight out to this distance (it must not be inside `EngageNearRangedRadius`). |
 | `<DisengageWindow>` | `20` | Seconds a "disengage" NPC keeps self-defending against a live enemy but walks away the moment it is down. |
+| `<DefaultHireStance>` | `hunting` | The stance a newly hired survivor starts in: `hunting`, `defensive`, `aggressive` or `holdfire`. Set once at the hire; a hire who already has a stance keeps it, and loading a save changes nothing. An unknown value warns and runs as hunting. |
 | `<DefaultTacticalMode>` | `false` | If true, every existing hire is put into tactical (command-only) mode once at the start of each session (re-applied at boot, not just new hires) |
 | `<FormationDistances/Tier>` | `1=2m, 2=5m` | Slot distances keyed by index. Add tiers with no code change. |
 | `<OpenGroundFollow>` | `true` | Open-ground follow: a hire who falls behind on your level, with floor and no wall all the way to you, runs straight at you instead of riding an A* path (a path caps her speed and turns her at every node); A* takes over the moment the line fails. `false` always uses A* beyond the handover. |
@@ -857,10 +879,28 @@ Give a hire the **Driver** role (hold E > Roles, the last socket). The order whe
   trees and buildings, and lands on a clear strip near the waypoint (a road when there is one), lined up on its centre line. With no
   strip near the waypoint she searches farther out. When no take-off run is clear she gets out and turns the gyro by hand, or pushes it up
   to 10 m to a better spot (you stay seated), then tries again. A road strip is trusted as clear except for vehicles.
+- **A tilt-to-move helicopter** (a vehicle whose rotor always lifts, with a collective and nose-up / nose-down keys but no forward thrust):
+  she lifts straight up, flies there with the nose tipped down, brakes with the nose up (on the climb too, so she never overshoots), turns
+  round rather than flying backwards, and holds the wheel brake on the ground. A short trip flies lower.
+- **Helicopter landings:** she lands on the same kind of landing strip the gyrocopter picks near the waypoint (parked vehicles count as
+  blocked, and her rotor needs room: nothing but low clutter within its reach of the strip's centre line). She flies to a point 60 m out
+  on the strip's line (`<FlightVerticalTiltFinalMetres>`), comes down a 30 degree glide line (`<FlightVerticalTiltGlideDegrees>`) to a
+  low hover, and sets down within 4 m of the touchdown point (`<FlightVerticalTiltLandMetres>`). A **helipad** block within 50 m of the
+  waypoint (`<FlightStripNear>`) wins over any strip: she flies straight to it and drops onto it. With no strip and no helipad she comes
+  down on the road through the waypoint, else at the waypoint itself. The helipad block is in the creative menu and is crafted at a
+  workbench from 50 concrete mix. Its numbers are the `FlightVertical` keys in `<Drive>` (below).
 - **Fuel and repairs:** she refuels and repairs her vehicle from the gas cans and repair kits in her bag: on the "Refuel / repair" order,
   before a trip on a low tank, and after parking when it is low or damaged.
+- **Shooting from the seat:** a hire riding with you fires her own gun from her seat at an enemy within `<Vehicle><GunnerMaxRangeMetres>`
+  (40 m), and holds a shot that would hit her own vehicle (its roof, a door, the cabin).
+- **Seats kept over a save:** hires riding a vehicle when you save sit in the same seat after the load. An aircraft saved in the air is
+  held still until a hire takes the controls (she takes over from a player pilot too) and lands nearby; with nobody able to fly it,
+  everyone is put on the ground clear of it (the `<Vehicle><RideBack...>` keys).
+- **Getting out:** your exit key does nothing while the vehicle you sit in is moving or in the air (any vehicle, whoever drives); a short
+  message says why. Stop or land first (a vehicle floating on water counts as landed). If you leave it some other way (you die, something
+  throws you out, or you leave the game), the hires riding with you stay in their seats until it is stopped on the ground or the water.
 - **Voice:** "be the driver", "you drive", "I'll drive", "drive to <waypoint>", "come get me".
-- **Settings:** Settings.xml `<Drive>` (driving and the gyro's take-off, flight and landing numbers).
+- **Settings:** Settings.xml `<Drive>` (driving and the gyro's take-off, flight and landing numbers, and the `ExitBlock` keys).
 
 ## Hired survivors: food, water and neglect
 
@@ -877,7 +917,7 @@ warning and no neglect quit. F1 `npcneeds` lists your hires' food and water; `np
 - **Warnings:** a spoken line and a tooltip when she is hungry or thirsty with nothing in her bag, when she has gone without food or water, and the day
   before she leaves.
 - **Neglect:** after `<Neglect><QuitAfterUnmetDays>` (2, in modconfig) days of unmet needs she quits, and so does a hire whose salary goes unpaid past
-  its grace. Either quit costs trust (`<Relationship><NeglectQuitTrust>`, -20) plus a scar, and for `<Needs><RehireBlockDays>` (3) she refuses to be
+  its grace (only while `<Billing><Enabled>` is true). Either quit costs trust (`<Relationship><NeglectQuitTrust>`, -20) plus a scar, and for `<Needs><RehireBlockDays>` (3) she refuses to be
   hired again by the player she quit on (with a line and a tooltip naming the days left). Another player can hire her; your own dismissal never
   blocks a re-hire.
 - **Coming back:** re-hire a survivor you had before and her contract resumes at its week, with her trust, affinity and scar kept; a different
@@ -1100,10 +1140,15 @@ pained line ("Argh... I'm down! Help me!"); they do no chat and take no orders u
   (`<Downed><LateShowSeconds>`).
 - **The leader messages:** their leader gets a HUD message when they go down and again at each
   `<Downed><WarnSeconds>` seconds-left mark (30 and 10 s by default).
+- **Nobody can revive them:** a few seconds into the down (`<Downed><NoReviverSeconds>`, 3) their
+  squad is checked once: when no conscious squad mate within `<Downed><NoReviverMetres>` (40 m)
+  carries a revive item, their leader gets a HUD message saying so and the nearest of those squad
+  mates says "I've got nothing to revive them with." so you know to revive them yourself.
 - **How to revive them:**
   - **Use a revive item on them:** one of `<Downed><ReviveItems>` (the first-aid bandage and kit
     by default) used on them while they are down revives them. The item is consumed exactly like a
-    normal use; its heal is not applied to them. Any player within `<Downed><ReviveRangeMetres>`
+    normal use; it also heals them as it would when they use it themselves, so a first aid kit brings
+    them back far stronger than a first aid bandage. Any player within `<Downed><ReviveRangeMetres>`
     of them may do it.
   - **E on them:** while they are down, E on them offers ONLY Revive - the prompt reads
     "[E] Revive <name>" with the seconds left counting down, and the press consumes one carried
@@ -1118,7 +1163,7 @@ pained line ("Argh... I'm down! Help me!"); they do no chat and take no orders u
   back up (the memory, so it needs the memory / RAG option on).
 - **Hide and heal first:** after a revive they do not fight. They walk to the nearest spot out of
   their enemies' sight (every living enemy within `<Downed><ReviveHideThreatMetres>`, zombies too, plus
-  the gunmen they have seen; the spot within the cover search area, `<Cover><FollowAreaMetres>`) and
+  the gunmen they have seen; the spot within the cover search area round them, `<Cover><FreeAreaMetres>`) and
   hold there crouched, facing the threat; with no enemy near, or no spot near, they crouch where they
   stand. An enemy in their melee reach makes them fight back until it is gone; then they hide again. Once there, their self-heal runs as usual (only with a medical item they carry: there is no
   free regeneration). They rejoin the fight when their health reaches `<Downed><ReviveRejoinHealth>`
@@ -1131,9 +1176,9 @@ pained line ("Argh... I'm down! Help me!"); they do no chat and take no orders u
   post-revive grace on load (the redown window, if one is running, survives the save).
 - Settings (Settings.xml `<Downed>`, base mod): `<Enabled>` (true), `<FloorHealth>` (10),
   `<SurviveSeconds>` (60), `<GraceSeconds>` (60), `<RedownWindowSeconds>` (600),
-  `<ReviveRejoinHealth>` (0.5), `<ReviveHideThreatMetres>` (15), `<HoldSeconds>` (9998), `<LateShowSeconds>` (1.0), `<ReviveItems>`
+  `<ReviveRejoinHealth>` (0.5), `<ReviveHideThreatMetres>` (15), `<ReviveFleeMetres>` (20), `<HoldSeconds>` (9998), `<LateShowSeconds>` (1.0), `<ReviveItems>`
   (medicalFirstAidBandage, medicalFirstAidKit), `<ReviveRangeMetres>` (4), `<WarnSeconds>`
-  (30,10).
+  (30,10), `<NoReviverSeconds>` (3), `<NoReviverMetres>` (40), `<OneRescuer>` (true), `<RescueClaimSeconds>` (3).
 
 ## Hired survivors: relationships
 
@@ -1237,13 +1282,29 @@ the kind of cover they are after or their order changes, or 9 s have passed (`<C
 In a big fight this saves most of the repeated searches; the cost is that a spot that frees up while nothing moves is found up to
 9 s later.
 
+**In a fight, as a squad.** Your hires fight as one squad, and the bandits shooting at one target as another:
+- **Taking turns to pop out.** About half of a squad's shooters in cover may be out firing at once while the rest stay down, so the squad
+  keeps up a steady fire instead of all ducking together (`<Cover><SquadOutShare>`, bandits `<Cover><BanditOutShare>`, 0.5; 1 = no
+  stagger). A squad of one or two is never held back.
+- **Moving up one at a time.** A squad moving up moves one at a time: the mover goes while her mates in cover stay out and fire at any
+  enemy they can see (`<Cover><Bounding>`; one mover holds the move for at most `<Cover><MoveTokenSeconds>`, 10 s).
+- **Flanking.** When an enemy has stayed hidden from the whole squad for 8 s while two or more of them hold cover, one Aggressive or
+  Standard hire with a gun who is following you moves at least 45 degrees round it while her mates cover her; one flanker per squad, then a
+  10 s rest. Bandits do the same to you or a hire who stays hidden in cover (`<Cover><SquadFlank>`, `<Cover><BanditSquadFlank>` and the
+  `<Cover><SquadFlank...>` keys).
+- **Spreading out.** A cover spot stays hers for 3 s after she pops out, so a mate does not take it, and nobody takes a spot within 3 m of
+  a squad mate's, so one grenade does not catch them all (`<Cover><SpotHoldSeconds>`, `<Cover><SpotSpacingMetres>`; hires and bandits
+  alike).
+- **One rescuer.** Only one medic walks out to a downed squad mate at a time; the others hold their cover instead of all running through
+  the open to the same body (`<Downed><OneRescuer>`, `<Downed><RescueClaimSeconds>`).
+
 **Starting guns and ammo.** A tier 1 survivor starts with a melee weapon in their hand and an empty pipe pistol in their pack:
 they get no ammo for it when they appear, not even ammo from their own trade goods, which stay for sale. Ammo they loot later,
 or that you give them, is theirs, and then they use the pistol. Tier 2 and 3 survivors start with ammo for the gun they roll.
 
 ## Hired survivors: stealth kills
 
-**On their own (Hunting).** A hire on the Hunting stance who holds a melee weapon picks an enemy within the hunting leash that has not
+**On their own (Standard).** A hire on the Standard stance (keys named Hunting) who holds a melee weapon picks an enemy within the standard leash that has not
 noticed the party (or, alert from an earlier fight, cannot see them now: behind it, in the dark, behind cover) - a zombie anywhere, a bandit outside an untouched bandit room, never a sleeping bandit and never anything already
 fighting you - crouch-walks up to it and strikes crouched. Their hit takes the same sneak-attack bonus as yours: blades carry it
 themselves, the other melee weapons through Hidden Strike, which a hire learns like any perk. It works while you crouch too: an enemy
@@ -1261,7 +1322,7 @@ the wheel: its **Go there** button reads **Stealth kill** with a skull. Picking 
 them, then fight it. Aimed at a block, the ground or a vehicle, Go there is a plain move; aimed at a friend (you, a hire, a trader, a survivor),
 they walk to them. A click that slips off the target still takes it: the last target your crosshair crossed stays locked for
 `<FormationRadial><TargetLockSeconds>` (3 s). Spotted on the way in, a hire with a bow or crossbow gets their shot in first; a melee hire reacts
-by their personality, except that on Hold fire they always back off and on Hunting or Aggressive they never do.
+by their personality, except that on Hold fire they always back off and on Standard or Aggressive they never do.
 
 **Who goes.** The combat wheel opens on **All** (the centre reads All): a Stealth kill on All goes to your best hire for it - the nearest one
 with a loaded bow or crossbow, otherwise the nearest one with a melee weapon. To send one hire, aim at them as you open the wheel (the crosshair
@@ -1272,10 +1333,25 @@ until the wheel closes, and the next open is All again. While an enemy is under 
 - the enemy your crosshair holds if it is on one, else the enemy the key's own ray hits within `<FormationRadial><MarkReachMetres>` (50 m; the ray is the game's
 gun ray, so grass and plants do not shorten it) - and Go there and Stealth kill take it as the target wherever you aim, until it dies or is more than
 `<FormationRadial><MarkRangeMetres>` (60 m) from you. Press the key on empty
-space to clear the mark (do that before sending a plain move). Marking a new enemy replaces the old mark. A Hunting or Aggressive hire also
+space to clear the mark (do that before sending a plain move). Marking a new enemy replaces the old mark. A quick press only marks; keep the
+key held a moment longer and the mark wheel opens on that enemy (All attack, Stealth kill, Clear, Snipe; see *Order Wheel*, The mark wheel). A Standard or Aggressive hire also
 fights a marked enemy from range, whatever it targets - the mark is their hunt's target, and the marked enemy is their preferred target in melee, ahead
 of a nearer one (self-defence still wins). While you aim down sights the key
 stays the game's scope zoom; in third person the game also flips your camera shoulder.
+
+**Sneaking with your squad.** While you crouch, a mark only highlights: your hires do not walk up to or shoot an enemy that cannot see
+you until it goes for the party, you pick **All attack** on it, or you fire a loud shot yourself (any unsilenced gun or an explosion; a bow
+and most silenced guns fired crouched stay quiet). After your loud shot they are free for `<Stealth><LeaderShotLiftSeconds>` (10 s).
+
+**Snipe.** Hold the mark key to open the mark wheel (All attack, Stealth kill, Clear, Snipe) and pick **Snipe**: the hire whose best usable
+gun reaches farthest (a gun in their bag counts; they swap to it) shoots your marked enemy - ties go to the one nearest the target. Bows,
+crossbows and launchers do not count. They fire from where they stand (crouched while you crouch, `<Stealth><HoldCrouchesWithLeader>`),
+step a few metres aside for a clear line (`<Combat><ClearShotStepMetres>`), or walk in until they have one, in any stance. They keep firing
+until it dies or notices your party; then their stance takes over. Your other hires leave that enemy alone until the first shot (unless it
+goes for the party). With no gun in the party, the nearest hire says so and nobody goes. A newer Snipe or Stealth kill on the same enemy
+hands it to the newly ordered hire. The order ends on another order, on All attack (any target), when your mark is cleared or moves to
+another enemy, when the hire has held no usable gun for `<Snipe><NoGunSeconds>` (3 s), or `<Snipe><GiveUpSeconds>` (60 s) after the
+order or the last shot.
 
 **A sneak hit hits as hard as yours.** A hire's first strike, crouched, on an enemy that has not noticed them deals what your hit with the same
 weapon would: the world's Melee (or Ranged) Damage setting applies to it as it does to yours (`<Stealth><SneakHitParity>`).
@@ -1291,7 +1367,7 @@ line of sight do not stop them, and if they lose sight of the target for a momen
 their hand is swapped for it). They crouch-walk in and stop just outside the distance at which the target would notice them - worked out
 from how lit they are - plus `<Stealth><ShotMarginMetres>` (3 m), kept between `<Stealth><ShotMinMetres>` (6 m) and `<ShotMaxMetres>`
 (20 m). With a clear line they fire one full-draw shot, still crouched, and stay crouched for `<Stealth><ShotHoldSeconds>` (2 s) so the
-arrow lands with the sneak-attack bonus. A Hunting bow hire on their own keeps shooting normally; the quiet shot is for the order.
+arrow lands with the sneak-attack bonus. A Standard bow hire on their own keeps shooting normally; the quiet shot is for the order.
 
 **At bow range.** They fire at the first clear line within `<Stealth><ShotMaxMetres>` (20 m), even before they reach their shooting spot, and never walk inside it. A wall or fence in their line at their shooting spot makes them step up to `<Stealth><ShotSideStepMetres>` (3 m) to the side for a clear line; with none they hold. While the target still has not noticed them they shoot again (a miss does not give them away); once it notices, their stance takes over.
 
@@ -1337,6 +1413,10 @@ chop a wall. A door that is already broken through but still stands in the way o
 picked up again afterwards: the time she spent away does not count against the give-up. A sealed crate her route to cannot end near (it ends
 outside a wall, say) is skipped at once. A target whose first route ends `<PoiClear><TargetUnreachableMetres>` (4 m) or more short of it, or on
 another floor, is skipped at once. Parked cars are walked round (`<NpcPathOversizedBlocks>`).
+
+**At 0% AI block damage.** With the world's AI block damage setting at 0% her swings cannot break anything, so a locked door, a trap or
+a sealed crate is given up at once instead of after 60 s of swings: she says once per run "My axe does nothing here. I'll find another
+way." and goes on with what she can reach (another way in, or the next room).
 
 **Key racks, buttons and levers.** Before she breaks a locked door she checks the POI's own triggers: if a key rack, push button, lever or valve
 opens that door, she walks to it (within `<PoiClear><TriggerReachMetres>`, 2 m) and uses it, and the door opens without a swing. Using one never wakes
@@ -1412,7 +1492,7 @@ it, or it hits them.
 **They hear footsteps too:** an awake survivor or bandit hears an enemy's footsteps (zombies, bandits, enemy survivors) and, for a
 few seconds, sees that enemy whichever way they face, so they turn and fight if nothing blocks the view. A walk is heard about 2 to 5 m
 away depending on the ground, a run 5 to 11 m, a crouching survivor only within 1 to 2 m, so your hires can still sneak up on a bandit
-if they crouch (`<Combat><HearingLevel>`, `<Combat><HearingSeenSeconds>`). A zombie's groans and its alert or attack cries are heard too (a crawler makes no footstep noise, but its voice carries; `<Combat><HearingVoiceQuietNoise>`, `<Combat><HearingVoiceLoudNoise>`). Bandits hear you, the player, the way they always have.
+if they crouch (`<Combat><HearingLevel>`, `<Combat><HearingSeenSeconds>`). A zombie's groans and its alert or attack cries are heard too (a crawler makes no footstep noise, but its voice carries; `<Combat><HearingVoiceQuietNoise>`, `<Combat><HearingVoiceLoudNoise>`). Bandits hear you, the player, the way they always have, and walk to where the noise came from, never to where you are now (`<Bandits><NoiseMemorySeconds>`). They also walk to where one of your hires fired a gun (`<Bandits><HearGunfire>`).
 
 **Which tier:** a POI's bandits are picked by the party's gamestage, and the POI's difficulty sets a floor
 (`<Bandits><PoiTierFloors>`): difficulty 1-2 gives at least tier 1 bandits, 3-4 tier 2, 5 tier 3.
@@ -1473,6 +1553,29 @@ does not post them again. A sentry is never made a POI resident.
 - **Under fire:** they do not stop to bandage while someone with a gun has them in sight within `<Combat><HealGunThreatMetres>`
   (25 m); they keep fighting. The same holds for your survivors.
 - **XP:** 600 at tier 1, 1000 at tier 2, 1400 at tier 3. Your own custom characters never spawn as bandits.
+- **As a squad:** the bandits shooting at one target take turns to pop out of cover, move up one at a time, spread out in cover and
+  send one of them round a target who stays hidden, the way your hires do (see *Survivors' aim*, In a fight, as a squad). A gunman who
+  loses sight of his target holds a firing position for `<Bandits><GunHoldSeconds>` (8 s): a spot that sees where it was, or a crouch,
+  instead of running at you.
+- **Fewer explosives at once:** the throw slots are shared by you and your hires (`<Bandits><SlotsThrowPerSquad>`), so bringing hires
+  does not multiply the bombs thrown at your group.
+
+**Friend or foe: the combat icons.** In a fight with bandits near you (a survivor or bandit fighting within `<Markers><CombatMetres>`,
+40 m, of you), people get a small icon over them: **green** over your hires and your party members' hires, **red** over a bandit
+your side has spotted in the last `<Markers><SpottedSeconds>` (10 s: you looked at him, one of your hires saw him, or on a server a party
+member or their hires did) and over a survivor who turned on you while they fight, **grey** over a survivor who is neither. Your marked
+target keeps its skull instead. A bandit nobody has spotted shows no icon, a downed hire none, and a fight with only zombies shows none at
+all. The icons go `<Markers><CombatLingerSeconds>` (5 s) after the last fighter near you. Each colour can be switched off in Settings.xml
+`<Markers>`.
+
+**Your turrets.** A turret that fires at a bandit, or at a bandit near him (`<Bandits><TurretMateMetres>`, 12 m), becomes his target
+before you: the auto, shotgun and M60 turrets, the junk turret and the junk sledge. A bandit with an explosive and a free throw slot throws
+it, a gunman shoots it from cover, a melee bandit smashes it when close (`<Bandits><TurretSmashMetres>`, 8 m) or else takes cover from
+it. Once it is silenced or quiet he comes for you again. A bandit's damage to a turret ignores your land claim. An idle turret is left
+alone (`<Bandits><FightTurrets>`). Your shooting turrets do not waste shots on a survivor or bandit behind cover: a junk turret tries his
+head and then his chest, a block turret checks its real line of fire, and the shot is held when it is blocked; zombies, animals and
+players are shot as before. Any explosion, yours included, damages a junk turret or junk sledge like a creature caught in the blast:
+full damage at the centre, none at the edge, nothing through a wall (`<Bandits><TurretBlastDamage>`).
 
 ## Your own NPC or bandit boss
 
@@ -1510,6 +1613,13 @@ overrides what should differ. A tier 3 bandit boss with a better loot bag, more 
 | `SdcsSpawnMates` | Mates a biome spawn brings, `group:min-max` (blank: none). |
 | `ExperienceGain` | The XP for killing them. |
 | `personality` | Their personality from `personalities.xml`; for a bandit, their `<CombatLines>` and their voice. |
+| `Hirable` | `false`: they cannot be hired. Their talk menus show no Hire, the hire window refuses them, and a voice "hire" gets their own line ("Sorry, I'm not for hire."). Default `true`. |
+| `SdcsTradable` | `false`: an unhired one of this class offers no Trade on E, and a voice "trade" gets their own line ("Sorry, I'm not trading."). Default `true`. |
+
+**A trader NPC of your own.** An NPC class you add as a trader (it has trader stock, like the game's traders) and that is not built on
+these survivors keeps the game's trader tick, so its trader area opens and talking to it works (no more "Target refused to be locked").
+Our survivors, and any class that extends them, keep that tick off (it would remove a same-class survivor standing near a trader); their
+**Trade** works without it (see *Trading with wild survivors*).
 
 ## Trading with wild survivors
 
@@ -1521,6 +1631,8 @@ overrides what should differ. A tier 3 bandit boss with a better loot bag, more 
   up to what they keep in their bag (the `<Loot>` bag cap), at the game's normal price (your Better Barter counts), paid from their purse. Sell is greyed out for
   anything else, or for more than they have room for or can pay; choose a smaller count to sell part of a stack.
 - A new wild survivor starts with 50 to 150 coins (`<Trade>`).
+- A class that sets `<property name="SdcsTradable" value="false"/>` offers no Trade, and a voice "trade" is refused (see *Your own NPC or
+  bandit boss*).
 
 ## Thieves
 
@@ -1602,7 +1714,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<AnyWeaponSettleSeconds>` | `2.0` | How long the backpack must stay unchanged before they equip (minimum about 1). |
 | `<NoWear>` | `true` | Survivors' gear takes no wear (they have no way to repair it yet). |
 | `<PlayerCtrlDeathWeapon>` | `vanish` | For player-controller NPCs only: on death the held weapon `vanish`es, or `fall`s with the body. |
-| `<Progression>` | | Hired survivors level up: `<HealthPerLevel>` (0.03), `<DamagePerLevel>` (0.02), `<AimErrorAtLevel1>` (2, survivors), `<BanditAimErrorAtLevel1>` (3, bandits) and `<AimErrorAtMaxLevel>` (1, their spread is a player's aimed spread times this factor, falling in a straight line from level 1 to `<MaxLevel>`; see *Survivors' aim*), `<MaxLevel>` (10), `<StartLevelDaysPerLevel>` (7, world days per start level: a survivor met on day 8 starts at level 2), `<HealthRegenRankLevels>` (`1,3,5,7,10`) and `<HealthRegenByRank>` (`0.011,0.022,0.05,0.1,0.16`: their slow natural healing works like the player's Healing Factor perk, a rank at each listed level, HP per second for each rank, and none while they are hungry or thirsty), `<HarvestPerLevel>` (0.10, extra yield per level above 1 from wood, stone, ore, clay, plants, crops and butchering). Their XP: kills, crafting and harvesting (butchering included) pay them what they pay a player. |
+| `<Progression>` | | Hired survivors level up: `<HealthPerLevel>` (0.03), `<DamagePerLevel>` (0.02), `<AimErrorAtLevel1>` (2, survivors), `<BanditAimErrorAtLevel1>` (3, bandits) and `<AimErrorAtMaxLevel>` (1, their spread is a player's aimed spread times this factor, falling in a straight line from level 1 to `<MaxLevel>`; see *Survivors' aim*), `<MaxLevel>` (10), `<StartLevelDaysPerLevel>` (7, world days per start level: a survivor met on day 8 starts at level 2), `<HealthRegenRankLevels>` (`1,3,5,7,10`) and `<HealthRegenByRank>` (`0.011,0.022,0.05,0.1,0.16`: their slow natural healing works like the player's Healing Factor perk, a rank at each listed level, HP per second for each rank, and none while they are hungry or thirsty), `<HarvestPerLevel>` (0.10, extra yield per level above 1 from wood, stone, ore, clay, plants, crops and butchering). Their XP: kills, crafting and harvesting (butchering included) pay them what they pay a player. A hire's kill counts as yours, the way a turret's does: you get the kill XP and the kill credit, shared with your party like your own kill, while they are within the game's party share range of you (`<LeaderKillXp>`). |
 | `<Crafting><PostReachMetres>` | `4` | How close to their post a crafting survivor must stand; farther away (after a fight) they walk back first. Clamped 1 to 20. |
 | `<Crafting><StationReachMetres>` | `5` | How close to you a workstation must be for its recipes to show in **Craft...**. Clamped 1 to 10. |
 | `<Crafting><StationFuel>` | `resourceWood,resourceCoal` | What they feed a forge or campfire, the first one found first (a comma list of item names). |
@@ -1636,6 +1748,10 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Vehicle><GunnerIdleHolsterSeconds>` | `5` | How long they keep the gun out after the last enemy is gone. Clamped 0 to 60. |
 | `<Vehicle><BoardRangeMetres>` | `30` | How far from the vehicle a hire walks over to get in. Clamped 5 to 100. |
 | `<Vehicle><ExitClearanceMetres>` | `1` | How far outside the vehicle's body a hire is placed when they get out, so the vehicle cannot clip them; 0 = keep the game's exit spot. Clamped 0 to 3. |
+| `<Vehicle><RideBackWaitSeconds>` | `20` | After a load, a hire who rode a vehicle when you saved sits in the same seat again. This is how long they wait for the vehicle to come back, and how long an aircraft that was in the air is held still for its pilot; after it they are put on the ground beside you and the aircraft is let go. |
+| `<Vehicle><RideBackLeaderWaitSeconds>` | `30` | How long a hire back in their seat after a load stays in it for you to get back in, before they get out. |
+| `<Vehicle><RideBackSpinUpSeconds>` | `10` | When a hire is back at the controls of an aircraft held in the air after a load, the longest it is kept in place while its rotor spins up before she flies it down. |
+| `<Vehicle><RideBackSpinUpRpm>` | `0.9` | The share of full rotor speed (0 to 1) that ends that spin up early. |
 | `<Light><GunLightEnabled>` | `true` | A hire whose held gun carries a flashlight mod switches it on by themselves in the dark, keeps it on in a fight, and it goes out when you crouch (they sneak with you). `false` = they never switch it. |
 | `<Light><IndoorDarkBelow>` | `0.3` | By day, a room counts as dark when the sky light at their head (0 to 1: 1 under the open sky, 0 in a sealed room) is below this. At night it is always dark; a lamp does not count. Clamped 0 to 1. |
 | `<Light><HoldSeconds>` | `2` | How long the dark or light must last before they switch the light, so a doorway does not flicker it. Clamped 0 to 10. |
@@ -1690,16 +1806,22 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Downed><SettleMaxDepenetrationVelocity>` | `2` | The fastest the physics may push overlapping ragdoll bodies apart while settled, m/s (2 is the game's dead body value). Clamped 0.1 to 50. |
 | `<Downed><ReviveRejoinHealth>` | `0.5` | After a revive they hide in the nearest spot out of their attackers' sight, crouched, and heal there (only with a medical item they carry) instead of fighting, until their health reaches this share of their max or the grace (`<GraceSeconds>`) ends, whichever comes first. 1 = they hide for the whole grace unless fully healed. Clamped 0.1 to 1. |
 | `<Downed><ReviveHideThreatMetres>` | `15` | While they hide after a revive, every living enemy within this many metres of them (zombies too) counts as a threat to hide from, alongside the gun threats they have seen. An enemy in their melee reach makes them fight back until it is gone; then they hide again. Clamped 4 to 40. |
+| `<Downed><ReviveFleeMetres>` | `20` | After a revive, when no cover spot hides them from their threats they run this far from the nearest threat instead of holding in the open. Clamped 4 to 60. |
+| `<Downed><NoReviverSeconds>` | `3` | This long after a hire goes down (counted with their bleed, so a paused bleed waits too), once per down, their squad is checked for a revive item: when no conscious squad mate within `<Downed><NoReviverMetres>` carries one of `<Downed><ReviveItems>`, their leader gets a HUD message ("Nobody in your squad can revive ...") and the nearest of those squad mates says "I've got nothing to revive them with." When one of them carries an item nothing is said (a medic is or can be on the way). 0 = at the first second of the down. |
+| `<Downed><NoReviverMetres>` | `40` | How far from the downed hire a squad mate counts for that check, metres. 0 = no squad mate counts: the leader's HUD message only, nobody speaks. |
+| `<Downed><OneRescuer>` | `true` | Only one medic walks to a downed squad mate at a time: the first who chooses to go keeps the rescue while they keep choosing it, and the others hold back (they do not all run through the open to the same body). `false` = every hire who can revive them goes. |
+| `<Downed><RescueClaimSeconds>` | `3` | With `<Downed><OneRescuer>` on, a medic's rescue of a downed squad mate lapses this many seconds after that medic last chose to go to them (so another medic may go); it also ends at once when that medic is dead or downed, or the downed hire is revived or dies. `0` = it lapses at once (every medic goes). |
 | `<Downed><LateShowAfterRagdollSeconds>` | `6` | Multiplayer: a client never starts its own catch-up downed ragdoll this soon after one ended on that client (so a hire who was just revived is not laid down again). Clamped 0 to 30. |
 | `<Combat><WildTargetedRadiusMetres>` | `15` | How far away a zombie that targets a wild (unhired) survivor still makes them fight it. Clamped 1 to 60. |
 | `<Combat><WildHelpMetres>` | `15` | A wild (unhired) survivor fights an enemy that is attacking you or another survivor within this distance of them. 0 turns it off. Clamped 0 to 40. |
 | `<Combat><DefensiveZombieMetres>` | `10` | A hire on Defensive fights a zombie or hostile animal they hear or can see within this distance of them, whatever it is attacking. Bandits and other humans still have to come for the squad first. 0 turns it off. Clamped 0 to 30. |
-| `<Combat><MarkWalkRetrySeconds>` | `10` | A Hunting or Aggressive gun hire runs at your marked enemy until their gun reaches it; when that run stalls (a wall, no way through) they leave that target alone for this long. A new mark is not affected. Clamped 0 to 60. |
+| `<Combat><MarkWalkRetrySeconds>` | `10` | A Standard or Aggressive gun hire runs at your marked enemy until their gun reaches it; when that run stalls (a wall, no way through) they leave that target alone for this long. A new mark is not affected. Clamped 0 to 60. |
 | `<Combat><CloseMeleeEnterMetres>` | `3` | A survivor holding a ranged weapon swaps to melee at or below this distance. Clamped 0.5 to 20. |
 | `<Combat><MeleeDefendMateMetres>` | `15` | A hire on a melee weapon walks to an enemy they cannot see when it is attacking one of their squad mates within this distance of them. 0 turns it off. Clamped 0 to 40. |
 | `<Combat><CloseMeleeExitMetres>` | `5` | The hire swaps back to the ranged weapon beyond this distance (it must be above the enter distance). |
 | `<Combat><CloseMeleeMinHoldSeconds>` | `3` | The least time on the melee swap before they swap back. Clamped 0 to 30. |
 | `<Combat><BreakThroughDoors>` | `true` | An enemy behind a door, window, glass or bars: an Aggressive hire or a bandit opens an unlocked door, otherwise breaks through with their best block-breaking melee item and switches to their gun the moment the opening gives a line of fire; a Defensive or Hold fire hire and an unhired survivor leave it alone until the way is open. Nobody swings at a wall or at another player's door. false = nobody breaks through. |
+| `<Combat><ShootThroughGlass>` | `true` | Survivors and bandits with a gun shoot through glass panes and window shapes the way you do: the shot breaks the pane and flies on. Bulletproof glass and real walls still stop it, and glass they cannot break (in a trader area or on protected land) blocks their shot. `false` = glass blocks their shot, so they hold fire or walk up to it. The effective value prints once as `glass=on` or `off` in the `[SDCS-COMBAT]` settings line. |
 | `<Combat><MeleeArcRays>` | `5` | How a swinging weapon's arc is probed: when its centre ray is clear, this many rays (clamped 3 to 9) spread across the weapon's own `SwingDegrees`, each cast with the weapon's own sphere thickness; any ray that meets a solid block blocks the swing the way a wall does (the blocked-swing log line names the weapon and the ray count). A thrusting weapon keeps the single centre ray. |
 | `<Combat><MeleeArcFloorClearance>` | `0.5` | Metres above the higher fighter's feet below which an arc hit is the ground and never blocks a swing. Raise it if low kerbs or slopes still stop swings; `0` counts only blocks at or below the feet as floor. |
 | `<Combat><MeleeThrustSwapMinHold>` | `3` | Seconds a survivor keeps the thrusting weapon they drew because their swing was blocked (bars, a one-block gap the stab can reach through) before their own weapon comes back once it can swing clear again. It also comes back at once when that target dies or they change target. |
@@ -1718,7 +1840,9 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Combat><MeleeUnreachableSeconds>` | `3` | A melee fighter who can see their target but gets no closer (stuck at a gap too small to walk through, say) gives up on that target after this many seconds and fights an enemy they can reach. A hire with no other enemy goes back to following. `0` turns this off. |
 | `<Combat><MeleeUnreachableForgetSeconds>` | `20` | How long they ignore a target they could not reach before trying it again. |
 | `<Combat><MeleeUnreachableNearMetres>` | `3` | Within this many metres a melee fighter who sees their target but cannot reach it (standing at a gap in a wall, say) counts as stuck even while they wait, so they give up on it after `MeleeUnreachableSeconds`. `0` counts only the time they walk toward it. |
-| `<Combat><MeleeStoreyMetres>` | `2.5` | A melee target they cannot reach that is at least this far above or below them is a storey away: it is given up at once instead of after `MeleeUnreachableSeconds`, and taken again when the mark runs out or it comes to their floor. Clamped 1.5 to 6. |
+| `<Combat><MeleeStoreyMetres>` | `2.5` | A melee target they cannot reach that is at least this far above or below them is a storey away: it is given up at once instead of after `MeleeUnreachableSeconds` (only while it is also within `MeleeStoreyNearMetres` across), and taken again when the mark runs out or it comes to their floor. Clamped 1.5 to 6. |
+| `<Combat><MeleeStoreyNearMetres>` | `4` | A melee target a storey away is given up at once only while it is also within this many metres across (level distance: nearly overhead or underfoot). Farther across they may still find the stairs, so it gets the usual `MeleeUnreachableSeconds`. `0` = never at once. Not negative. |
+| `<Combat><UnreachableFallbackSeconds>` | `1` | A melee hire whose only visible enemy is one they cannot reach waits this many seconds, then takes a gun they carry that has ammo and fights with it (the melee weapon comes back when an enemy they can reach shows up or the fight ends). With no such gun (or after a melee order) they take cover near you from a gunman they cannot reach, else go back to following you. |
 | `<Combat><AttackerPrioritySeconds>` | `3` | How long after a hit the enemy that did the damage beats the target a keep-target fighter was holding: while within this window, an attacker within their melee reach (or one with a gun, which shoots through the gap) wins the target choice, so they turn and fight back instead of holding on a target that is not hitting them. A target marked unreachable (the row above) never keeps the preference. `0` turns this off. Clamped 0 to 15. |
 | `<Combat><CloseMeleeClosingMetres>` | `0.5` | A gunner swaps to their melee weapon for a close enemy only when it is within their melee reach or closing on them by at least this many metres over `CloseMeleeClosingSeconds`. An enemy standing still at a gap in a wall does not make them swap. `0` swaps only for an enemy already in reach. |
 | `<Combat><CloseMeleeClosingSeconds>` | `1` | The time window for `CloseMeleeClosingMetres`. |
@@ -1729,6 +1853,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Combat><SightPlantStealthFactor>` | `0.7` | Each plant between the watcher and the target multiplies the target's stealth value by this, so crouching behind a bush hides you sooner. `1` = plants do not help; `0` = any plant hides completely. |
 | `<Combat><SightPlantStealthFactorHidden>` | `0.35` | The same, but for a character marked `$HidesInPlants` while they crouch (see POI-BUILDERS). |
 | `<Combat><SightAttackerExemptSeconds>` | `5` | For this many seconds after an enemy hurts a survivor or bandit, that enemy is seen whichever way they face, so they turn and fight back at any range. Their view cone is their class's `MaxViewAngle` (220 for survivors and bandits). 0 = no exemption. 0 to 25. |
+| `<Combat><SightCorpsePasses>` | `3` | A survivor's or bandit's sight steps past a dead body lying between them and an enemy (up to this many short steps through the body), so a corpse does not hide the enemy behind it; past that the corpse blocks. A living body still blocks. 0 = a corpse always blocks. Not negative. |
 | `<Combat><HearingLevel>` | `3` | How loud an enemy's footstep must be where a survivor or bandit stands for them to hear it. A step counts 3 to 15 by ground (grass 6, wood 10, gravel 11), doubled when running, less than half when a survivor crouches, and fades with distance. At 3 a walk is heard about 2 to 5 m away, a run 5 to 11 m, a crouched survivor within 2 m. Higher = duller. 0 = no hearing. 0 to 20. |
 | `<Combat><HearingSeenSeconds>` | `5` | For this many seconds after they hear an enemy, it counts as in front of them, so they notice it and turn if nothing blocks the view and it is not too dark. 0 = hearing changes nothing. 0 to 25. |
 | `<Combat><HearingVoiceQuietNoise>` | `8` | The noise of an enemy's quiet voice (its roam groan, its sense sound) for an awake survivor's or bandit's hearing, on the same scale as a footstep (grass 6, gravel 11): 8 is heard about 4 m away. 0 = not heard. Clamped 0 to 60. |
@@ -1742,13 +1867,56 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Combat><HealGunThreatMetres>` | `25` | A survivor or bandit does not start a self-heal while an enemy holding a gun has them in sight this close: they keep fighting and heal once it is gone. A melee threat (a zombie) still counts only within arm's reach, as before. A burning one is never held. 0 = never held. Clamped 0 to 60. |
 | `<Combat><DeathGuardLeashMetres>` | `8` | A death-guard hire (their leader died, they guard the leader's dropped bag) keeps every fight move within this distance of the leader's death spot and within `<Bandits><SentryLevelMetres>` of its floor; their cover and back-up reach counts to it too. Bandits keep `<Bandits><SentryLeashMetres>`. Clamped 2 to 30. |
 | `<Combat><InViewReloadDeadlineSeconds>` | `8` | A hire in view whose reload was asked for but never started (they stand clicking an empty gun with ammo in their pack) gets it completed after this many seconds, without the reload animation, and the log prints one `[SDCS-RELOAD] ... reload completed in view` line naming the likely cause. Above the reload clip length, so a working reload always wins. Clamped 5 to 30. |
+| `<Combat><MeleeStamina>` | `true` | A survivor's or a bandit's melee swing in a fight costs the weapon's stamina the way a player's does; with too little left they wait for it to come back, and you hear them out of breath once. Job and harvest swings stay free. |
+| `<Combat><MeleeStaminaRegenPerSecond>` | `10` | How fast their stamina comes back, per second (a player's base is 10). |
 | `<Cover><MaxScansPerFrame>` | `2` | The most cover searches that run in one frame across all NPCs, so a squad's first gunshot does not stall a frame; the rest wait a frame. Clamped 1 to 16. |
+| `<Cover><MeleeCloseEnemyMetres>` | `4` | A hire holding a melee weapon leaves cover (and its bound hops) for any living enemy this close to them and goes for it, whatever gunman the cover was for. Not on Hold fire; an enemy already found out of their reach does not count. 0 turns it off. |
 | `<Cover><DefensiveCloseInMetres>` | `5` | A Defensive melee hire steps out of cover toward a gunman this close to them, with or without a clear line. Clamped 1 to 15. |
 | `<Cover><DefensiveAssistMetres>` | `15` | A Defensive melee hire steps out toward a gunman that targets the party (them, their leader or a squad mate) within this distance of their leader. Clamped 5 to 40. |
-| `<Cover><HuntingLeashMetres>` | `20` | A Hunting hire engages any enemy they see within this distance of their leader, and never chases past it. Clamped 8 to 40. |
+| `<Cover><FreeAreaMetres>` | `8` | The cover search radius round themselves for anyone not on a hired follow (a bandit, a wild survivor, a hire on a job), and the ring a revived survivor looks for a hiding spot in. A hire following you uses their stance's `<Leash>` `CoverAreaMetres` instead. |
+| `<Leash><Defensive><HoldMetres>` | `30` | How far a Defensive hire following you (or looting) may be from you in a fight; past it they let the fight go and follow, and a melee step never takes them farther. Every `<Leash>` distance is from you and is scaled by their formation (below). |
+| `<Leash><Defensive><CommitMetres>` | `20` | A Defensive hire keeps a fight they started while the enemy is within this distance of you. |
+| `<Leash><Defensive><AssistWalkMetres>` | `20` | A Defensive hire with a gun walks toward an enemy going for you or a squad mate only while it is within this distance of you. |
+| `<Leash><Defensive><CoverAreaMetres>` | `8` | The radius of a following Defensive hire's cover, re-take and squad flank search: round you while it is at or below `<Leash><CoverSelfAboveMetres>`, round themselves above it (never a spot farther than their `HoldMetres` from you). A search never reaches past 12 blocks. |
+| `<Leash><Aggressive><HoldMetres>` | `40` | The hold distance for an Aggressive hire (wider than Defensive's). |
+| `<Leash><Aggressive><CommitMetres>` | `40` | The commitment distance for an Aggressive hire (wider than Defensive's). |
+| `<Leash><Aggressive><FollowBreakMetres>` | `40` | Past this distance from you an Aggressive hire follows you instead of starting a fight (they catch up first). |
+| `<Leash><Aggressive><AssistWalkMetres>` | `30` | The assist walk distance for an Aggressive hire (wider than Defensive's). |
+| `<Leash><Aggressive><CoverAreaMetres>` | `8` | The same cover search radius for an Aggressive hire. |
+| `<Leash><HoldFire><HoldMetres>` | `30` | The same hold distance for a Hold fire hire. |
+| `<Leash><HoldFire><CommitMetres>` | `20` | The same commitment distance for a Hold fire hire (a fight they were drawn into in self-defence). |
+| `<Leash><HoldFire><CoverAreaMetres>` | `8` | The same cover search radius for a Hold fire hire. |
+| `<Leash><Hunting><HoldMetres>` | `30` | The same hold distance for a Standard hire. |
+| `<Leash><Hunting><CommitMetres>` | `30` | A Standard hire starts a fight with any enemy they see within this distance of you, keeps it while the enemy stays inside it, and stalks one for a stealth kill inside it. |
+| `<Leash><Hunting><FollowBreakMetres>` | `30` | Past this distance from you a Standard hire follows you instead of starting a fight. |
+| `<Leash><Hunting><AssistWalkMetres>` | `20` | The same assist walk distance for a Standard hire. |
+| `<Leash><Hunting><CoverAreaMetres>` | `8` | The same cover search radius for a Standard hire. |
+| `<Leash><GunThreatMetres>` | `40` | How far from you a gunman that engaged the party may be and still be answered at range by a Defensive or Standard hire, kept as their fight, bounded toward by an Aggressive melee hire, or sought after losing sight of it by an Aggressive hire. Every stance. |
+| `<Leash><ReturnBandMetres>` | `3` | Once a hire is past their `HoldMetres` (or `FollowBreakMetres`) they come back under the leash only inside the line minus this, so they do not flip between fighting and following on the line. `0` = the plain line. |
+| `<Leash><FormationCloseScale>` | `1` | Every `<Leash>` value of a hire following you in a Close formation is multiplied by this (`1` = the values as written; below 1 keeps them nearer). |
+| `<Leash><FormationFarScale>` | `1` | The same for a Far formation (above 1 lets them range farther). |
+| `<Leash><FormationCloseAtOrBelowMetres>` | `2` | A hire whose spacing (their formation slot distance, else their follow distance) is at or below this counts as Close: the order wheel's Close (1 m) and the tight formation (2 m). |
+| `<Leash><FormationFarAtOrAboveMetres>` | `5` | At or above this they count as Far: the order wheel's Far (5 m) and the wide formation (5 m). Between the two, and unset, is Normal (scale 1). |
+| `<Leash><CoverSelfAboveMetres>` | `8` | A following hire's cover search is centred on you while their `CoverAreaMetres` is at or below this, and on themselves above it. |
+| `<Leash><MaxMetres>` | `50` | The ceiling of every leash distance after the formation scale (the floor is 8). Keep it under 60: past 60 m the follow order teleports a hire to you whatever they are doing. |
 | `<Cover><FruitlessRescanMoveMetres>` | `2` | After a cover search that found nothing, a survivor or bandit does not search again until they, their enemy or the centre of the area they keep to has moved this far (or their enemy, the kind of cover they are after or their order changed, or `FruitlessRescanSeconds` passed); meanwhile they do what they do when there is no cover. Clamped 0.5 to 10. |
 | `<Cover><FruitlessRescanSeconds>` | `9` | The longest a cover search that found nothing is trusted while nothing moves. It saves searches only when it is longer than `<Cover><NoSpotCooldownSeconds>` and `<ShelterRescanSeconds>` (3 each): a spot that frees up while nothing moves is found up to this much later. Clamped 0.5 to 15. |
+| `<Cover><NoSpotBackoffMaxSeconds>` | `24` | A survivor or bandit who keeps finding no cover from the same enemy waits longer each time before trying again (3, 6, 12, then 24 s at the default, doubling from `<Cover><NoSpotCooldownSeconds>`, or `<Bandits><NoCoverRetrySeconds>` for a charging bandit), up to this, so a fight with no cover does not interrupt what they do every few seconds. A cover spot, a shelter or another enemy starts it over. At or below the base wait it is off. Seconds. |
 | `<Cover><HireDropUnseenSeconds>` | `10` | A hire holds a fight only on an enemy she has seen, heard or been hurt by within this many seconds; after that she lets it go and follows (a zombie on the floor below no longer freezes her). Clamped 2 to 60. |
+| `<Cover><SquadOutShare>` | `0.5` | Staggered cover pops (see *Survivors' aim*, In a fight, as a squad): the share of a leader's hires in cover who may be out firing at once, rounded up and at least 1, so some keep shooting while the rest stay down. A squad of 1 or 2 is never held back. `1` = no stagger. Not negative. |
+| `<Cover><BanditOutShare>` | `0.5` | The same share for the bandits shooting at one target. `1` = no stagger. Not negative. |
+| `<Cover><Bounding>` | `true` | Bounding overwatch: a squad moving up moves one at a time, and while she moves her mates in cover stay out and fire at an enemy they can see. `false` = each moves when she chooses. |
+| `<Cover><MoveTokenSeconds>` | `10` | The longest one mover holds the squad's move before the next may go, so a mover who stalls never holds up the squad longer. Seconds, not negative. |
+| `<Cover><SquadFlank>` | `true` | When an enemy has stayed hidden from the whole squad while they still fight it, one Aggressive or Standard hire with a gun who is following you moves round it while her mates cover her; one flanker per squad. `false` = hires never squad flank. |
+| `<Cover><BanditSquadFlank>` | `true` | The same for the bandits on one target: one of them moves round you or a hire who stays hidden. Needs `<Bandits><SlotFlank>` on. `false` = bandits never squad flank. |
+| `<Cover><SquadFlankHiddenSeconds>` | `8` | How long nobody in the squad has seen the enemy, while they still fight it, before one of them flanks. Seconds, not negative. |
+| `<Cover><SquadFlankMinInCover>` | `2` | How many of the squad (the flanker counted) must hold cover before one flanks. Not negative. |
+| `<Cover><SquadFlankMinDegrees>` | `45` | How far round the enemy (seen from it) the flank spot must be from the flanker and from every mate in cover, degrees. Not negative. |
+| `<Cover><SquadFlankCooldownSeconds>` | `10` | After a squad flank ends, how long before anyone in that squad may flank again. Seconds, not negative. |
+| `<Cover><SquadFlankMaxSeconds>` | `8` | The longest a squad flank walk runs before she gives up. Seconds, not negative. |
+| `<Cover><SquadReportSeconds>` | `5` | Diagnostics: with `<VerboseLogging>` on, every squad in cover (a leader's hires, or the bandits on one target) writes one `squad` line to the log this often: how many are in cover and out against the out cap, who is moving up, who is flanking and how long their enemy has been out of everyone's sight. `0` = off. Costs nothing with `<VerboseLogging>` off. |
+| `<Cover><SpotHoldSeconds>` | `3` | When a survivor or bandit leaves their cover spot alive (to pop out and fire, or any other leave), the spot stays theirs this many seconds, so a squad mate does not take it while they are out; they take it back when they return. Death, being downed, a despawn and a move to a new spot free it at once. `0` = off (freed at once). |
+| `<Cover><SpotSpacingMetres>` | `3` | A survivor or bandit does not take a cover spot within this many metres of a spot another one holds (or holds while popped out), so a squad spreads out instead of bunching where one grenade catches them all. `0` = off. |
 | `<Follow><PaceNearDistMetres>` | `3` | At or below this distance from you they walk. Clamped 1 to 60. |
 | `<Follow><PaceFarDistMetres>` | `6` | At or above it they move at full speed; between the two their speed blends (it must be above the near distance). |
 | `<Follow><PaceNearWalkSpeedMps>` | `2` | Their walking speed near you, in metres per second (0.5 up to below 2.75, where the run starts). |
@@ -1783,7 +1951,8 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Bandits><AttackSlots>` | `true` | Only so many bandits may attack one player at once; the others take cover, hold or look for a clear shot until a slot frees. |
 | `<Bandits><SlotsRanged>` | `0:2,10:4` | How many may shoot at one player at once, by that player's game stage (`stage:count` pairs: 2 from stage 0, 4 from stage 10). `<SlotsMelee>` (`0:2,10:3`) and `<SlotsThrow>` (`0:1,10:2`) likewise. |
 | `<Bandits><SlotHoldSeconds>` | `3` | A bandit keeps its slot this long after its last attack, so it keeps it through its own peek-and-hide. Clamped 1 to 15. |
-| `<Bandits><SlotsProtectHires>` | `false` | `true` gives your hired survivors slots too (counted at your game stage). |
+| `<Bandits><SlotsThrowPerSquad>` | `true` | The throw slots (`<SlotsThrow>`) are shared by you and your hired survivors: one set for the whole squad, counted at your game stage, so bringing hires does not multiply the explosives thrown at you. `false` = each target has its own throw slots (your hires only with `<SlotsProtectHires>`). |
+| `<Bandits><SlotsProtectHires>` | `false` | `true` gives your hired survivors slots too (counted at your game stage). Throws at your hires are limited anyway while `<SlotsThrowPerSquad>` is on. |
 | `<Bandits><SlotFlank>` | `true` | A bandit with no free slot moves round to your side instead of waiting: a cover spot that can hit you, well round from her and from the bandits already attacking you. A hurt bandit carrying a medical item stays in cover and heals first. With no such spot she keeps her cover. |
 | `<Bandits><FlankMinDegrees>` | `45` | How far round you (in degrees, seen from you) a flank spot must be from her and from each bandit attacking you with the same kind of weapon. Clamped 10 to 170. |
 | `<Bandits><FlankMaxMetres>` | `20` | How far from her a flank spot may be. Clamped 4 to 40. |
@@ -1808,6 +1977,8 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Bandits><BreakoutDoorMaxHealth>` | `1000` | A door with more max health than this is never hit: wooden house doors (250 to 1000) break, iron and vault doors (5000 and up) do not. Clamped 0 to 100000; 0 = he hits no door. |
 | `<Bandits><BreakoutMaterials>` | `Mwood_weak,Mwood_weak_shapes` | The weak block materials he may hit, as material ids separated by commas (the weak wood frames and their shapes). Any other block that is not a door he leaves alone. |
 | `<Bandits><BreakoutHideMetres>` | `12` | He hits only blocks within this many metres of the spot the POI sleeper volume spawned him on (straight-line distance, up and down included), so a hide bandit who chases you home never breaks into your base. A bandit with no recorded spawn spot never breaks anything. Clamped 2 to 100. |
+| `<Bandits><BreakoutPickSeconds>` | `1` | The start of his break-out runs after his last action stopped, and that stop clears what his feet said blocks him, so the start takes the block the decision picked when that pick is at most this many seconds old and the block is still there; otherwise it looks again. 0 = always look again. |
+| `<Bandits><BreakoutRefusedSeconds>` | `8` | When his break-out won the decision but its start found him no longer allowed (no longer blocked, or the block gone), the break-out stays off for him this long, so it does not interrupt his cover walk on every decision. Keep it above `<Cover><WalkStuckSeconds>` so a walk into the same wall can give its spot up first. 0 = no wait. |
 | `<Bandits><CrippleChanceScale>` | `2` | A leg hit can cripple him: the chance is that one hit's share of his max health times this scale (no roll below 5 %, 0 = never). The cripple lasts the rest of his life and survives a save. Clamped 0 to 5. |
 | `<Bandits><CrippleSpeedScale>` | `0.6` | While crippled he walks and runs at this share of his speed, for the rest of his life (walks and runs only: rolls, ladders, jumps and swimming are not scaled). Clamped 0.2 to 1. |
 | `<Bandits><MarksmanSightRange>` | `90` | How far a marksman sees, in metres (every other survivor and bandit sees 60). A marksman never flanks: she keeps her spot. Clamped 30 to 200. |
@@ -1825,6 +1996,16 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Bandits><WakeSightCurveMetres>` | `30` | The distance over which the light they need rises from point blank to far (a sleeping zombie's curve). Clamped 10 to 60, never below `<WakeSightMetres>`. |
 | `<Bandits><NoCoverRetrySeconds>` | `3` | A melee bandit who finds no cover to bound to charges at once, and does not look for cover again for this long. Clamped 0.5 to 30. |
 | `<Bandits><DropUnseenSeconds>` | `10` | A bandit holds on to an enemy only while they have seen it, heard it or been hurt by it within this many seconds; after that they drop it and go back to their post or their patrol. Clamped 2 to 60. |
+| `<Bandits><GunHoldSeconds>` | `8` | A bandit with a gun who loses sight of the enemy they were just shooting holds for a firing position for this long after their last shot at it (a spot in their area that sees where the enemy was, or a crouch) instead of running after it or toward a noise it made; then they seek it as before. Melee and posted bandits are not affected. 0 = off. The window holds only while the hold still knows the enemy (DropUnseenSeconds); once it lets go, the bandit seeks at once. Seconds, 0 or more. |
+| `<Bandits><NoiseMemorySeconds>` | `20` | A bandit who hears you out of sight walks to the spot the noise came from, never to where you are now, while their last hearing of you is at most this many seconds old; a noise you make somewhere else on the way moves them there. At the spot they search for a few seconds (the `<Seek*>` arrival and search keys), then only a new noise sends them again. Posted bandits never walk to a noise. 0 = off. Seconds, 0 or more. |
+| `<Bandits><HearGunfire>` | `true` | A bandit who hears one of your hires (or any survivor who is their enemy) fire a gun walks to where the shot came from, the same way they walk to a noise you make (`<Bandits><NoiseMemorySeconds>` from the last shot they heard, the same search at the spot, a new shot sends them again). Only the gun's own fire sound counts: a survivor's footsteps and voice do not. Posted bandits never walk to it. Your own noise is unchanged. `false` = bandits ignore survivors' gunfire. |
+| `<Bandits><FightTurrets>` | `true` | A bandit fights your turret while it fires at them or at a bandit near them: the auto, shotgun and M60 turrets, the junk turret and the junk sledge. One with an explosive and a free throw slot throws it, a gun holder shoots it (from cover when they can), a melee holder smashes it when it is close (`<TurretSmashMetres>`) and otherwise takes cover from it. While it fires at them it comes before you; once it is silenced or quiet they come after you again. Their damage to a turret ignores your land claim. Idle turrets are ignored. `false` = bandits ignore turrets. |
+| `<Bandits><TurretMemorySeconds>` | `4` | One turret shot keeps that turret "firing at them" this long. Seconds, 0 or more (0 = never). |
+| `<Bandits><TurretMateMetres>` | `12` | A turret shot at a bandit counts for every bandit within this many metres of them too. 0 = only the one it shot at. |
+| `<Bandits><TurretSmashMetres>` | `8` | A melee bandit this close to a firing turret walks up and smashes it; farther away they take cover from it. Metres, 0 or more. |
+| `<Bandits><TurretSmashDamage>` | `60` | The damage of one smash hit on a turret. 0 or more. |
+| `<Bandits><TurretFocusOtherScore>` | `0.1` | While a junk turret fires at a bandit, every other target (you included) scores this much for their attacks and the turret scores 1, so they go for it first. 0 to 1. |
+| `<Bandits><TurretBlastDamage>` | `true` | Every explosion (a bandit's grenade, yours, anyone's) damages each junk turret and junk sledge within its entity radius, by the damage a creature's torso takes at that distance: full at the blast, none at the edge. A turret already switched off is left alone. `false` = explosions never damage a junk turret, as in the base game. |
 | `<Bandits><SentryLeashMetres>` | `1.5` | A posted bandit (a sentry, or a guard spawn block's Stay or Guard bandit) keeps every fight move within this distance of their post, and within `<SentryLevelMetres>` of its floor; no move drops them off it. Clamped 0.5 to 6. |
 | `<Bandits><SentryLevelMetres>` | `0.6` | How far above or below their post's floor still counts as on it for a posted bandit: their cover spot, the path to it, their step out and their dodge step all stay within it. At the default only their own floor counts. Clamped 0.25 to 2.5. |
 | `<Bandits><SentryMeleeLeashMetres>` | `6` | A sentry or guard-block bandit holding a melee weapon (or one whose gun ran dry) steps out to fight an enemy within this distance of their post, then walks back when the fight is over; a gun holder keeps `<SentryLeashMetres>`. The level band (`<SentryLevelMetres>`) is the same. Clamped 1.5 to 15. |
@@ -1837,8 +2018,12 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Stealth><GiveUpPerMetreSeconds>` | `1` | Extra give-up time per metre the target was beyond 20 m at the start of the approach: a far stalk gets time to arrive (30 s + 1 s per metre past 20 m, so a 50 m target allows 50 s). Clamped 0 to 5. |
 | `<Stealth><StalkRetrySeconds>` | `10` | After a stalk ends because the target spotted or noticed them, or their approach stalled or ran out of time, they leave that target alone this long before they stalk it again (they still fight it). A quiet-kill order is never held back by it. Clamped 0 to 60; 0 turns it off. |
 | `<Stealth><SightGraceSeconds>` | `10` | An ordered quiet kill keeps stalking this long after they lose sight of the target. Clamped 0 to 20; 0 stops at once. |
-| `<Stealth><SightGraceAllStalks>` | `true` | Every stalk the hire is on gets the sight grace above (its own Hunting stalk and one on your mark too), so a wall or a door hiding the target for a moment does not end it. `false`: only your Stealth kill order gets the grace. |
+| `<Stealth><SightGraceAllStalks>` | `true` | Every stalk the hire is on gets the sight grace above (its own Standard-stance stalk and one on your mark too), so a wall or a door hiding the target for a moment does not end it. `false`: only your Stealth kill order gets the grace. |
 | `<Stealth><HoldCrouchesWithLeader>` | `true` | A hire holding on an enemy stays crouched while you crouch, instead of standing up beside you mid-sneak. `false`: the hold crouches only under gunfire. |
+| `<Stealth><LeaderShotLiftSeconds>` | `10` | While you crouch, your hires do not walk up to or shoot an enemy that cannot see you. After you fire a loud shot (any unsilenced gun or an explosion; a bow and most silenced guns fired crouched stay quiet: the game's noise of the shot against `<Routine><WakeLoudNoise>`), that hold is off for this many seconds for every target. An All attack mark lifts it for its target on its own. Seconds; 0 or less: your shot never lifts it. |
+| `<Stealth><FightHoldsStalkSeconds>` | `10` | No automatic stalk in a fight: while your squad fired at, hit or was hit by an enemy within this many seconds (a hire's shot or hit, a hit on a hire or on you, your loud shot, or a gunman on a hire's cover list), a Standard hire fights normally instead of starting a stalk. A stalk already running keeps going; your Stealth kill order and your mark while you crouch still start one. Seconds; 0 turns it off. |
+| `<Stealth><FinishReleaseSeconds>` | `3` | When a hire's quiet-kill strike does not kill (or the target noticed them and they charge), your other hires leave the target to them while it fights only them. They join when it hurts the hire, goes for anyone else (you or another hire), or once the hire has been off it this many seconds. A hire holding a melee weapon, a bow or a crossbow may help at once. Seconds. |
+| `<Stealth><FinishMaxSeconds>` | `20` | The others join that fight at the latest this many seconds after the strike or the charge. 0 or less: they join as soon as the target turns on the hire. |
 | `<Stealth><ShotMarginMetres>` | `3` | How far outside the target's notice distance a bow hire stops to take the quiet shot. Clamped 0 to 10. |
 | `<Stealth><ShotMinMetres>` | `6` | The closest they take the quiet shot from. Clamped 3 to 15. |
 | `<Stealth><ShotMaxMetres>` | `20` | The farthest they take the quiet shot from. Clamped 8 to 40. |
@@ -1848,6 +2033,17 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Stealth><SneakHitParity>` | `true` | A hire's sneak hit (they are crouched, the target has not noticed them) deals what your hit with the same weapon would: it is scaled by the world's Melee or Ranged Damage setting over its Entity Damage setting. `false` leaves it at the Entity Damage setting. |
 | `<Stealth><OrderRangeMetres>` | `60` | How far from you the target of a quiet-kill order may be when the order lands. Clamped 10 to 80. |
 | `<Stealth><StrikeHeightMetres>` | `1.0` | How far above or below the target a stalking hire may be and still strike (a raised bed, a stair landing). Clamped 0 to 2.5. |
+| `<Snipe><GiveUpSeconds>` | `60` | The snipe order (see *Snipe* above) ends this long after you gave it or after the hire's last shot on the target. Seconds; uncapped. |
+| `<Snipe><MaxRangeMetres>` | `0` | The farthest the snipe hire fires from on their target; farther, they walk in. Metres; 0 = their gun's own range. Uncapped. |
+| `<Snipe><NoGunSeconds>` | `3` | The snipe order ends once the hire has held no usable gun (none in hand, or out of ammo) this long, so a failed swap never turns into a charge. Seconds; uncapped. |
+| `<Markers><AllyIcons>` | `true` | The combat icons (see *Bandits*, Friend or foe): the green icon over your hires and your party members' hires. `false` = no green icon. |
+| `<Markers><EnemyIcons>` | `true` | The red icon over a bandit your side has spotted, or a survivor fighting you. `false` = no red icon. |
+| `<Markers><NeutralIcons>` | `true` | The grey icon over a survivor who is neither friend nor foe. `false` = no grey icon. |
+| `<Markers><CombatMetres>` | `40` | A survivor or bandit in a bandit fight this near you starts the icons, and red and grey icons show only this near you. Metres. |
+| `<Markers><CombatLingerSeconds>` | `5` | How long the icons stay after the last such fighter near you. Seconds. |
+| `<Markers><AllyIconMetres>` | `0` | How far from you the green icon shows. Metres; `0` = no limit. |
+| `<Markers><SpottedSeconds>` | `10` | How long a bandit stays red after your side last saw him (you, your hires, and on a server your party members and their hires). Seconds. |
+| `<Markers><PartyMarks>` | `true` | Not active yet: party target skulls are not shared in this version, so this switch does nothing for now. Spotting (the red icons) is shared with your party anyway. |
 | `<PoiClear><LeashMetres>` | `60` | The clear-this-POI order (see *Hired survivors: clearing the building*): how far from you she works; beyond it the run ends. Clamped 20 to 120. |
 | `<PoiClear><WaitLeaderMetres>` | `6` | No longer used: she clears on her own and never waits for you. Still read, so an edited value does no harm. |
 | `<PoiClear><StuckSeconds>` | `15` | A walk with no progress for this long gives up the target or room it was walking to. Clamped 5 to 60. |
@@ -1888,6 +2084,7 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Bandits><PoiTierFloors>` | `1:1,2:1,3:100,4:100,5:400,6:400` | POI difficulty:gamestage pairs: a bandit sleeper group in a POI of that difficulty picks its bandits at no less than that gamestage (100 = tier 2, 400 = tier 3); the party's own gamestage still raises it. Zombies are unchanged. |
 | `<Bandits><SeekArriveHeightMetres>` | `2.5` | A seek (a bandit's, or a hire's) has arrived only within this height of its spot, so a seeker on the floor above or below keeps walking their path to the stairs. Clamped 1 to 10. |
 | `<Progression><KillXpWorkaround>` | `true` | Works around an SCore error on NPC kills that also costs the player the kill's XP; leave on. |
+| `<Progression><LeaderKillXp>` | `true` | A hire's kill credits you like your turret's kill: your kill XP (taxed by your party size like your own kills), your party's share and the kill / quest credit, while they are within the server's `PartySharedKillRange` of you (100 m by default). Needs `KillXpWorkaround` on; `false` leaves SCore's own payment (your kill XP at any distance, no party share, no kill credit). |
 | `<AwakeStealth>` | `true` | An awake zombie that is after a survivor sees them through the player's own stealth test: crouching, a held light and speed count, as they do for you. |
 | `<HitBoxFix>` | `true` | Keeps the oversized invisible box around survivors, NPCs and pets switched off, so hits land on the body. `false`: the game's behaviour (hits up to 30 cm off the body). An NPC whose model has no body-part colliders (some other NPC packs) keeps its box, so they can still be hit and talked to. |
 | `<TraderAreaScanOff>` | `true` | Stops the game removing one of two same-class survivors (or hires) standing close together inside a trader compound, a check meant for duplicate traders. `false`: the game's behaviour. |
@@ -1923,6 +2120,55 @@ so restart after an edit. A missing or unreadable value falls back to its defaul
 | `<Emotes><Idle><Clips>` | `stretch,warmup,whatever,bored,lookaround,idle_weightshift,breathingidle,neckstretch,nervouslookaround,lookingbehind,yawn,neutralidle,standingshortidle,weightshiftidle,standingidlelookaround` | The idle clips (ids from the base mod's `Config/SdcsAnimClips.xml`, comma separated); an unknown id is skipped with a warning. |
 | `<Emotes><Idle><FemaleOnlyClips>` | `weightshiftidle,standingshortidle` | Idle clip ids a male hire never plays (a female hire may); comma separated. |
 | `<Emotes><Idle><MaleOnlyClips>` | (blank) | Idle clip ids a female hire never plays (a male hire may); comma separated. |
+| `<Drive><FlightVerticalTiltMaxDegrees>` | `15` | A tilt-to-move helicopter (no forward-thrust key: it moves by tipping its nose) tips its nose down this far at full throttle, and up this far to brake, degrees. This key and the ones below it down to `<FlightVerticalTiltBrake>` act on such a craft only. |
+| `<Drive><FlightVerticalTiltYawDegrees>` | `30` | The helicopter tips no nose down while her heading is further off her bearing than this: she turns first, level, degrees. |
+| `<Drive><FlightVerticalPitchLeadFactor>` | `1.35` | How far ahead the helicopter judges its nose: this times the craft's angular drag time times the nose rate, so the pitch keys let go before the nose arrives. |
+| `<Drive><FlightVerticalHoverFeedforward>` | `1` | The share of the collective that holds the helicopter level at its tilt and rotor speed added to the climb demand; `0` = off. |
+| `<Drive><FlightVerticalCruiseCollectiveFloor>` | `0` | The least collective the helicopter holds in cruise and on the way in (a negative collective lowers the craft's forward speed cap). |
+| `<Drive><FlightVerticalTiltTurbo>` | `false` | `true` lets the helicopter press its turbo key in cruise. |
+| `<Drive><FlightVerticalChordAgl>` | `3` | Under this height in the lift off and the descent the helicopter presses its nose-up and nose-down keys together on ticks no pitch key fires: they cancel and hold the wheel brake, metres. |
+| `<Drive><FlightVerticalParkCollective>` | `-1` | The collective a parked helicopter holds while she sits at the controls (with that brake chord), -1 to 1. |
+| `<Drive><FlightVerticalPadMarginMetres>` | `2` | The helicopter's rotor reach is its measured horizontal half-span plus this, metres: on its landing strip that much ground on each side of the centreline must be clear of all but low clutter (`<FlightVerticalRotorClearMetres>`). |
+| `<Drive><FlightVerticalNudgeGuardSpeed>` | `0.5` | Under this speed the helicopter keeps the game's stuck-vehicle push (a shove along the nose whenever the vehicle barely moves with its wheel brake off, on the ground or in the air) from firing: a tick with no pitch key holds that brake chord, and a tick with the nose-down key alone sends no collective, metres per second. |
+| `<Drive><FlightVerticalRotorClearMetres>` | `2` | The helicopter lands on the same kind of strip the gyrocopter picks (the `<FlightStrip...>` keys). Within its rotor reach of the strip's centreline (its measured half-span plus `<FlightVerticalPadMarginMetres>`) low clutter up to this high may stand, but nothing taller and no tree, metres (whole metres). |
+| `<Drive><FlightVerticalShortTripMetres>` | `300` | A helicopter trip shorter than this flies at `<FlightVerticalShortTripAgl>` instead of the full cruise height, metres. |
+| `<Drive><FlightVerticalShortTripAgl>` | `40` | The helicopter's cruise height over the highest thing ahead on a short trip, metres (never above the full cruise height). |
+| `<Drive><FlightVerticalSideGain>` | `0.5` | The helicopter steers by its velocity: it turns its nose onto the change of velocity it needs and tips toward it. For each metre per second it moves across the line to where it is going, that change asks this share of full tilt against it, so sideways speed dies instead of carrying it round the landing pad. `0` turns the sideways part off. |
+| `<Drive><FlightVerticalSteerMinDemand>` | `0.1` | Under this steering demand (`0` to `1`, a share of full tilt) the helicopter's nose blends back to facing where it is going, or over the pad keeps its heading, so a near-zero demand never swings the nose about. |
+| `<Drive><FlightVerticalSteerSwitchDegrees>` | `20` | The helicopter points its nose along the steering demand and tips nose down, or opposite it and tips nose up, whichever is the smaller turn; it swaps between the two only when the other needs this many degrees less turn. |
+| `<Drive><FlightVerticalPadHoldDemand>` | `0.25` | Over the landing pad while keeping station (coming down: `<FlightVerticalTiltLandHoldDemand>`) the helicopter keeps its heading while its steering demand is under this share of full tilt, so a small drift never spins it round; a bigger drift turns the nose again. `0` turns the hold off. |
+| `<Drive><FlightVerticalTiltDescentRate>` | `10` | The helicopter comes down this fast over the pad while higher than `<FlightVerticalTiltEaseAgl>`, metres per second (`<FlightVerticalDescentRate>` is for balloons and other vertical craft). |
+| `<Drive><FlightVerticalTiltEaseAgl>` | `20` | Below this height the helicopter's descent slows from `<FlightVerticalTiltDescentRate>` toward `<FlightVerticalTouchdownRate>`, metres. |
+| `<Drive><FlightVerticalTiltDescentYawSpeed>` | `3` | Coming down, the helicopter presses no yaw key while its speed (its sink included) is over this, metres per second: a turn at speed banks it and slides it off the pad. Its nose still brakes its drift fore and aft; slower than this it turns as usual. |
+| `<Drive><FlightVerticalTiltLandMetres>` | `4` | The helicopter may set down anywhere within this of the landing point, metres. It starts down once it keeps station within this, and on the way down inside it only brakes its own drift, never pulling back toward the point; past it, it steers back. `0` or less: `<FlightVerticalStationMetres>`. |
+| `<Drive><FlightVerticalTiltLandHoldDemand>` | `0.15` | On the way down the helicopter keeps its heading while its steering demand is under this share of full tilt, within `<FlightVerticalTiltLandMetres>` of the landing point (`<FlightVerticalPadHoldDemand>` rules while it keeps station). `0` turns this hold off. |
+| `<Drive><FlightVerticalTiltGlide>` | `true` | `true` makes the helicopter fly a straight sloped line from its route down to a low hover over the landing pad, slowing along it, then set down; anything tall on the line keeps it over it. `false`: it flies in at its cruise height, stops high over the pad and comes straight down. |
+| `<Drive><FlightVerticalTiltGlideDegrees>` | `30` | How steeply that line rises from the low hover over the pad, degrees above level; the helicopter joins it once its height reaches it. Outside 0 to 90 there is no glide. |
+| `<Drive><FlightVerticalTiltGlideHoverAgl>` | `3` | The line ends this high over the pad's surface, metres. |
+| `<Drive><FlightVerticalTiltGlideSettleSpeed>` | `1` | At the line's end, within `<FlightVerticalTiltLandMetres>` of the landing point, the helicopter only brakes its drift and starts down once slower than this, metres per second (or after `<FlightVerticalTiltGlideSettleSeconds>` there). It never stops to keep station after a glide. |
+| `<Drive><FlightVerticalTiltGlideSettleSeconds>` | `3` | At the line's end the helicopter starts down anyway once it has been this long within `<FlightVerticalTiltLandMetres>` of the landing point since it last came inside, seconds. |
+| `<Drive><FlightVerticalTiltGlideStopMetres>` | `10` | If the helicopter's approach stops short (slower than `<FlightVerticalTiltGlideSettleSpeed>` for `<FlightVerticalTiltGlideSettleSeconds>`) outside `<FlightVerticalTiltLandMetres>` but within this distance of the landing point, it starts down right there and steers back in on the way down, metres. 0 = it keeps trying to reach the landing point first. |
+| `<Drive><FlightVerticalTiltNoseUpSpeed>` | `1` | Farther than `<FlightVerticalSlowMetres>` from where it is going the helicopter tips its nose up (flying backwards) only to brake while it still moves forward faster than this, metres per second; otherwise it turns to face where it is going. |
+| `<Drive><FlightVerticalTiltGlideHeadingDegrees>` | `10` | In the glide, and coming down inside its landing circle, the helicopter keeps its nose within this many degrees of its approach line (the landing strip's direction), so at the landing point it brakes without turning round. Slower than `<FlightVerticalTiltGlideSettleSpeed>` the limit is off, so it can turn to face the landing point and creep in. `0` = no limit. |
+| `<Drive><FlightVerticalTiltEntryMetres>` | `10` | The helicopter first flies to a point out on the line of its landing strip (`<FlightVerticalTiltFinalMetres>` out); within this distance of that point it turns onto the strip and glides in along it to the touchdown point, metres. A helipad block is different: it flies straight to the helipad and comes straight down. |
+| `<Drive><FlightVerticalTiltFinalMetres>` | `60` | How far out on the landing strip's line the helicopter's entry point sits before the touchdown point, metres, however high it flies (never less than `<FlightStripCone>`). On its way to that point it already comes down along its glide slope extended out past it (never below the obstacles in its way, never above its cruise height), so it arrives at about the slope's height and glides straight in. |
+| `<Drive><FlightVerticalTiltBrake>` | `0.3` | The braking the helicopter's steering plans on as it slows toward the pad, keeps station and comes down, metres per second per second (`<FlightVerticalBrake>` is for balloons and other vertical craft). |
+| `<Drive><FlightVerticalProbe>` | `false` | Debug only, keep it `false` for play. `true` makes the helicopter run a fixed measuring script the first time it is on station over its pad, before it comes down: hands off, then the yaw key right and left, then a small nose down and nose up tilt, each held and released, with a `[SDCS-PROBE]` log line every tenth of a second and one summary line per phase. Then the landing goes on as usual. Never on a balloon or any other craft. |
+| `<Drive><FlightVerticalProbeHandsOffSeconds>` | `10` | The measuring script's first phase: no tilt and no yaw, the collective holding height only, seconds. |
+| `<Drive><FlightVerticalProbeYawShare>` | `1` | The measuring script's yaw phases: how much of the yaw key is held (1 = all of it). |
+| `<Drive><FlightVerticalProbeYawSeconds>` | `2` | The measuring script's yaw phases: how long the key is held, seconds. |
+| `<Drive><FlightVerticalProbeYawReleaseSeconds>` | `6` | The measuring script's yaw phases: how long it is then let go, seconds. |
+| `<Drive><FlightVerticalProbeTiltShare>` | `0.2` | The measuring script's tilt phases: the share of `<FlightVerticalTiltMaxDegrees>` asked, nose down then nose up. |
+| `<Drive><FlightVerticalProbeTiltSeconds>` | `2` | The measuring script's tilt phases: how long the tilt is asked, seconds. |
+| `<Drive><FlightVerticalProbeTiltReleaseSeconds>` | `6` | The measuring script's tilt phases: how long it is then neutral, seconds. |
+| `<Drive><FlightVerticalProbeAbortMetres>` | `15` | The measuring script stops, and the landing goes on, once the helicopter is farther than this from its pad, metres (`0` = no limit). |
+| `<Drive><FlightVerticalProbeAbortHeightMetres>` | `5` | The measuring script stops once the helicopter is more than this above or below the height it began at, metres (`0` = no limit). |
+| `<Drive><FlightVerticalProbeMinAgl>` | `30` | The measuring script never starts, and stops, below this height over the ground, metres. |
+| `<Drive><FlightVerticalProbeMoveSpeed>` | `0.2` | In the measuring script's summary, a change of forward or sideways speed this large counts as the helicopter starting to move, metres per second. |
+| `<Drive><FlightVerticalProbeLogSeconds>` | `0.1` | The measuring script writes one log line this often, seconds. |
+| `<Drive><ExitBlockEnabled>` | `true` | Your own exit key does nothing while the vehicle you sit in is moving or airborne (any vehicle, whoever drives), with a short message. `false` lets you out anywhere. Dying, a destroyed vehicle and every forced exit still take you out. |
+| `<Drive><ExitBlockSpeed>` | `1` | Faster than this the vehicle counts as moving, m/s. A hire whose leader left the vehicle also stays in her seat until it is slower than this and on the ground (even with `<ExitBlockEnabled>` `false`). |
+| `<Drive><ExitBlockAirborneMetres>` | `2` | With no wheel on the ground, not floating in water, and its lowest point higher than this over the ground under it, the vehicle counts as airborne, metres. |
 | `<VerboseLogging>`, `<JitterWindow>`, `<SdcsPitchPin>`, `<PlayerCtrlOwnController>` | | Diagnostics and engine switches; leave as shipped. `<VerboseLogging>` adds the per-survivor lines that repeat every second (heavy in a town); the in-game Mod Debug Logging toggle logs events only. |
 
 Set elsewhere: wild and hired survivors walk at the same pace (`MoveSpeed` 1.5 on `npcSdcsBase` in `Config/entityclasses.xml`); about half as many survivors spawn in the open world as in 3.3.02 (`Config/entitygroups.xml`), and an
@@ -1930,6 +2176,10 @@ unhired survivor loots at most one container a minute (`Config/buffs.xml`, `Sdcs
 `ammo`, `food`, `drinks` or `csm` (skill magazines) plus anything worth 100 or more, and leaving the rest (the wild loot action in `Config/utilityai.xml`,
 `listedTags` and `minValue`). Survivors ignore a zombie that is still
 asleep, and an unhired survivor carries on with what they are doing until a zombie actually threatens them.
+
+**The world's AI block damage setting.** A survivor's or bandit's weapon hit on a block (a door broken through in a fight, a hire's axe on
+a locked door in a building clear) follows the world's AI block damage setting the way a zombie's does: scaled by it, and at 0% it does
+nothing. Work (chopping, mining, repairs) and a bandit's break-out of a sleeper hide are not changed by it.
 
 **Choosing the armour survivors wear.** A survivor wears a full armour set: every armour group (vanilla or from a mod pack) that has a
 head, chest, hands and feet piece. To keep a whole set off survivors, add its group name (the item's `ArmorGroup`, e.g.

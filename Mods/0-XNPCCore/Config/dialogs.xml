@@ -80,6 +80,7 @@
         <response_entry id="Weapon Menu" ref_text="Weapon Menu" />
       </statement>
       <response id="Hire" text="GenericNPC_Hire" ref_text="I am interested in hiring you.">
+        <requirement type="SdcsHirable, NPCSdcsCharacters" requirementtype="Hide" />
         <requirement type="HiredSDX, SCore" requirementtype="Hide" value="not" />
         <action type="OpenDialogSDX, SCore" id="Hire" />
       </response>
@@ -341,6 +342,7 @@
 
       <!-- If the NPC is not hired ( not the value="not" ), then display this option, allowing a hire dialog box o be opened. --> 
       <response id="Hire" text="GenericNPCAnimal_Hire" >
+        <requirement type="SdcsHirable, NPCSdcsCharacters" requirementtype="Hide" />
         <requirement type="HiredSDX, SCore" requirementtype="Hide" value="not"/>
         <action type="OpenDialogSDX, SCore" id="Hire" />
       </response>
@@ -433,6 +435,7 @@
 
 			<!-- LIVE responses, field proven on our rig. -->
 			<response id="Hire" text="SdcsNPC_Hire" ref_text="I am interested in hiring you.">
+				<requirement type="SdcsHirable, NPCSdcsCharacters" requirementtype="Hide" />
 				<requirement type="HiredSDX, SCore" requirementtype="Hide" value="not" />
 				<action type="OpenDialogSDX, SCore" id="Hire" />
 			</response>

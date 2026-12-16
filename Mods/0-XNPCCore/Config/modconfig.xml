@@ -84,6 +84,9 @@
            leaves the command range; the key again on empty space clears it. It
            only acts on a kill target and never while aiming down sights, so the
            game keeps the key otherwise. None turns it off.
+      MarkHoldSeconds: keep the mark key held this long after it marks an enemy
+           and a small wheel opens on that enemy (All attack, Stealth kill, Clear,
+           Snipe), seconds, default 0.3. 0 turns the wheel off.
       LookPickDegrees: how close to a hire your aim must be for the combat wheel to
            open on her alone, degrees, 0 to 30, default 8; on a hire under the
            crosshair it always does, and never while an enemy is under the
@@ -110,6 +113,8 @@
            on top, seven one-click orders). None disables it.
       HoldSeconds: a press held this long is a HOLD (default 0.30).
       Sound: the tap plays a whistle at you (default true).
+      WhistleMinHoldSeconds: the least time a whistled hire stays broken off,
+           even once she is back beside you (default 10, 0 = until she arrives).
 
     === LLM Section ===
       Controls the local language model via llama-server.
@@ -361,6 +366,14 @@
              a hostile or wild animal and never while aiming down sights, so the
              game keeps the key otherwise. None turns it off. -->
         <MarkKey>Mouse2</MarkKey>
+        <!-- Keep the mark key held this many seconds after it marks an enemy and
+             a small wheel opens on that enemy: All attack sends every hire at it
+             in any stance (a whistle calls it off), Stealth kill sends a hire to
+             kill it quietly, Snipe sends the hire whose gun reaches farthest to
+             shoot it, Clear ends the mark. Click a pick; the mark key again, a
+             right click or Esc closes it. Released sooner, the key only marks.
+             0 turns the wheel off. -->
+        <MarkHoldSeconds>0.3</MarkHoldSeconds>
         <!-- How close to a hire your aim must be for the combat wheel to open
              on her alone, degrees, 0 to 30; on a hire under the crosshair it
              always does. With an enemy under the crosshair, marked or locked the
@@ -401,6 +414,12 @@
         <HoldSeconds>0.30</HoldSeconds>
         <!-- The tap plays a whistle at you (true / false). -->
         <Sound>true</Sound>
+        <!-- Seconds: the least time a whistled hire stays broken off (hold
+             fire, jobs and cover held while she follows), even when she is
+             back beside you sooner. Her stance comes back after it. Counted
+             from the whistle, inside the DisengageWindow below. 0 gives her
+             stance back the moment she arrives. Not negative. -->
+        <WhistleMinHoldSeconds>10</WhistleMinHoldSeconds>
     </Whistle>
 
     <!-- ================================================================ -->
@@ -544,12 +563,14 @@ If the entire transcript contains no extractable facts, write only: NONE</Extrac
 
     <!-- ================================================================ -->
     <!-- Billing: Weekly hire billing (buff/cvar-driven)                  -->
+    <!-- Enabled: false turns weekly hire pay off (no prompt, no grace, no quit over pay). -->
     <!-- GrowthRate: cost multiplier per week (1.2 = 20% increase).       -->
     <!-- MaxWeeks: exponent cap so cost plateaus after this many weeks.   -->
     <!-- GraceDays: days after missed payment before auto-dismiss.        -->
     <!-- ApprovalTimeoutDays: days with no response before grace fallback. -->
     <!-- ================================================================ -->
     <Billing>
+        <Enabled>true</Enabled>
         <GrowthRate>1.2</GrowthRate>
         <MaxWeeks>12</MaxWeeks>
         <GraceDays>2</GraceDays>
@@ -1063,6 +1084,13 @@ If the entire transcript contains no extractable facts, write only: NONE</Extrac
     <!-- ragdolled or dead, the NPC walks away instead of finishing it. The window      -->
     <!-- ends early once he is back with the leader. No rebuild needed to change it.    -->
     <DisengageWindow>20</DisengageWindow>
+
+    <!-- The stance a NEWLY hired survivor starts in: hunting, defensive,   -->
+    <!-- aggressive or holdfire (hunting = the Standard stance, a new hire's -->
+    <!-- stance; its keys are named Hunting). Set once at the hire; a hire  -->
+    <!-- who already has a stance keeps it, and loading a save changes      -->
+    <!-- nothing. An unknown value warns and runs as hunting.               -->
+    <DefaultHireStance>hunting</DefaultHireStance>
 
     <!-- Proximity-greeting facing cone, TOTAL degrees. The player                    -->
     <!-- must be within 135 degrees either side of the NPC's facing, flattened horizontal, so  -->

@@ -10,6 +10,9 @@
  <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='NPCNeeds']/property[@name='HungryThreshold']/@value">30</set>
  <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='NPCNeeds']/property[@name='ThirstyThreshold']/@value">30</set>
  <set xpath="/blocks/block[@name='ConfigFeatureBlock']/property[@class='NPCNeeds']/property[@name='RecoverPerDay']/@value">100</set>
+
+ <!-- The stock helipad block in the player's creative menu (it has a workbench recipe in recipes.xml). -->
+ <set xpath="/blocks/block[@name='helipad']/property[@name='CreativeMode']/@value">Player</set>
   
  <!-- <append xpath="/blocks/block[@name='treeMaster']">
 	<property name="Path" value="solid"/> 

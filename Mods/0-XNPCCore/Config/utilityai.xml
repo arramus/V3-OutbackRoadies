@@ -1513,7 +1513,8 @@
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
 				<consideration class="SdcsNotPosted, NPCSdcsCharacters" move="back-up"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsBackupRest"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsFlagClear, NPCSdcsCharacters" flags="SdcsBackupRest"/>
 				<consideration class="MayEngage, 1-XNPCVoiceControl"/>
 				<!-- The ordered stalk guard, as on the other fight actions: while their ordered quiet kill is pending, 0 for an enemy that is not the ordered one and is not going for them. After the state keeping MayEngage. -->
 				<consideration class="SdcsStalkGuard, NPCSdcsCharacters"/>
@@ -1568,11 +1569,25 @@
 				<task class="ThrowExplosiveSdcs, NPCSdcsCharacters" action_index="0"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
 				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsThrowCooldown"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsFlagClear, NPCSdcsCharacters" flags="SdcsThrowCooldown"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<!-- The ordered stalk guard: while their ordered quiet kill is pending (set and not finished, through cover too), 0 for an enemy that is not the ordered one and is not going for them, so an enemy going for the leader or a mate cannot pull them off the order. Before the costly throw test. Not on TakeCover: under gunfire cover still wins, and the order resumes after. -->
 				<consideration class="SdcsStalkGuard, NPCSdcsCharacters"/>
 				<consideration class="SdcsThrowWanted, NPCSdcsCharacters"/>
+			</action>
+			<!-- SQUAD FLANK: an Aggressive or Standard hire on a follow moves round an enemy that has stayed hidden from her whole squad for Settings.xml Cover SquadFlankHiddenSeconds while SquadFlankMinInCover of the squad hold cover; one flanker per squad, to a cover spot in her follow cover area at least SquadFlankMinDegrees round the target from her and every mate in cover; she takes the squad move so her mates cover her. Weight 6.2, the ENGAGE offset of the bandits' slot flank: above the cover (6) and the shot (6), below the throw (6.5), the medic (7) and the back-off (8). Gun holders only: an Aggressive melee hire already bounds in. -->
+			<!-- band: ENGAGE -->
+			<action name="SquadFlank" weight="6.2">
+				<task class="SlotFlankSdcs, NPCSdcsCharacters" kind="ranged" mode="squad"/>
+				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SdcsNotReviveHiding, NPCSdcsCharacters"/>
+				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsSquadFlank, NPCSdcsCharacters"/>
+				<consideration class="MayEngage, 1-XNPCVoiceControl"/>
+				<consideration class="SdcsStalkGuard, NPCSdcsCharacters"/>
+				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 			</action>
 			<!-- The ranged attack. Index 0 is FIRE on a player ranged weapon. On a melee weapon
 				this action is silenced by the class 0 gate below, and the MeleeAttack pair does
@@ -1644,8 +1659,8 @@
 				unaware enemy crouched, at their walk pace (Settings.xml Stealth ApproachSpeedScale),
 				and strikes while still crouched, so the game's own sneak-attack bonus applies
 				(the attacker crouched + the victim not alerted, the base game's melee item XML;
-				no damage code in the mod). The trigger is the Hunting stance with the enemy
-				within the leader's hunting leash, or the ordered target id the leader order
+				no damage code in the mod). The trigger is the Standard stance (keys named Hunting) with the enemy
+				within the leader's standard leash, or the ordered target id the leader order
 				writes (SdcsStealthTargetId, from any stance); SdcsStealthTarget scores 0 for
 				everyone else (wild survivors and bandits never stalk, a target already alert or
 				targeting the party never scores, a sleeping bandit never scores). No MayEngage
@@ -1694,8 +1709,8 @@
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<!-- The stalk's own sight gate (SdcsStalkSight, in place of SCore's
 					CanSeeTarget): the shared sight replay without the two
-					leader-protection steps. The ordered quiet kill and the Hunting
-					auto-stalk stalk a target the crouched leader hides from; gunfire
+					leader-protection steps. The ordered quiet kill and the standard auto-
+					stalk stalk a target the crouched leader hides from; gunfire
 					and every other action keep those steps through CanSeeTarget.
 					Still LAST: the ray is the final, costliest gate. -->
 				<consideration class="SdcsStalkSight, NPCSdcsCharacters"/>
@@ -1724,7 +1739,8 @@
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
 				<consideration class="SdcsNotPosted, NPCSdcsCharacters" move="back-up"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsBackupRest"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsFlagClear, NPCSdcsCharacters" flags="SdcsBackupRest"/>
 				<!-- MAINTAIN A SHOOTING DISTANCE. The naive trigger (InWeaponRange action_index 1)
 					is Zoom on a PLAYER weapon: it declares no Range, falls back to about 1.5 m, and
 					the NPC only backs off once a zombie is already on top of it. An explicit band is
@@ -1744,7 +1760,7 @@
 
 			<!-- A GUN HIRE RUNS AT THE MARK. The leader marked an enemy (the voice mark
 			     key, the per-leader SdcsMarkBoard) and this hire's stance takes the mark
-			     (Hunting or Aggressive, SdcsLeaderMark): they run at the marked enemy
+			     (Standard or Aggressive, SdcsLeaderMark): they run at the marked enemy
 			     with no sight of their own (the mark IS the information) until their gun
 			     reaches it with a clear line, and the shot (weight 6, the exact
 			     complement of the SdcsNoLineOfFire term below) takes them over there.
@@ -1835,7 +1851,7 @@
 				<!-- The melee-unreachable pair gate: 0 while this target is marked unreachable (the 1 Hz pass owns the mark; a gun holder keeps their marks, and the gate scores 1 while a ranged weapon is held). AFTER the state-keeping MayEngage: scoring stops at the first 0, so ahead of it the engage bookkeeping would stop while the mark lasts. -->
 				<consideration class="SdcsReachable, NPCSdcsCharacters"/>
 				<consideration class="SdcsKeepTarget, NPCSdcsCharacters"/>
-				<!-- The marked enemy is the preferred melee target too: a Hunting or Aggressive
+				<!-- The marked enemy is the preferred melee target too: a Standard or Aggressive
 				     hire walks for the mark ahead of a nearer one (self-defence still wins). -->
 				<consideration class="SdcsSquadFocus, NPCSdcsCharacters"/>
 				<consideration class="SdcsNotInWeaponRange, NPCSdcsCharacters" action_index="0" />
@@ -1876,7 +1892,7 @@
 			     additions; the walk, the search and the look timings are the Bandits Seek* settings,
 			     as in BanditSeek). SdcsHireSeekAllowed rules the seek: Aggressive only, their order
 			     not Stay or Guard, the claim on that target free or theirs, and the last-seen spot
-			     within GunThreatLeashMetres of the leader. No weapon gate: an Aggressive melee
+			     within Leash GunThreatMetres of the leader. No weapon gate: an Aggressive melee
 			     hire seeks too. Weight 5, listed AFTER BackupRanged and the melee pair: a tie in
 			     this package goes to the first listed, so the back-off and the melee pair keep
 			     theirs; it beats HoldEngaged (4) and loses to the shot and the cover (6).
@@ -1957,7 +1973,8 @@
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
 				<consideration class="SdcsNotPosted, NPCSdcsCharacters" move="back-up"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsBackupRest"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsFlagClear, NPCSdcsCharacters" flags="SdcsBackupRest"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<consideration class="TargetDistance" flip_x="true" min="0" max="4" curve="threshold"/>
 				<!-- Fight first, mirrored from the survivors' copy: 0 only while an enemy is within their melee reach. -->
@@ -1987,8 +2004,11 @@
 			<action name="ThrowExplosive" weight="6.5">
 				<task class="ThrowExplosiveSdcs, NPCSdcsCharacters" action_index="0"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsThrowCooldown"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsFlagClear, NPCSdcsCharacters" flags="SdcsThrowCooldown"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
+				<!-- A junk turret firing at them first: that turret 1, every other target Bandits TurretFocusOtherScore (bandit only). -->
+				<consideration class="SdcsTurretFocus, NPCSdcsCharacters"/>
 				<consideration class="SdcsThrowWanted, NPCSdcsCharacters"/>
 				<consideration class="SdcsHasAttackSlot, NPCSdcsCharacters" kind="throw"/>
 			</action>
@@ -2039,6 +2059,8 @@
 				<consideration class="SelfNotHasCVar, SCore" cvar="SdcsReloading" value="1"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<consideration class="SdcsKeepTarget, NPCSdcsCharacters"/>
+				<!-- A junk turret firing at them first (bandit only). -->
+				<consideration class="SdcsTurretFocus, NPCSdcsCharacters"/>
 				<consideration class="SdcsLineOfFire, NPCSdcsCharacters"/>
 				<consideration class="SdcsSeesShot, NPCSdcsCharacters"/>
 				<consideration class="SdcsHasAttackSlot, NPCSdcsCharacters" kind="ranged"/>
@@ -2063,7 +2085,8 @@
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentOrder" value="2"/>
 				<consideration class="SdcsNotPosted, NPCSdcsCharacters" move="back-up"/>
 				<consideration class="SelfNotHasCVar, SCore" cvar="CurrentWeaponClass" value="0"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsBackupRest"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsFlagClear, NPCSdcsCharacters" flags="SdcsBackupRest"/>
 				<consideration class="SdcsJobFightHold, NPCSdcsCharacters" side="fight"/>
 				<consideration class="TargetDistance" flip_x="true" min="1" max="10" curve="threshold"/>
 				<!-- Fight first, mirrored: 0 only while an enemy is within their melee reach. -->
@@ -2101,6 +2124,8 @@
 				<!-- The melee-unreachable pair gate, mirrored. -->
 				<consideration class="SdcsReachable, NPCSdcsCharacters"/>
 				<consideration class="SdcsKeepTarget, NPCSdcsCharacters"/>
+				<!-- A junk turret firing at them first (bandit only). -->
+				<consideration class="SdcsTurretFocus, NPCSdcsCharacters"/>
 				<consideration class="SdcsInWeaponRange, NPCSdcsCharacters" action_index="0" />
 				<!-- The survivors' reach test, mirrored. -->
 				<consideration class="SdcsMeleeReach, NPCSdcsCharacters"/>
@@ -2148,19 +2173,34 @@
 				     stops at the first 0, so ahead of it the kept last-seen record would go
 				     stale while the mark lasts. -->
 				<consideration class="SdcsReachable, NPCSdcsCharacters"/>
+				<!-- The gun hold window: a bandit with a gun who attacked this target within Settings.xml Bandits
+				     GunHoldSeconds holds for a firing position (HoldEngaged and its re-take) instead of seeking. LAST:
+				     it runs only when the seek would otherwise score. -->
+				<consideration class="SdcsGunHoldWindow, NPCSdcsCharacters"/>
 			</action>
 
 			<!-- A bandit has no jobs: hunting by ear takes the JOBS weight, below every
 			     fight (ENGAGE 5-6) and above the ambient actions. -->
 			<!-- band: JOBS -->
 			<action name="BanditListen" weight="4">
-				<task class="MoveToInvestigate, SCore" run="true" />
+				<!-- The walk goes to WHERE THE NOISE CAME FROM (the heard spot), never to the player's
+				     live trail; at the spot a short search (the Bandits Seek* keys), then only a new noise
+				     sends them again. -->
+				<task class="InvestigateNoiseSdcs, NPCSdcsCharacters" run="true" />
 				<!-- A posted bandit hears you and holds their post. -->
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
 				<consideration class="SdcsNotPosted, NPCSdcsCharacters" move="listen"/>
 				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
 				<consideration class="CanNotSeeTarget, SCore"/>
-				<consideration class="CanHearTarget, SCore" />
+				<!-- The hearing: the game's own stealth noise, remembered for Settings.xml Bandits
+				     NoiseMemorySeconds after the last time they heard that player. A state writer (it
+				     records the heard spot): after CanNotSeeTarget, so only a noise made out of sight counts.
+				     A survivor's gunshot counts too (Settings.xml Bandits HearGunfire): the awake hearing
+				     records where it was fired, and this gate scores that survivor from the record. -->
+				<consideration class="SdcsHeardNoise, NPCSdcsCharacters"/>
+				<!-- The gun hold window (see BanditSeek): a gun bandit who just shot at this target holds for a firing
+				     position before she walks to a noise from it. -->
+				<consideration class="SdcsGunHoldWindow, NPCSdcsCharacters"/>
 			</action>
 
 			<!-- NEVER IDLE MID-FIGHT: the survivors' HoldEngaged fallback without the
@@ -2189,6 +2229,22 @@
 		     the base SdcsCoverWanted trigger (cheapest, so the melee gate below is not paid for a non-self or cooldowned candidate) and
 		     LAST the voice SdcsCoverMeleeGate (1 = in cover, 0 = step out and fight; a gun holder scores 1, no effect). -->
 		<ai_package name="SdcsCover">
+			<!-- TURRET FIGHT. A bandit fights a player block turret (auto, shotgun, M60) that is firing at them or at a
+			     bandit near them (Settings.xml Bandits FightTurrets and the Turret keys): a thrower throws an explosive at
+			     it on the squad throw slot, a gun holder shoots it (from a cover spot with a clear peek when their own line
+			     is blocked), a melee holder within TurretSmashMetres smashes it, anyone else takes cover from it and holds
+			     while it fires. A junk turret is an entity and the attack actions fight it (SdcsTurretFocus); here only a
+			     melee holder too far to smash it hides from it. Once it is silenced or quiet the action scores 0 and they
+			     go back to the turret's owner. -->
+			<!-- Weight 6.6, an ENGAGE offset: it beats the shot (6), the throw (6.5), the revive hide (6.5) and the cover (6), and loses to
+			     BackupKeepDistance (8), so a bandit still backs off a close melee enemy. -->
+			<!-- band: ENGAGE -->
+			<action name="TurretFight" weight="6.6" entity_filter="IsSelf">
+				<task class="TurretFightSdcs, NPCSdcsCharacters"/>
+				<consideration class="SdcsTurretFiring, NPCSdcsCharacters"/>
+				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+			</action>
 			<!-- REVIVE HIDE. From a revive until their health reaches Settings.xml Downed ReviveRejoinHealth or the
 			     post revive grace ends, they walk to the nearest spot out of their threats' sight and hold there crouched
 			     (with no seen threat, where they stand), and their self heal waits until they are there. Every combat
@@ -2206,7 +2262,10 @@
 			<action name="TakeCover" weight="6" entity_filter="IsSelf">
 				<task class="TakeCoverSdcs, NPCSdcsCharacters" action_index="0"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
-				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing,SdcsCoverNone"/>
+				<!-- A whistled hire follows first: 0 while her whistle is pending and her break-off window is open. -->
+				<consideration class="WhistleFollowFirst, 1-XNPCVoiceControl"/>
+				<consideration class="SelfNotHasBuff, SCore" buffs="SdcsIsHealing"/>
+				<consideration class="SdcsFlagClear, NPCSdcsCharacters" flags="SdcsCoverNone"/>
 				<consideration class="SdcsCoverWanted, NPCSdcsCharacters"/>
 				<consideration class="SdcsCoverMeleeGate, 1-XNPCVoiceControl"/>
 			</action>
@@ -2311,6 +2370,8 @@
 			<action name="ButcherSdcsAuto" weight="4" entity_filter="IsSelf">
 				<task class="ButcherSdcs, NPCSdcsCharacters" auto="true"/>
 				<consideration class="SdcsMayAct, NPCSdcsCharacters"/>
+				<!-- A whistled hire follows first: 0 while her whistle is pending and her break-off window is open. -->
+				<consideration class="WhistleFollowFirst, 1-XNPCVoiceControl"/>
 				<consideration class="NoActiveChat, 1-XNPCVoiceControl"/>
 				<consideration class="SdcsLeaderStill, NPCSdcsCharacters"/>
 				<consideration class="SdcsEnemyNotNear, NPCSdcsCharacters" scan="v4" distance="15"/>
